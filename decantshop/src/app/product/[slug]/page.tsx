@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { DecantSizeLabel, PRODUCTS, formatINR } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
+import { buildProductDetailEnquiryUrl } from "@/lib/whatsapp";
 
 export default function ProductDetailPage({
   params,
@@ -26,7 +27,7 @@ export default function ProductDetailPage({
 }) {
   const { slug } = use(params);
   const router = useRouter();
-  const { addToCart, wishlist, toggleWishlist, openWhatsappModal } = useStore();
+  const { addToCart, wishlist, toggleWishlist } = useStore();
 
   const product = PRODUCTS.find((p) => p.slug === slug) ?? PRODUCTS[0];
   const [selectedSize, setSelectedSize] = useState<DecantSizeLabel>(
@@ -233,14 +234,19 @@ export default function ProductDetailPage({
               >
                 Buy Now (Demo)
               </button>
-              <button
-                type="button"
-                onClick={() => openWhatsappModal(product)}
-                className="bg-[#25D366]/10 border border-[#25D366]/40 text-[#25D366] font-bold py-3 px-4 text-xs uppercase tracking-wider hover:bg-[#25D366]/20 transition-colors flex items-center justify-center gap-2"
+              <a
+                href={buildProductDetailEnquiryUrl(
+                  product,
+                  selectedSize,
+                  currentSizeObj.price
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="bg-[#25D366]/10 border border-[#25D366]/45 text-[#25D366] font-bold py-3 px-4 text-xs uppercase tracking-wider hover:bg-[#25D366]/20 transition-colors flex items-center justify-center gap-2"
               >
                 <MessageCircle className="w-4 h-4" />
-                Enquiry Demo
-              </button>
+                Enquire on WhatsApp
+              </a>
             </div>
           </div>
 

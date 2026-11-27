@@ -16,6 +16,7 @@ import {
 import { BRAND_ASSETS, BRAND_INFO, PRODUCTS } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
+import { buildGeneralEnquiryUrl } from "@/lib/whatsapp";
 
 const DECANT_FORMATS = [
   { size: "3ml", sprays: "~40 Sprays", ideal: "First-impression skin test" },
@@ -60,7 +61,7 @@ const FILTER_TABS = [
 ] as const;
 
 export default function HomePage() {
-  const { setQuizOpen, openWhatsappModal } = useStore();
+  const { setQuizOpen } = useStore();
   const [activeTab, setActiveTab] = useState<(typeof FILTER_TABS)[number]["id"]>("all");
 
   const displayedProducts =
@@ -334,14 +335,15 @@ export default function HomePage() {
                 <Instagram className="w-4 h-4" />
                 <span>Follow {BRAND_INFO.instagramHandle}</span>
               </a>
-              <button
-                type="button"
-                onClick={() => openWhatsappModal(null)}
+              <a
+                href={buildGeneralEnquiryUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="border border-[#33302B] text-[#F5F1E9] px-6 py-3 text-xs uppercase font-bold tracking-wider hover:border-[#25D366] transition-colors inline-flex items-center gap-2"
               >
                 <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                <span>Enquiry Demo</span>
-              </button>
+                <span>Enquire on WhatsApp</span>
+              </a>
             </div>
           </div>
         </div>

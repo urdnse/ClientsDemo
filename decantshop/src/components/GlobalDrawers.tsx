@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { BRAND_INFO, PRODUCTS, formatINR } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
+import { buildGeneralEnquiryUrl } from "@/lib/whatsapp";
 
 const QUIZ_STEPS = [
   {
@@ -50,7 +51,6 @@ export function GlobalDrawers() {
     addToCart,
     toastMessage,
     showToast,
-    openWhatsappModal,
   } = useStore();
 
   const [quizStep, setQuizStep] = useState(0);
@@ -140,17 +140,16 @@ export function GlobalDrawers() {
                     <Sparkles className="w-4 h-4" />
                     Decant Finder
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMobileMenuOpen(false);
-                      openWhatsappModal(null);
-                    }}
+                  <a
+                    href={buildGeneralEnquiryUrl()}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={() => setMobileMenuOpen(false)}
                     className="w-full py-3 border border-[#33302B] text-[#F5F1E9] text-xs uppercase font-bold tracking-widest flex items-center justify-center gap-2 hover:border-[#25D366]"
                   >
                     <MessageCircle className="w-4 h-4 text-[#25D366]" />
-                    WhatsApp Enquiry Demo
-                  </button>
+                    Enquire on WhatsApp
+                  </a>
                 </div>
               </div>
 

@@ -6,10 +6,11 @@ import { Instagram, MapPin, MessageCircle, Truck } from "lucide-react";
 import { BRAND_INFO } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { BrandLogo } from "@/components/BrandLogo";
+import { buildGeneralEnquiryUrl } from "@/lib/whatsapp";
 
 export function Footer() {
   const [email, setEmail] = useState("");
-  const { showToast, openWhatsappModal } = useStore();
+  const { showToast } = useStore();
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,14 +50,15 @@ export function Footer() {
               <Instagram className="w-3.5 h-3.5 text-[#C9A66B]" />
               <span>{BRAND_INFO.instagramHandle}</span>
             </a>
-            <button
-              type="button"
-              onClick={() => openWhatsappModal(null)}
+            <a
+              href={buildGeneralEnquiryUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#1C1B1C] border border-[#33302B] text-xs text-[#F5F1E9] hover:border-[#25D366] transition-colors"
             >
               <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
               <span>Enquire</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -101,13 +103,14 @@ export function Footer() {
           </h5>
           <ul className="space-y-2.5 text-xs text-[#B8B0A2]">
             <li>
-              <button
-                type="button"
-                onClick={() => openWhatsappModal(null)}
-                className="hover:text-[#F5F1E9] transition-colors text-left"
+              <a
+                href={buildGeneralEnquiryUrl()}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#F5F1E9] transition-colors inline-block"
               >
-                WhatsApp Enquiry (Demo)
-              </button>
+                WhatsApp Enquiry
+              </a>
             </li>
             <li>
               <button

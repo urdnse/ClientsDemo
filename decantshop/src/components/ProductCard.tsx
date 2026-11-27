@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { Heart } from "lucide-react";
+import { Heart, MessageCircle } from "lucide-react";
 import { Product, formatINR } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
+import { buildProductCardEnquiryUrl } from "@/lib/whatsapp";
 
 interface ProductCardProps {
   product: Product;
@@ -79,6 +80,16 @@ export function ProductCard({ product, compact = false }: ProductCardProps) {
           >
             VIEW DETAILS
           </Link>
+
+          <a
+            href={buildProductCardEnquiryUrl(product)}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="w-full text-[11px] text-[#B8B0A2] hover:text-[#25D366] transition-colors flex items-center justify-center gap-1.5 py-1"
+          >
+            <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+            <span>Enquire on WhatsApp</span>
+          </a>
         </div>
       </div>
     </div>

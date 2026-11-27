@@ -6,6 +6,7 @@ import { Navbar } from "@/components/Navbar";
 import { MobileBottomNav } from "@/components/MobileBottomNav";
 import { Footer } from "@/components/Footer";
 import { GlobalDrawers } from "@/components/GlobalDrawers";
+import { FloatingWhatsApp } from "@/components/FloatingWhatsApp";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://decantshop.bringx.bond"),
@@ -47,6 +48,7 @@ export default function RootLayout({
           <main className="flex-1 w-full bg-[#131314]">{children}</main>
           <Footer />
           <MobileBottomNav />
+          <FloatingWhatsApp />
           <GlobalDrawers />
         </StoreProvider>
       </body>

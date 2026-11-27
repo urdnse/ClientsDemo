@@ -5,6 +5,7 @@ import {
   ArrowLeft,
   CheckCircle2,
   Lock,
+  MessageCircle,
   Minus,
   Plus,
   ShoppingBag,
@@ -13,6 +14,7 @@ import {
 } from "lucide-react";
 import { PRODUCTS, formatINR } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
+import { buildCartEnquiryUrl } from "@/lib/whatsapp";
 
 export default function ShoppingBagPage() {
   const {
@@ -182,12 +184,24 @@ export default function ShoppingBagPage() {
                 </div>
               </div>
 
-              <Link
-                href="/checkout"
-                className="w-full bg-[#C9A66B] text-[#131314] py-4 text-center text-xs uppercase font-bold tracking-[0.16em] hover:bg-[#E6C184] transition-colors block"
-              >
-                Proceed to Demo Checkout
-              </Link>
+              <div className="space-y-3">
+                <a
+                  href={buildCartEnquiryUrl(cart, PRODUCTS, cartTotal)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="w-full bg-[#25D366]/10 border border-[#25D366]/45 text-[#25D366] py-3.5 text-center text-xs uppercase font-bold tracking-[0.14em] hover:bg-[#25D366]/20 transition-colors flex items-center justify-center gap-2"
+                >
+                  <MessageCircle className="w-4 h-4" />
+                  <span>Enquire on WhatsApp</span>
+                </a>
+
+                <Link
+                  href="/checkout"
+                  className="w-full bg-[#C9A66B] text-[#131314] py-4 text-center text-xs uppercase font-bold tracking-[0.16em] hover:bg-[#E6C184] transition-colors block"
+                >
+                  Proceed to Demo Checkout
+                </Link>
+              </div>
 
               <div className="grid grid-cols-3 gap-2 pt-4 border-t border-[#33302B] text-center">
                 <div className="flex flex-col items-center gap-1">
