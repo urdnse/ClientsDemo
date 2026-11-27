@@ -38,19 +38,16 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
-const DEFAULT_CART: CartItem[] = [
-  { productId: "santal-noir-decant", size: "10ml", quantity: 1 },
-  { productId: "ocean-bleu-decant", size: "5ml", quantity: 1 },
-];
-
-const DEFAULT_WISHLIST: string[] = ["santal-noir-decant", "rose-imperiale-decant"];
+const STORAGE_KEYS = {
+  cart: "ds_cart_v2",
+  wishlist: "ds_wishlist_v2",
+  samples: "ds_samples_v2",
+} as const;
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>(DEFAULT_CART);
-  const [wishlist, setWishlist] = useState<string[]>(DEFAULT_WISHLIST);
-  const [selectedSamples, setSelectedSamples] = useState<string[]>([
-    "Santal Noir Absolu (3ml)",
-  ]);
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
+  const [selectedSamples, setSelectedSamples] = useState<string[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [wishlistOpen, setWishlistOpen] = useState(false);
   const [quizOpen, setQuizOpen] = useState(false);
@@ -61,9 +58,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem("ds_demo_cart");
-      const savedWishlist = localStorage.getItem("ds_demo_wishlist");
-      const savedSamples = localStorage.getItem("ds_demo_samples");
+      // Clear legacy v1 seeded demo storage once so fresh sessions start empty
+      localStorage.removeItem("ds_demo_cart");
+      localStorage.removeItem("ds_demo_wishlist");
+      localStorage.removeItem("ds_demo_samples");
+
+      const savedCart = localStorage.getItem(STORAGE_KEYS.cart);
+      const savedWishlist = localStorage.getItem(STORAGE_KEYS.wishlist);
+      const savedSamples = localStorage.getItem(STORAGE_KEYS.samples);
       if (savedCart) {
         const parsed = JSON.parse(savedCart);
         if (Array.isArray(parsed)) setCart(parsed);
@@ -86,9 +88,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem("ds_demo_cart", JSON.stringify(cart));
-      localStorage.setItem("ds_demo_wishlist", JSON.stringify(wishlist));
-      localStorage.setItem("ds_demo_samples", JSON.stringify(selectedSamples));
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(cart));
+      localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
+      localStorage.setItem(STORAGE_KEYS.samples, JSON.stringify(selectedSamples));
     } catch {
       // ignore
     }

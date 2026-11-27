@@ -52,16 +52,16 @@ export default function ShoppingBagPage() {
           <div className="bg-[#1C1B1C] border border-[#33302B] p-12 text-center space-y-5">
             <ShoppingBag className="w-12 h-12 text-[#C9A66B] mx-auto" />
             <h2 className="font-editorial text-2xl text-[#F5F1E9]">
-              Your Shopping Bag is Empty
+              Your bag is waiting for something special.
             </h2>
             <p className="text-sm text-[#B8B0A2] max-w-md mx-auto">
-              Add sample perfume decants (3ml, 5ml, 10ml, or 20ml) to test cart calculations and the demo checkout flow.
+              Explore our 3ml, 5ml, 10ml, and 20ml perfume decants to begin your selection.
             </p>
             <Link
               href="/shop"
               className="inline-block bg-[#C9A66B] text-[#131314] px-8 py-3.5 text-xs uppercase font-bold tracking-[0.15em] hover:bg-[#E6C184] transition-colors"
             >
-              Browse Decants
+              Continue Shopping
             </Link>
           </div>
         ) : (

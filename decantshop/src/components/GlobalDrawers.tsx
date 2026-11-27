@@ -200,16 +200,17 @@ export function GlobalDrawers() {
 
                 <div className="flex-1 overflow-y-auto py-4 space-y-3">
                   {wishlistedProducts.length === 0 ? (
-                    <div className="text-center py-12 space-y-3">
+                    <div className="text-center py-12 space-y-4">
+                      <Heart className="w-9 h-9 text-[#C9A66B]/70 mx-auto" />
                       <p className="text-sm text-[#B8B0A2]">
-                        Your wishlist is currently empty.
+                        Your wishlist is waiting for your favorites.
                       </p>
                       <Link
                         href="/shop"
                         onClick={() => setWishlistOpen(false)}
-                        className="inline-block bg-[#C9A66B] text-[#131314] px-6 py-2.5 text-xs uppercase font-bold tracking-wider"
+                        className="inline-block bg-[#C9A66B] text-[#131314] px-6 py-2.5 text-xs uppercase font-bold tracking-wider hover:bg-[#E6C184] transition-colors"
                       >
-                        Browse Decants
+                        Explore Fragrances
                       </Link>
                     </div>
                   ) : (
