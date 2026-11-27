@@ -8,7 +8,8 @@ export type CollectionCategory =
   | "private-blend"
   | "extrait"
   | "eau"
-  | "oud-series";
+  | "oud-series"
+  | "combos";
 
 export type Audience = "men" | "women" | "unisex";
 
@@ -422,6 +423,66 @@ export const PRODUCTS: Product[] = [
       top: "Angelica Seed, Bergamot",
       heart: "Florentine Iris, Violet",
       base: "Ambrette Seed, Velvety Musk",
+    },
+    isNew: true,
+  },
+  {
+    id: "signature-duo-combo",
+    slug: "signature-duo-combo",
+    name: "Signature Duo Combo",
+    collectionLabel: "Perfume Combos",
+    category: "combos",
+    family: "woody",
+    familyLabel: "Combo Set (2 × 50ml)",
+    audience: "unisex",
+    shortNotes: "Santal Noir Absolu + Cédrat Éclat (2 × 50ml)",
+    description:
+      "A sample pairing combining warm sandalwood depth with crisp citrus brightness — designed to demonstrate bundle merchandising for Perfume Palette.",
+    batchNumber: "Sample Combo #01",
+    concentration: "Duo Gift Set",
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuCuEsNlRptP_0n9NRzDB0nyW8eB_p99lVdkDZszGrN-ElkeVw14sjJ1te1_zadR6nOZ_8OhaPRKIoPp-vb9wim5w41iUjYEDCzrV6xPSTDz5683QnP3v91ER07rMwfBOthYLM1w5ko8DsYdzZcqA2K8HNNj2FeaRK0W2QpeO2SKv173tiTYseeGqZenNcOYgrK-XvKUQvoI-oV7yCLQRWZGZ2OfbnUR-BW4eTsl-v6A",
+    gallery: [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuCuEsNlRptP_0n9NRzDB0nyW8eB_p99lVdkDZszGrN-ElkeVw14sjJ1te1_zadR6nOZ_8OhaPRKIoPp-vb9wim5w41iUjYEDCzrV6xPSTDz5683QnP3v91ER07rMwfBOthYLM1w5ko8DsYdzZcqA2K8HNNj2FeaRK0W2QpeO2SKv173tiTYseeGqZenNcOYgrK-XvKUQvoI-oV7yCLQRWZGZ2OfbnUR-BW4eTsl-v6A",
+    ],
+    sizes: [
+      { label: "50ml", price: 12900, compareAtPrice: 16300 },
+      { label: "100ml", price: 18900, compareAtPrice: 22300 },
+    ],
+    notes: {
+      top: "Calabrian Bergamot, Cardamom",
+      heart: "Mysore Sandalwood, Verbena",
+      base: "Cedarwood, Amber",
+    },
+    isNew: true,
+  },
+  {
+    id: "atelier-discovery-set",
+    slug: "atelier-discovery-set",
+    name: "Atelier Discovery Set",
+    collectionLabel: "Perfume Combos",
+    category: "combos",
+    family: "oriental",
+    familyLabel: "Discovery Set (4 × 10ml)",
+    audience: "unisex",
+    shortNotes: "4 Curated Travel Vials (4 × 10ml)",
+    description:
+      "Four sample travel vials curated across woody, floral, citrus, and amber families so clients can explore multiple fragrance directions before choosing a full bottle.",
+    batchNumber: "Sample Discovery #02",
+    concentration: "Discovery Box",
+    image:
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuADvc2KlpZ1dXgihReFSygbgjGwsP6YPGrl6jz60WTIxFkiiot1n53BDdXXS4rnNM58q3CeyUeKrh2j3g18QZSX221ry4x68pFRBSX3cDCU2etsQDQy62ogaJ5fjYrexE-fKzCU_YnK0N9Hb1JGylD8wCgSNp_x7A41RTnYqBIwsONInKk4e04WqHZums9L5hoTcS73D6I_phIMEHNd9tIFM01RIFoDbvJ01wbhTW9y",
+    gallery: [
+      "https://lh3.googleusercontent.com/aida-public/AB6AXuADvc2KlpZ1dXgihReFSygbgjGwsP6YPGrl6jz60WTIxFkiiot1n53BDdXXS4rnNM58q3CeyUeKrh2j3g18QZSX221ry4x68pFRBSX3cDCU2etsQDQy62ogaJ5fjYrexE-fKzCU_YnK0N9Hb1JGylD8wCgSNp_x7A41RTnYqBIwsONInKk4e04WqHZums9L5hoTcS73D6I_phIMEHNd9tIFM01RIFoDbvJ01wbhTW9y",
+    ],
+    sizes: [
+      { label: "50ml", price: 3400, compareAtPrice: 4200 },
+      { label: "100ml", price: 5900, compareAtPrice: 7200 },
+    ],
+    notes: {
+      top: "Bergamot, Saffron, Sea Salt",
+      heart: "Damask Rose, Mysore Santal",
+      base: "Amber, Vetiver, White Musk",
     },
     isNew: true,
   },

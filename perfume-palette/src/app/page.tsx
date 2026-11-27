@@ -2,536 +2,585 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import {
-  Award,
-  CheckCircle2,
-  Diamond,
-  Flower2,
-  Headset,
-  Mail,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Gift,
+  Layers,
   MessageCircle,
-  Phone,
   Sparkles,
-  Sprout,
-  Truck,
-  Wallet,
+  Tag,
 } from "lucide-react";
 import { BRAND_ASSETS, PRODUCTS, formatINR } from "@/data/products";
 import { ProductCard } from "@/components/ProductCard";
 import { useStore } from "@/context/StoreContext";
 
-const HOME_TABS = [
-  { id: "all", label: "All" },
-  { id: "private-blend", label: "Private Blend" },
-  { id: "oud-series", label: "Oud Series" },
-  { id: "extrait", label: "Floral Absolutes" },
-] as const;
+const HERO_SLIDES = [
+  {
+    id: "men",
+    eyebrow: "MEN'S FRAGRANCE COLLECTION",
+    headline: "Bold Woods, Amber & Refined Spice",
+    subtitle:
+      "Explore sample compositions crafted for lasting presence from morning meetings to evening occasions.",
+    ctaLabel: "Shop Now",
+    ctaHref: "/shop?audience=men",
+    image: BRAND_ASSETS.categoryMen,
+  },
+  {
+    id: "women",
+    eyebrow: "WOMEN'S FRAGRANCE COLLECTION",
+    headline: "Luminous Florals & Sensual Musk",
+    subtitle:
+      "Delicate Damascus rose, night-blooming jasmine, and velvety iris balanced in modern silhouettes.",
+    ctaLabel: "Shop Now",
+    ctaHref: "/shop?audience=women",
+    image: BRAND_ASSETS.categoryWomen,
+  },
+  {
+    id: "signature",
+    eyebrow: "SIGNATURE FRAGRANCE COLLECTION",
+    headline: "Scent That Defines Your Palette",
+    subtitle:
+      "Discover Santal Noir Absolu and our curated sample discovery sets in this interactive presentation.",
+    ctaLabel: "Shop Now",
+    ctaHref: "/shop",
+    image: BRAND_ASSETS.heroDesktop,
+  },
+];
+
+const CATEGORIES = [
+  {
+    title: "Perfumes for Men",
+    subtitle: "Woody, Leather & Spice",
+    href: "/shop?audience=men",
+    image: BRAND_ASSETS.categoryMen,
+  },
+  {
+    title: "Perfumes for Women",
+    subtitle: "Floral & Amber Absolutes",
+    href: "/shop?audience=women",
+    image: BRAND_ASSETS.categoryWomen,
+  },
+  {
+    title: "Unisex Fragrances",
+    subtitle: "Versatile Modern Blends",
+    href: "/shop?audience=unisex",
+    image: BRAND_ASSETS.categoryUnisex,
+  },
+  {
+    title: "Perfume Combos",
+    subtitle: "Curated Duo & Discovery Sets",
+    href: "/shop?category=combos",
+    image: PRODUCTS.find((p) => p.id === "atelier-discovery-set")?.image ?? BRAND_ASSETS.heroMobile,
+  },
+];
+
+const BRAND_COLLECTIONS = [
+  {
+    title: "Private Blend",
+    desc: "Layered sandalwood, coffee, and tobacco compositions.",
+    href: "/shop?category=private-blend",
+    image: PRODUCTS[0].image,
+  },
+  {
+    title: "Oud Series",
+    desc: "Rich resinous oud paired with saffron and golden amber.",
+    href: "/shop?category=oud-series",
+    image: PRODUCTS[1].image,
+  },
+  {
+    title: "Floral Absolutes",
+    desc: "Damask rose, Indian jasmine, and Florentine iris.",
+    href: "/shop?category=extrait",
+    image: PRODUCTS.find((p) => p.id === "rose-imperiale")?.image ?? PRODUCTS[3].image,
+  },
+  {
+    title: "Fresh & Citrus",
+    desc: "Calabrian bergamot, iced verbena, and crisp sea salt.",
+    href: "/shop?category=eau",
+    image: PRODUCTS.find((p) => p.id === "cedrat-eclat")?.image ?? PRODUCTS[4].image,
+  },
+];
+
+const PLACEHOLDER_REVIEWS = [
+  {
+    id: "placeholder-1",
+    reviewer: "Placeholder Reviewer A",
+    product: "Santal Noir Absolu (Sample)",
+    quote:
+      "Placeholder review layout text — demonstrates how verified customer feedback will appear once Perfume Palette launches its live store.",
+  },
+  {
+    id: "placeholder-2",
+    reviewer: "Placeholder Reviewer B",
+    product: "Signature Duo Combo (Sample)",
+    quote:
+      "Sample review card content — actual customer testimonials and ratings will be populated from real post-launch orders.",
+  },
+  {
+    id: "placeholder-3",
+    reviewer: "Placeholder Reviewer C",
+    product: "Rose Impériale (Sample)",
+    quote:
+      "Presentation placeholder — showcases clean editorial typography, product attribution, and balanced spacing on ivory cards.",
+  },
+];
 
 export default function HomePage() {
-  const { openWhatsappModal, showToast } = useStore();
-  const [activeTab, setActiveTab] = useState<(typeof HOME_TABS)[number]["id"]>("all");
-  const [enquirySubmitted, setEnquirySubmitted] = useState(false);
-  const [enquiryName, setEnquiryName] = useState("");
-  const [enquiryEmail, setEnquiryEmail] = useState("");
-  const [enquiryType, setEnquiryType] = useState("Fragrance Recommendation");
-  const [enquiryMessage, setEnquiryMessage] = useState("");
+  const [slideIdx, setSlideIdx] = useState(0);
+  const { addToCart, openWhatsappModal, setQuizOpen } = useStore();
 
-  const filteredHomeProducts =
-    activeTab === "all"
-      ? PRODUCTS.slice(0, 8)
-      : PRODUCTS.filter((p) => p.category === activeTab).slice(0, 8);
+  const currentSlide = HERO_SLIDES[slideIdx];
+  const bestsellers = PRODUCTS.filter((p) => p.bestseller).slice(0, 4);
+  const newArrivals = PRODUCTS.filter((p) => p.isNew).slice(0, 4);
+  const discoverySet =
+    PRODUCTS.find((p) => p.id === "atelier-discovery-set") ?? PRODUCTS[0];
 
-  const featuredProduct = PRODUCTS[0]; // Santal Noir Absolu
-
-  const handleEnquirySubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setEnquirySubmitted(true);
-    showToast("Demo enquiry recorded (no backend submission).");
-  };
+  const prevSlide = () =>
+    setSlideIdx((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const nextSlide = () =>
+    setSlideIdx((prev) => (prev + 1) % HERO_SLIDES.length);
 
   return (
-    <div className="flex flex-col w-full bg-surface text-on-surface">
-      {/* 1A. Mobile Cinematic Hero Card (matches mobile_home_perfume_palette) */}
-      <section className="md:hidden px-4 pt-4 pb-2">
-        <div className="relative w-full rounded-xl overflow-hidden bg-surface-container-low flex flex-col justify-end p-6 min-h-[420px] shadow-xl border border-outline-variant/15">
-          <div
-            className="absolute inset-0 bg-cover bg-center"
-            style={{ backgroundImage: `url('${BRAND_ASSETS.heroMobile}')` }}
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/65 to-transparent" />
-          <div className="relative z-10 flex flex-col items-start gap-2.5 max-w-sm">
-            <span className="text-[10px] tracking-[0.18em] text-primary uppercase font-medium">
-              Bespoke Collection
-            </span>
-            <h1 className="font-editorial text-[28px] leading-[36px] text-on-surface tracking-tight">
-              SCENT IS YOUR SIGNATURE.
-            </h1>
-            <p className="text-sm text-on-surface-variant">
-              Discover rare botanical elixirs crafted for elegance.
-            </p>
-            <div className="flex items-center gap-2 mt-2 w-full">
-              <Link
-                href="/shop"
-                className="flex-1 bg-primary text-on-primary text-xs font-bold uppercase tracking-wider h-12 flex items-center justify-center hover:bg-primary-fixed transition-colors"
-              >
-                EXPLORE COLLECTION
-              </Link>
+    <div className="flex flex-col w-full bg-[#FAF8F3] text-[#202020]">
+      {/* B. HERO CAROUSEL */}
+      <section className="relative w-full bg-[#EDE7DC] overflow-hidden border-b border-[#E2DCD0]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 md:py-12">
+          <div className="relative bg-white border border-[#E2DCD0] overflow-hidden grid grid-cols-1 lg:grid-cols-12 min-h-[460px] lg:min-h-[520px]">
+            {/* Left Copy */}
+            <div className="lg:col-span-6 p-7 sm:p-10 lg:p-14 flex flex-col justify-center space-y-5 z-10 bg-white">
+              <AnimatePresence mode="wait">
+                <motion.div
+                  key={currentSlide.id}
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10 }}
+                  transition={{ duration: 0.3 }}
+                  className="space-y-4"
+                >
+                  <span className="inline-block text-[11px] uppercase tracking-[0.22em] text-[#B99A65] font-semibold">
+                    {currentSlide.eyebrow}
+                  </span>
+                  <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-[#202020] leading-[1.15]">
+                    {currentSlide.headline}
+                  </h1>
+                  <p className="text-sm sm:text-base text-[#77736D] max-w-lg leading-relaxed">
+                    {currentSlide.subtitle}
+                  </p>
+                  <div className="pt-2 flex flex-wrap items-center gap-3">
+                    <Link
+                      href={currentSlide.ctaHref}
+                      className="bg-[#202020] text-white px-7 py-3.5 text-xs uppercase font-semibold tracking-[0.16em] hover:bg-[#B99A65] transition-colors inline-flex items-center gap-2"
+                    >
+                      <span>{currentSlide.ctaLabel}</span>
+                      <ArrowRight className="w-4 h-4" />
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => setQuizOpen(true)}
+                      className="border border-[#E2DCD0] text-[#202020] px-6 py-3.5 text-xs uppercase font-semibold tracking-[0.14em] hover:border-[#B99A65] transition-colors"
+                    >
+                      Scent Finder
+                    </button>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+
+              {/* Carousel Controls */}
+              <div className="flex items-center justify-between pt-4 border-t border-[#EDE7DC]">
+                <div className="flex items-center gap-2">
+                  {HERO_SLIDES.map((s, idx) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      aria-label={`Slide ${idx + 1}`}
+                      onClick={() => setSlideIdx(idx)}
+                      className={`h-2 transition-all ${
+                        slideIdx === idx ? "w-8 bg-[#202020]" : "w-2 bg-[#D6CFC2]"
+                      }`}
+                    />
+                  ))}
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    aria-label="Previous campaign"
+                    onClick={prevSlide}
+                    className="w-9 h-9 border border-[#E2DCD0] flex items-center justify-center text-[#202020] hover:border-[#B99A65] transition-colors"
+                  >
+                    <ChevronLeft className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Next campaign"
+                    onClick={nextSlide}
+                    className="w-9 h-9 border border-[#E2DCD0] flex items-center justify-center text-[#202020] hover:border-[#B99A65] transition-colors"
+                  >
+                    <ChevronRight className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Editorial Image */}
+            <div className="lg:col-span-6 relative min-h-[280px] lg:min-h-full bg-[#EDE7DC]">
+              <img
+                src={currentSlide.image}
+                alt={currentSlide.headline}
+                className="w-full h-full object-cover absolute inset-0"
+              />
             </div>
           </div>
         </div>
       </section>
 
-      {/* 1B. Desktop & Tablet Cinematic Hero (matches home_perfume_palette) */}
-      <section className="hidden md:flex relative min-h-[82vh] items-center justify-center overflow-hidden px-6">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_20%,rgba(230,193,132,0.12),transparent_55%)] pointer-events-none" />
-        <div className="max-w-7xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-12 items-center relative z-10 py-12">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.55 }}
-            className="lg:col-span-7 flex flex-col items-start text-left space-y-5"
-          >
-            <span className="text-xs text-primary tracking-[0.2em] uppercase font-medium">
-              BESPOKE OLFACTORY CREATIONS
+      {/* C. SHOP BY CATEGORY */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-12 md:py-16 w-full">
+        <div className="flex items-end justify-between mb-7">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+              Curated Edits
             </span>
-            <h1 className="font-editorial text-5xl lg:text-[56px] lg:leading-[64px] text-on-surface tracking-tight">
-              SCENT IS YOUR SIGNATURE.
-            </h1>
-            <p className="text-base text-on-surface-variant max-w-xl leading-relaxed">
-              Immerse yourself in rare, sustainably sourced botanicals crafted into unforgettable elixirs. Each drop tells a story of elegance, power, and timeless allure.
-            </p>
-            <div className="flex flex-wrap gap-4 pt-2">
-              <Link
-                href="/shop"
-                className="bg-primary text-on-primary px-10 py-4 text-xs uppercase font-bold tracking-[0.14em] hover:bg-primary-fixed transition-colors"
-              >
-                EXPLORE COLLECTION
-              </Link>
-              <Link
-                href="/#about"
-                className="border border-primary text-primary px-10 py-4 text-xs uppercase font-bold tracking-[0.14em] hover:bg-primary/10 transition-colors"
-              >
-                DISCOVER MORE
-              </Link>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={{ opacity: 0, scale: 0.97 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, delay: 0.1 }}
-            className="lg:col-span-5 relative flex justify-center"
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020] mt-1">
+              Shop by Category
+            </h2>
+          </div>
+          <Link
+            href="/shop"
+            className="text-xs uppercase tracking-wider text-[#202020] hover:text-[#B99A65] font-medium"
           >
-            <Link
-              href={`/product/${featuredProduct.slug}`}
-              className="relative w-full max-w-md aspect-[3/4] rounded-xl overflow-hidden shadow-2xl bg-surface-container border border-outline-variant/20 group block"
-            >
-              <img
-                src={BRAND_ASSETS.heroDesktop}
-                alt="Santal Noir Absolu Featured Elixir"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-surface/85 via-transparent to-transparent" />
-              <div className="absolute bottom-4 left-4 right-4 p-4 bg-surface/85 backdrop-blur-md rounded-lg border border-outline-variant/25 flex items-center justify-between">
-                <div>
-                  <p className="text-[10px] tracking-[0.15em] text-primary uppercase">
-                    FEATURED DEMO ELIXIR
-                  </p>
-                  <h4 className="font-editorial text-base text-on-surface mt-0.5">
-                    {featuredProduct.name}
-                  </h4>
-                </div>
-                <span className="text-base font-medium text-primary">
-                  {formatINR(featuredProduct.sizes[1].price)}
-                </span>
-              </div>
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* 2A. Mobile Olfactive Categories Horizontal Scroll */}
-      <section className="md:hidden flex flex-col gap-3 px-4 py-6">
-        <div className="flex items-center justify-between">
-          <h2 className="font-editorial text-xl text-on-surface">Olfactive Categories</h2>
-          <Link href="/shop" className="text-[11px] text-primary uppercase tracking-wider hover:underline">
-            View All
+            View All →
           </Link>
         </div>
-        <div className="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-          {[
-            { label: "Women's", count: "Sample Edit", href: "/shop?audience=women", icon: Sparkles },
-            { label: "Men's", count: "Sample Edit", href: "/shop?audience=men", icon: Diamond },
-            { label: "Unisex", count: "Sample Edit", href: "/shop?audience=unisex", icon: Sprout },
-            { label: "Extrait", count: "Pure Oils", href: "/shop?category=extrait", icon: Flower2 },
-          ].map((cat) => {
-            const Icon = cat.icon;
-            return (
-              <Link
-                key={cat.label}
-                href={cat.href}
-                className="flex flex-col items-center justify-center min-w-[112px] h-32 bg-surface-container rounded-xl p-4 flex-shrink-0 hover:bg-surface-container-high transition-colors border border-outline-variant/15"
-              >
-                <Icon className="w-7 h-7 text-primary mb-2" />
-                <span className="font-editorial text-sm text-on-surface">{cat.label}</span>
-                <span className="text-[11px] text-on-surface-variant">{cat.count}</span>
-              </Link>
-            );
-          })}
-        </div>
-      </section>
 
-      {/* 2B. Desktop Shop by Category 'THE PALETTE' */}
-      <section className="hidden md:block py-16 max-w-7xl mx-auto px-6 w-full">
-        <div className="text-center mb-12">
-          <span className="text-xs text-primary tracking-[0.2em] uppercase">CATEGORIES</span>
-          <h2 className="font-editorial text-4xl text-on-surface mt-2">THE PALETTE</h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          {[
-            {
-              num: "01 / COLLECTION",
-              title: "MEN'S FRAGRANCES",
-              desc: "Bold woody, leather, and aromatic spice compositions.",
-              image: BRAND_ASSETS.categoryMen,
-              href: "/shop?audience=men",
-            },
-            {
-              num: "02 / COLLECTION",
-              title: "WOMEN'S FRAGRANCES",
-              desc: "Luminous floral absolutes and sensual amber blends.",
-              image: BRAND_ASSETS.categoryWomen,
-              href: "/shop?audience=women",
-            },
-            {
-              num: "03 / COLLECTION",
-              title: "UNISEX COLLECTION",
-              desc: "Avant-garde botanical harmonies transcending convention.",
-              image: BRAND_ASSETS.categoryUnisex,
-              href: "/shop?audience=unisex",
-            },
-          ].map((card) => (
+        {/* Horizontally scrollable on mobile, 4-col grid on md+ */}
+        <div className="flex md:grid md:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto pb-2 md:pb-0 no-scrollbar">
+          {CATEGORIES.map((cat) => (
             <Link
-              key={card.title}
-              href={card.href}
-              className="group relative h-[420px] rounded-xl overflow-hidden block border border-outline-variant/15"
+              key={cat.title}
+              href={cat.href}
+              className="group relative min-w-[230px] md:min-w-0 aspect-[3/4] bg-white border border-[#E2DCD0] overflow-hidden flex-shrink-0"
             >
-              <div
-                className="absolute inset-0 bg-cover bg-center transition-transform duration-700 group-hover:scale-105"
-                style={{ backgroundImage: `url('${card.image}')` }}
+              <img
+                src={cat.image}
+                alt={cat.title}
+                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-surface via-surface/40 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-7 flex flex-col items-start">
-                <span className="text-[10px] tracking-[0.15em] text-primary uppercase mb-1">
-                  {card.num}
-                </span>
-                <h3 className="font-editorial text-xl text-on-surface group-hover:text-primary transition-colors">
-                  {card.title}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
+              <div className="absolute bottom-0 inset-x-0 p-5 text-white">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#EDE7DC]">
+                  {cat.subtitle}
+                </p>
+                <h3 className="font-editorial text-lg sm:text-xl mt-1 group-hover:text-[#EDE7DC] transition-colors">
+                  {cat.title}
                 </h3>
-                <p className="text-xs text-on-surface-variant mt-1.5">{card.desc}</p>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* 3. Bestseller / Curated Grid 'THE ART OF FRAGRANCE' */}
-      <section className="py-10 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 w-full" id="collection">
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 md:mb-12 gap-4">
+      {/* D. BESTSELLERS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-10 md:py-14 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
           <div>
-            <span className="text-xs text-primary tracking-[0.2em] uppercase">
-              CURATED SELECTION
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+              Sample Showcase
             </span>
-            <h2 className="font-editorial text-2xl sm:text-3xl lg:text-4xl text-on-surface mt-1.5">
-              THE ART OF FRAGRANCE
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020] mt-1">
+              Bestsellers
             </h2>
           </div>
-          <div className="flex flex-wrap gap-2">
-            {HOME_TABS.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => setActiveTab(tab.id)}
-                className={`px-4 py-2 text-xs uppercase tracking-wider transition-colors ${
-                  activeTab === tab.id
-                    ? "bg-primary text-on-primary font-bold"
-                    : "bg-surface-container text-on-surface-variant hover:text-on-surface"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+          <p className="text-xs text-[#77736D]">
+            Sample prices &amp; demo reference MRPs for presentation only
+          </p>
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
-          {filteredHomeProducts.map((product) => (
+          {bestsellers.map((product) => (
             <ProductCard key={product.id} product={product} compact />
           ))}
         </div>
+      </section>
 
-        <div className="mt-10 text-center">
-          <Link
-            href="/shop"
-            className="inline-block border border-primary text-primary px-8 py-3.5 text-xs uppercase font-bold tracking-[0.15em] hover:bg-primary hover:text-on-primary transition-colors"
-          >
-            View Full Catalogue
-          </Link>
+      {/* E. BRAND COLLECTIONS */}
+      <section className="w-full bg-white border-y border-[#E2DCD0] py-14">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6">
+          <div className="text-center mb-10">
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+              Olfactory Families
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020] mt-1">
+              Explore Brand Collections
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {BRAND_COLLECTIONS.map((col) => (
+              <Link
+                key={col.title}
+                href={col.href}
+                className="group bg-[#FAF8F3] border border-[#E2DCD0] overflow-hidden flex flex-col"
+              >
+                <div className="aspect-[4/3] overflow-hidden bg-[#EDE7DC]">
+                  <img
+                    src={col.image}
+                    alt={col.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                </div>
+                <div className="p-5 flex-1 flex flex-col justify-between">
+                  <div>
+                    <h3 className="font-editorial text-lg text-[#202020] group-hover:text-[#B99A65] transition-colors">
+                      {col.title}
+                    </h3>
+                    <p className="text-xs text-[#77736D] mt-1.5 leading-relaxed">
+                      {col.desc}
+                    </p>
+                  </div>
+                  <span className="text-[11px] uppercase tracking-wider font-semibold text-[#202020] mt-4 inline-flex items-center gap-1 group-hover:text-[#B99A65]">
+                    Explore <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </div>
+              </Link>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* 4. Featured Editorial Banner 'FIND THE FRAGRANCE THAT DEFINES YOU' */}
-      <section
-        id="about"
-        className="relative py-20 md:py-28 my-8 md:my-12 overflow-hidden bg-surface-container-highest"
-      >
+      {/* F. NEW ARRIVALS */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 w-full">
+        <div className="flex items-end justify-between mb-8">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+              Latest Sample Editions
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020] mt-1">
+              New Arrivals
+            </h2>
+          </div>
+          <Link
+            href="/shop"
+            className="text-xs uppercase tracking-wider text-[#202020] hover:text-[#B99A65] font-medium"
+          >
+            Shop All →
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-6">
+          {newArrivals.map((product) => (
+            <ProductCard key={product.id} product={product} compact />
+          ))}
+        </div>
+      </section>
+
+      {/* G. PROMOTIONAL EDITORIAL BANNER */}
+      <section className="w-full bg-[#202020] text-white relative overflow-hidden">
         <div
-          className="absolute inset-0 bg-cover bg-center opacity-40"
+          className="absolute inset-0 bg-cover bg-center opacity-35"
           style={{ backgroundImage: `url('${BRAND_ASSETS.atelierBanner}')` }}
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-surface via-surface/85 to-transparent" />
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <span className="text-xs text-primary tracking-[0.2em] uppercase block">
-              ATELIER MASTERY
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-16 md:py-24 relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center gap-8">
+          <div className="lg:col-span-7 space-y-4">
+            <span className="text-xs uppercase tracking-[0.22em] text-[#B99A65] font-semibold block">
+              SIGNATURE CAMPAIGN
             </span>
-            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-on-surface leading-tight">
-              FIND THE FRAGRANCE THAT DEFINES YOU
+            <h2 className="font-editorial text-3xl sm:text-4xl lg:text-5xl leading-tight">
+              Crafted for Every Mood &amp; Season
             </h2>
-            <p className="text-sm sm:text-base text-on-surface-variant max-w-xl leading-relaxed">
-              Every formulation is an uncompromised artistic expression. Our master perfumers combine rare distillations from Grasse and the Orient to create scents that linger in memory long after you leave the room.
+            <p className="text-sm sm:text-base text-[#EDE7DC]/85 max-w-xl leading-relaxed">
+              From crisp daytime citrus to deep evening sandalwood, discover how Perfume Palette frames each fragrance as an everyday personal signature.
             </p>
-            <div className="pt-4 flex flex-wrap items-center gap-6 sm:gap-8">
-              <div>
-                <span className="font-editorial text-3xl sm:text-4xl text-primary block">
-                  100%
-                </span>
-                <span className="text-[10px] text-on-surface-variant uppercase tracking-widest">
-                  Pure Extracts
-                </span>
-              </div>
-              <div className="w-[1px] h-10 bg-outline-variant/40" />
-              <div>
-                <span className="font-editorial text-3xl sm:text-4xl text-primary block">
-                  24+
-                </span>
-                <span className="text-[10px] text-on-surface-variant uppercase tracking-widest">
-                  Hours Longevity
-                </span>
-              </div>
-              <div className="w-[1px] h-10 bg-outline-variant/40" />
-              <div>
-                <span className="font-editorial text-3xl sm:text-4xl text-primary block">
-                  50+
-                </span>
-                <span className="text-[10px] text-on-surface-variant uppercase tracking-widest">
-                  Rare Botanicals
-                </span>
-              </div>
+            <div className="pt-2 flex flex-wrap gap-3">
+              <Link
+                href="/product/santal-noir-absolu"
+                className="bg-[#B99A65] text-white px-7 py-3.5 text-xs uppercase font-semibold tracking-[0.16em] hover:bg-white hover:text-[#202020] transition-colors"
+              >
+                Explore Santal Noir Absolu
+              </Link>
+              <Link
+                href="/shop"
+                className="border border-white/50 text-white px-7 py-3.5 text-xs uppercase font-semibold tracking-[0.16em] hover:bg-white/10 transition-colors"
+              >
+                Browse Catalogue
+              </Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 5. Why Shop With Us / The Palette Guarantee */}
-      <section className="py-12 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 w-full">
-        <div className="text-center mb-10 md:mb-12">
-          <span className="text-xs text-primary tracking-[0.2em] uppercase">
-            THE ATELIER PROMISE
+      {/* H. WHY PERFUME PALETTE? */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 md:py-16 w-full">
+        <div className="text-center mb-10">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+            Customer Experience
           </span>
-          <h2 className="font-editorial text-2xl sm:text-4xl text-on-surface mt-2">
-            WHY SHOP WITH US
+          <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020] mt-1">
+            Why Perfume Palette?
           </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
           {[
             {
-              icon: Award,
-              title: "Curated Fragrance Collection",
-              desc: "Handpicked olfactory masterpieces crafted by world-renowned master perfumers using rare ingredients.",
+              icon: Layers,
+              title: "Fragrances for Different Preferences",
+              desc: "Woody, floral, fresh, and oriental profiles organized clearly for effortless browsing.",
             },
             {
-              icon: Wallet,
-              title: "Discovery-First Experience",
-              desc: "Experience uncompromising luxury with complimentary 2ml discovery sample vials included.",
+              icon: Tag,
+              title: "Affordable Fragrance Choices",
+              desc: "Multiple bottle volumes and sample discovery sets designed for accessible gifting and daily wear.",
             },
             {
-              icon: Headset,
-              title: "Easy Customer Enquiries",
-              desc: "Dedicated fragrance advisors ready to help you discover your bespoke signature note.",
+              icon: Compass,
+              title: "Easy Online Discovery",
+              desc: "Filter by scent family, price range, or use the interactive Scent Finder to narrow your options.",
             },
             {
-              icon: Truck,
-              title: "Wholesale Enquiries Welcome",
-              desc: "Partner with us for boutiques, luxury hospitality suites, and bespoke corporate gifting.",
+              icon: MessageCircle,
+              title: "Convenient Customer Enquiries",
+              desc: "Direct enquiry pathways for personal recommendations, gifting, and retail assistance.",
             },
           ].map((item) => {
             const Icon = item.icon;
             return (
               <div
                 key={item.title}
-                className="bg-surface-container-low p-6 rounded-xl border border-outline-variant/15 flex flex-col items-start space-y-3"
+                className="bg-white border border-[#E2DCD0] p-6 flex flex-col items-start space-y-3"
               >
-                <div className="w-11 h-11 rounded-lg bg-primary/10 flex items-center justify-center text-primary">
+                <div className="w-10 h-10 bg-[#FAF8F3] border border-[#EDE7DC] flex items-center justify-center text-[#B99A65]">
                   <Icon className="w-5 h-5" />
                 </div>
-                <h3 className="font-editorial text-lg text-on-surface">{item.title}</h3>
-                <p className="text-sm text-on-surface-variant leading-relaxed">{item.desc}</p>
+                <h3 className="font-editorial text-lg text-[#202020]">{item.title}</h3>
+                <p className="text-xs sm:text-sm text-[#77736D] leading-relaxed">
+                  {item.desc}
+                </p>
               </div>
             );
           })}
         </div>
       </section>
 
-      {/* 6. Customer Enquiry & WhatsApp Concierge Section */}
-      <section id="contact" className="py-12 md:py-16 max-w-7xl mx-auto px-4 sm:px-6 w-full mb-8">
-        <div className="bg-surface-container-low rounded-xl border border-outline-variant/15 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-          <div className="lg:col-span-6 p-6 sm:p-10 flex flex-col justify-between space-y-6">
-            <div>
-              <span className="text-xs text-primary tracking-[0.2em] uppercase">
-                DIRECT ATELIER ACCESS
+      {/* I. DISCOVERY SET */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 pb-14 w-full">
+        <div className="bg-[#EDE7DC] border border-[#E2DCD0] grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
+          <div className="lg:col-span-5 aspect-[4/3] lg:aspect-auto bg-white">
+            <img
+              src={discoverySet.image}
+              alt={discoverySet.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="lg:col-span-7 p-7 sm:p-10 lg:p-12 flex flex-col justify-center space-y-4">
+            <div className="inline-flex items-center gap-2 text-xs uppercase tracking-[0.18em] text-[#B99A65] font-semibold">
+              <Gift className="w-4 h-4" />
+              <span>Discovery Set &amp; Combos (Sample)</span>
+            </div>
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020]">
+              {discoverySet.name}
+            </h2>
+            <p className="text-sm text-[#77736D] max-w-xl leading-relaxed">
+              {discoverySet.description}
+            </p>
+            <div className="flex items-baseline gap-3 pt-1">
+              <span className="font-editorial text-2xl text-[#202020]">
+                {formatINR(discoverySet.sizes[0].price)}
               </span>
-              <h2 className="font-editorial text-2xl sm:text-3xl text-on-surface mt-2">
-                LET US GUIDE YOUR SCENT JOURNEY
-              </h2>
-              <p className="text-sm text-on-surface-variant mt-3 leading-relaxed">
-                Have questions about notes, custom blending, or wholesale partnership? Preview our concierge enquiry experience below.
-              </p>
+              {discoverySet.sizes[0].compareAtPrice && (
+                <span className="text-sm text-[#77736D] line-through">
+                  {formatINR(discoverySet.sizes[0].compareAtPrice)}
+                </span>
+              )}
+              <span className="text-[11px] text-[#77736D]">(Sample Combo Price)</span>
             </div>
-
-            <div className="space-y-4">
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-[10px] text-on-surface-variant uppercase tracking-wider">
-                    Sample Concierge Email
-                  </p>
-                  <p className="text-sm text-on-surface">concierge@perfumepalette.demo</p>
-                </div>
-              </div>
-              <div className="flex items-center gap-3.5">
-                <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center text-primary">
-                  <Phone className="w-4 h-4" />
-                </div>
-                <div>
-                  <p className="text-[10px] text-on-surface-variant uppercase tracking-wider">
-                    Business WhatsApp (Owner Confirmation Pending)
-                  </p>
-                  <p className="text-sm text-on-surface">Configured upon owner approval</p>
-                </div>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-3">
+            <div className="flex flex-wrap gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => openWhatsappModal(null)}
-                className="inline-flex items-center gap-2.5 bg-[#25D366] text-black px-6 py-3.5 rounded-lg text-xs uppercase font-bold tracking-wider hover:opacity-90 transition-opacity"
+                onClick={() => addToCart(discoverySet.id, "50ml", 1)}
+                className="bg-[#202020] text-white px-7 py-3.5 text-xs uppercase font-semibold tracking-[0.15em] hover:bg-[#B99A65] transition-colors"
               >
-                <MessageCircle className="w-4 h-4" />
-                WhatsApp Enquiry Demo
+                Add Discovery Set to Cart
               </button>
+              <Link
+                href="/shop?category=combos"
+                className="bg-white border border-[#E2DCD0] text-[#202020] px-7 py-3.5 text-xs uppercase font-semibold tracking-[0.15em] hover:border-[#B99A65] transition-colors"
+              >
+                View All Combos
+              </Link>
             </div>
           </div>
+        </div>
+      </section>
 
-          <div className="lg:col-span-6 p-6 sm:p-10 bg-surface-container flex flex-col justify-center">
-            {enquirySubmitted ? (
-              <div className="text-center py-8 space-y-4">
-                <CheckCircle2 className="w-10 h-10 text-primary mx-auto" />
-                <h3 className="font-editorial text-2xl text-on-surface">
-                  Demo Enquiry Logged
-                </h3>
-                <p className="text-sm text-on-surface-variant max-w-md mx-auto">
-                  Thank you, {enquiryName || "Guest"}. In a live deployment, this enquiry would route directly to Perfume Palette&apos;s concierge team.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEnquirySubmitted(false);
-                    setEnquiryName("");
-                    setEnquiryEmail("");
-                    setEnquiryMessage("");
-                  }}
-                  className="border border-primary text-primary px-6 py-2.5 text-xs uppercase font-bold tracking-wider"
-                >
-                  Send Another Demo Enquiry
-                </button>
-              </div>
-            ) : (
-              <form onSubmit={handleEnquirySubmit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] text-on-surface-variant uppercase tracking-wider block">
-                      Your Name
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={enquiryName}
-                      onChange={(e) => setEnquiryName(e.target.value)}
-                      placeholder="Aarav Sharma"
-                      className="w-full bg-surface px-3.5 py-3 text-sm text-on-surface outline-none border border-outline-variant/30 focus:border-primary transition-colors"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label className="text-[10px] text-on-surface-variant uppercase tracking-wider block">
-                      Email Address
-                    </label>
-                    <input
-                      type="email"
-                      required
-                      value={enquiryEmail}
-                      onChange={(e) => setEnquiryEmail(e.target.value)}
-                      placeholder="aarav@example.com"
-                      className="w-full bg-surface px-3.5 py-3 text-sm text-on-surface outline-none border border-outline-variant/30 focus:border-primary transition-colors"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] text-on-surface-variant uppercase tracking-wider block">
-                    Enquiry Type
-                  </label>
-                  <select
-                    value={enquiryType}
-                    onChange={(e) => setEnquiryType(e.target.value)}
-                    className="w-full bg-surface px-3.5 py-3 text-sm text-on-surface outline-none border border-outline-variant/30 focus:border-primary transition-colors"
-                  >
-                    <option>Fragrance Recommendation</option>
-                    <option>Wholesale &amp; Corporate Partnership</option>
-                    <option>Sample Discovery Box</option>
-                    <option>General Enquiry</option>
-                  </select>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-[10px] text-on-surface-variant uppercase tracking-wider block">
-                    Message
-                  </label>
-                  <textarea
-                    rows={4}
-                    required
-                    value={enquiryMessage}
-                    onChange={(e) => setEnquiryMessage(e.target.value)}
-                    placeholder="Tell us about your preferred scent notes (e.g. woody, floral, oud)..."
-                    className="w-full bg-surface px-3.5 py-3 text-sm text-on-surface outline-none border border-outline-variant/30 focus:border-primary transition-colors resize-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="w-full bg-primary text-on-primary py-3.5 text-xs uppercase font-bold tracking-[0.14em] hover:bg-primary-fixed transition-colors"
-                >
-                  SUBMIT ENQUIRY (DEMO)
-                </button>
-              </form>
-            )}
+      {/* J. BRAND STORY */}
+      <section
+        id="about"
+        className="w-full bg-white border-y border-[#E2DCD0] py-14 md:py-16"
+      >
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-4">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+            About Perfume Palette
+          </span>
+          <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020]">
+            A Modern Approach to Personal Fragrance
+          </h2>
+          <p className="text-sm sm:text-base text-[#77736D] leading-relaxed">
+            Perfume Palette brings together expressive fragrance compositions in an approachable, thoughtfully curated online storefront. Whether exploring a signature bottle or sampling a discovery combo, the experience is designed to make choosing a scent clear, personal, and effortless.
+          </p>
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => openWhatsappModal(null)}
+              className="inline-flex items-center gap-2 border border-[#202020] text-[#202020] px-6 py-3 text-xs uppercase font-semibold tracking-wider hover:bg-[#202020] hover:text-white transition-colors"
+            >
+              <MessageCircle className="w-4 h-4" />
+              Connect via WhatsApp (Demo)
+            </button>
           </div>
+        </div>
+      </section>
+
+      {/* K. REVIEWS (Clearly Marked Placeholder Content) */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 py-14 md:py-16 w-full">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 gap-3">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+              Layout Preview
+            </span>
+            <h2 className="font-editorial text-2xl sm:text-3xl text-[#202020] mt-1">
+              Customer Reviews (Placeholder Layout)
+            </h2>
+          </div>
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#EDE7DC] text-[11px] text-[#77736D] uppercase tracking-wider">
+            <Sparkles className="w-3.5 h-3.5 text-[#B99A65]" />
+            Sample Placeholder Text Only
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {PLACEHOLDER_REVIEWS.map((rev) => (
+            <div
+              key={rev.id}
+              className="bg-white border border-[#E2DCD0] p-6 flex flex-col justify-between space-y-4"
+            >
+              <div className="space-y-3">
+                <span className="inline-block text-[10px] uppercase tracking-wider px-2.5 py-1 bg-[#FAF8F3] border border-[#EDE7DC] text-[#77736D]">
+                  Placeholder Content
+                </span>
+                <p className="text-sm text-[#202020] leading-relaxed italic">
+                  &ldquo;{rev.quote}&rdquo;
+                </p>
+              </div>
+              <div className="pt-3 border-t border-[#EDE7DC]">
+                <p className="font-editorial text-sm text-[#202020]">{rev.reviewer}</p>
+                <p className="text-xs text-[#77736D] mt-0.5">{rev.product}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
     </div>

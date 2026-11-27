@@ -12,13 +12,13 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Mobile bottom navigation"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur-xl border-t border-outline-variant/20"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E2DCD0]"
     >
       <div className="flex justify-around items-center h-16 px-2">
         <Link
           href="/"
           className={`flex flex-col items-center justify-center gap-1 w-16 h-14 transition-colors ${
-            pathname === "/" ? "text-primary" : "text-on-surface-variant hover:text-on-surface"
+            pathname === "/" ? "text-[#B99A65]" : "text-[#77736D] hover:text-[#202020]"
           }`}
         >
           <Home className="w-5 h-5" />
@@ -29,31 +29,31 @@ export function MobileBottomNav() {
           href="/shop"
           className={`flex flex-col items-center justify-center gap-1 w-16 h-14 transition-colors ${
             pathname === "/shop" || pathname === "/search"
-              ? "text-primary"
-              : "text-on-surface-variant hover:text-on-surface"
+              ? "text-[#B99A65]"
+              : "text-[#77736D] hover:text-[#202020]"
           }`}
         >
           <Compass className="w-5 h-5" />
-          <span className="text-[10px] uppercase tracking-wider font-medium">Discover</span>
+          <span className="text-[10px] uppercase tracking-wider font-medium">Shop</span>
         </Link>
 
         <button
           type="button"
           onClick={() => setQuizOpen(true)}
-          className="flex flex-col items-center justify-center gap-1 w-16 h-14 text-on-surface-variant hover:text-primary transition-colors"
+          className="flex flex-col items-center justify-center gap-1 w-16 h-14 text-[#77736D] hover:text-[#B99A65] transition-colors"
         >
           <Sparkles className="w-5 h-5" />
-          <span className="text-[10px] uppercase tracking-wider font-medium">Quiz</span>
+          <span className="text-[10px] uppercase tracking-wider font-medium">Finder</span>
         </button>
 
         <button
           type="button"
           onClick={() => setWishlistOpen(true)}
-          className="relative flex flex-col items-center justify-center gap-1 w-16 h-14 text-on-surface-variant hover:text-primary transition-colors"
+          className="relative flex flex-col items-center justify-center gap-1 w-16 h-14 text-[#77736D] hover:text-[#B99A65] transition-colors"
         >
           <Heart className="w-5 h-5" />
           {wishlist.length > 0 && (
-            <span className="absolute top-1.5 right-3.5 w-4 h-4 rounded-full bg-primary text-on-primary text-[9px] font-bold flex items-center justify-center">
+            <span className="absolute top-1.5 right-3.5 w-4 h-4 rounded-full bg-[#B99A65] text-white text-[9px] font-bold flex items-center justify-center">
               {wishlist.length}
             </span>
           )}

@@ -10,7 +10,7 @@ import { GlobalDrawers } from "@/components/GlobalDrawers";
 export const metadata: Metadata = {
   title: "PERFUME PALETTE | BringX Presentation Prototype",
   description:
-    "Design Demonstration by BringX. Bespoke olfactory creations and luxury fragrance e-commerce concept for Perfume Palette.",
+    "Design Demonstration by BringX. Sample fragrance catalogue and e-commerce storefront concept for Perfume Palette.",
 };
 
 export default function RootLayout({
@@ -19,7 +19,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -28,12 +28,12 @@ export default function RootLayout({
           rel="stylesheet"
         />
       </head>
-      <body className="bg-surface text-on-surface antialiased min-h-screen flex flex-col">
+      <body className="bg-[#FAF8F3] text-[#202020] antialiased min-h-screen flex flex-col">
         <StoreProvider>
-          <Suspense fallback={<div className="h-20 bg-surface" />}>
+          <Suspense fallback={<div className="h-20 bg-white" />}>
             <Navbar />
           </Suspense>
-          <main className="flex-1 w-full bg-surface">{children}</main>
+          <main className="flex-1 w-full bg-[#FAF8F3]">{children}</main>
           <Footer />
           <MobileBottomNav />
           <GlobalDrawers />

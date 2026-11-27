@@ -2,7 +2,7 @@
 
 import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { ChevronLeft, ChevronRight, SlidersHorizontal, X } from "lucide-react";
+import { ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import {
   Audience,
   CollectionCategory,
@@ -18,11 +18,12 @@ function ShopContent() {
   const audienceParam = searchParams.get("audience") as Audience | null;
   const categoryParam = searchParams.get("category") as CollectionCategory | null;
 
+  const [searchQuery, setSearchQuery] = useState("");
   const [selectedFamilies, setSelectedFamilies] = useState<FragranceFamily[]>([]);
   const [selectedPrices, setSelectedPrices] = useState<string[]>([]);
   const [selectedCategories, setSelectedCategories] = useState<CollectionCategory[]>([]);
   const [selectedAudiences, setSelectedAudiences] = useState<Audience[]>([]);
-  const [sortBy, setSortBy] = useState<string>("featured");
+  const [sortBy, setSortBy] = useState<string>("popularity");
   const [currentPage, setCurrentPage] = useState(1);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -38,16 +39,22 @@ function ShopContent() {
   };
 
   const resetFilters = () => {
+    setSearchQuery("");
     setSelectedFamilies([]);
     setSelectedPrices([]);
     setSelectedCategories([]);
     setSelectedAudiences([]);
-    setSortBy("featured");
+    setSortBy("popularity");
     setCurrentPage(1);
   };
 
   const filteredProducts = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     const list = PRODUCTS.filter((p) => {
+      if (q) {
+        const hay = `${p.name} ${p.shortNotes} ${p.familyLabel} ${p.collectionLabel}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
       if (selectedFamilies.length > 0 && !selectedFamilies.includes(p.family)) {
         return false;
       }
@@ -80,11 +87,20 @@ function ShopContent() {
         (a, b) => b.sizes[b.sizes.length - 1].price - a.sizes[a.sizes.length - 1].price
       );
     }
-    if (sortBy === "newest") {
-      return [...list].sort((a, b) => Number(Boolean(b.isNew)) - Number(Boolean(a.isNew)));
+    if (sortBy === "popularity") {
+      return [...list].sort(
+        (a, b) => Number(Boolean(b.bestseller)) - Number(Boolean(a.bestseller))
+      );
     }
     return list;
-  }, [selectedFamilies, selectedCategories, selectedAudiences, selectedPrices, sortBy]);
+  }, [
+    searchQuery,
+    selectedFamilies,
+    selectedCategories,
+    selectedAudiences,
+    selectedPrices,
+    sortBy,
+  ]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
   const paginatedProducts = filteredProducts.slice(
@@ -93,43 +109,41 @@ function ShopContent() {
   );
 
   const FilterPanel = (
-    <div className="space-y-6 bg-surface-container-low p-6 rounded-xl border border-outline-variant/15">
-      <div className="flex items-center justify-between pb-4 border-b border-outline-variant/20">
-        <h3 className="font-editorial text-base text-on-surface uppercase tracking-wider">
-          Filters
-        </h3>
+    <div className="space-y-6 bg-white p-6 border border-[#E2DCD0]">
+      <div className="flex items-center justify-between pb-4 border-b border-[#EDE7DC]">
+        <h3 className="font-editorial text-lg text-[#202020]">Filters</h3>
         <button
           type="button"
           onClick={resetFilters}
-          className="text-[11px] text-primary uppercase tracking-wider hover:underline"
+          className="text-[11px] text-[#B99A65] uppercase tracking-wider font-semibold hover:underline"
         >
           Reset All
         </button>
       </div>
 
       {/* Audience */}
-      <div className="space-y-3">
-        <h4 className="font-editorial text-xs text-on-surface uppercase tracking-wider">
-          Collection Edit
+      <div className="space-y-2.5">
+        <h4 className="text-xs font-semibold text-[#202020] uppercase tracking-wider">
+          Category
         </h4>
         <div className="space-y-2">
           {(
             [
-              { val: "women", label: "Women's Fragrances" },
-              { val: "men", label: "Men's Fragrances" },
-              { val: "unisex", label: "Unisex Collection" },
+              { val: "women", label: "Perfumes for Women" },
+              { val: "men", label: "Perfumes for Men" },
+              { val: "unisex", label: "Unisex Fragrances" },
             ] as const
           ).map((item) => (
-            <label key={item.val} className="flex items-center gap-3 cursor-pointer group">
+            <label key={item.val} className="flex items-center gap-2.5 cursor-pointer group">
               <input
                 type="checkbox"
                 checked={selectedAudiences.includes(item.val)}
                 onChange={() =>
                   toggleItem(selectedAudiences, item.val, setSelectedAudiences)
                 }
-                className="w-4 h-4 accent-[#e6c184] bg-surface-container"
+                className="w-4 h-4 accent-[#202020]"
               />
-              <span className="text-sm text-on-surface-variant group-hover:text-on-surface">
+              <span className="text-sm text-[#77736D] group-hover:text-[#202020]">
                 {item.label}
               </span>
             </label>
@@ -138,8 +152,8 @@ function ShopContent() {
       </div>
 
       {/* Fragrance Family */}
-      <div className="space-y-3 pt-4 border-t border-outline-variant/20">
-        <h4 className="font-editorial text-xs text-on-surface uppercase tracking-wider">
+      <div className="space-y-2.5 pt-4 border-t border-[#EDE7DC]">
+        <h4 className="text-xs font-semibold text-[#202020] uppercase tracking-wider">
           Fragrance Family
         </h4>
         <div className="space-y-2">
@@ -151,16 +165,16 @@ function ShopContent() {
               { val: "fresh", label: "Fresh & Citrus" },
             ] as const
           ).map((item) => (
-            <label key={item.val} className="flex items-center gap-3 cursor-pointer group">
+            <label key={item.val} className="flex items-center gap-2.5 cursor-pointer group">
               <input
                 type="checkbox"
                 checked={selectedFamilies.includes(item.val)}
                 onChange={() =>
                   toggleItem(selectedFamilies, item.val, setSelectedFamilies)
                 }
-                className="w-4 h-4 accent-[#e6c184] bg-surface-container"
+                className="w-4 h-4 accent-[#202020]"
               />
-              <span className="text-sm text-on-surface-variant group-hover:text-on-surface">
+              <span className="text-sm text-[#77736D] group-hover:text-[#202020]">
                 {item.label}
               </span>
             </label>
@@ -169,8 +183,8 @@ function ShopContent() {
       </div>
 
       {/* Price Range */}
-      <div className="space-y-3 pt-4 border-t border-outline-variant/20">
-        <h4 className="font-editorial text-xs text-on-surface uppercase tracking-wider">
+      <div className="space-y-2.5 pt-4 border-t border-[#EDE7DC]">
+        <h4 className="text-xs font-semibold text-[#202020] uppercase tracking-wider">
           Sample Price Range (₹)
         </h4>
         <div className="space-y-2">
@@ -179,14 +193,14 @@ function ShopContent() {
             { val: "8000-12000", label: "₹8,000 - ₹12,000" },
             { val: "12000+", label: "Above ₹12,000" },
           ].map((item) => (
-            <label key={item.val} className="flex items-center gap-3 cursor-pointer group">
+            <label key={item.val} className="flex items-center gap-2.5 cursor-pointer group">
               <input
                 type="checkbox"
                 checked={selectedPrices.includes(item.val)}
                 onChange={() => toggleItem(selectedPrices, item.val, setSelectedPrices)}
-                className="w-4 h-4 accent-[#e6c184] bg-surface-container"
+                className="w-4 h-4 accent-[#202020]"
               />
-              <span className="text-sm text-on-surface-variant group-hover:text-on-surface">
+              <span className="text-sm text-[#77736D] group-hover:text-[#202020]">
                 {item.label}
               </span>
             </label>
@@ -194,10 +208,10 @@ function ShopContent() {
         </div>
       </div>
 
-      {/* Category */}
-      <div className="space-y-3 pt-4 border-t border-outline-variant/20">
-        <h4 className="font-editorial text-xs text-on-surface uppercase tracking-wider">
-          Category
+      {/* Collection */}
+      <div className="space-y-2.5 pt-4 border-t border-[#EDE7DC]">
+        <h4 className="text-xs font-semibold text-[#202020] uppercase tracking-wider">
+          Collection
         </h4>
         <div className="space-y-2">
           {(
@@ -206,18 +220,19 @@ function ShopContent() {
               { val: "oud-series", label: "Oud Series" },
               { val: "extrait", label: "Extrait de Parfum" },
               { val: "eau", label: "Eau de Parfum" },
+              { val: "combos", label: "Perfume Combos" },
             ] as const
           ).map((item) => (
-            <label key={item.val} className="flex items-center gap-3 cursor-pointer group">
+            <label key={item.val} className="flex items-center gap-2.5 cursor-pointer group">
               <input
                 type="checkbox"
                 checked={selectedCategories.includes(item.val)}
                 onChange={() =>
                   toggleItem(selectedCategories, item.val, setSelectedCategories)
                 }
-                className="w-4 h-4 accent-[#e6c184] bg-surface-container"
+                className="w-4 h-4 accent-[#202020]"
               />
-              <span className="text-sm text-on-surface-variant group-hover:text-on-surface">
+              <span className="text-sm text-[#77736D] group-hover:text-[#202020]">
                 {item.label}
               </span>
             </label>
@@ -228,29 +243,22 @@ function ShopContent() {
   );
 
   return (
-    <div className="flex flex-col w-full">
-      {/* Hero Banner */}
-      <section className="relative w-full bg-surface-container-low py-12 md:py-16 px-4 sm:px-6 mb-8 md:mb-12 overflow-hidden border-b border-outline-variant/15">
-        <div
-          className="absolute inset-0 opacity-20 pointer-events-none"
-          style={{
-            backgroundImage: "radial-gradient(circle at 80% 20%, #e6c184 0%, transparent 50%)",
-          }}
-        />
-        <div className="max-w-7xl mx-auto flex flex-col items-center text-center relative z-10">
-          <span className="text-xs text-primary uppercase tracking-[0.2em] mb-2">
-            CURATED COLLECTION
+    <div className="flex flex-col w-full bg-[#FAF8F3]">
+      {/* Page Banner */}
+      <section className="w-full bg-[#EDE7DC] py-12 px-4 sm:px-6 mb-8 border-b border-[#E2DCD0]">
+        <div className="max-w-7xl mx-auto text-center space-y-2">
+          <span className="text-[11px] uppercase tracking-[0.2em] text-[#B99A65] font-semibold block">
+            Sample Fragrance Catalogue
           </span>
-          <h1 className="font-editorial text-3xl sm:text-4xl lg:text-5xl text-on-surface mb-3">
-            The Atelier Catalogue
+          <h1 className="font-editorial text-3xl sm:text-4xl text-[#202020]">
+            Shop All Fragrances
           </h1>
-          <p className="text-sm sm:text-base text-on-surface-variant max-w-2xl">
-            Explore rare olfactory compositions crafted from sustainably sourced botanicals and ancient rare essences.
+          <p className="text-sm text-[#77736D] max-w-xl mx-auto">
+            Browse men&apos;s, women&apos;s, unisex fragrances, and sample discovery combos.
           </p>
         </div>
       </section>
 
-      {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 w-full pb-20">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-8">
           {/* Desktop Sidebar */}
@@ -258,15 +266,15 @@ function ShopContent() {
             {FilterPanel}
           </aside>
 
-          {/* Mobile Filter Modal/Drawer */}
+          {/* Mobile Filter Modal */}
           {mobileFiltersOpen && (
-            <div className="fixed inset-0 z-50 lg:hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-4">
-              <div className="w-full max-w-md max-h-[85vh] overflow-y-auto bg-surface-container-low rounded-xl border border-outline-variant/30 p-4">
+            <div className="fixed inset-0 z-50 lg:hidden bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
+              <div className="w-full max-w-md max-h-[85vh] overflow-y-auto bg-white border border-[#E2DCD0] p-4">
                 <div className="flex justify-end mb-2">
                   <button
                     type="button"
                     onClick={() => setMobileFiltersOpen(false)}
-                    className="p-1.5 text-on-surface-variant hover:text-primary"
+                    className="p-1.5 text-[#77736D] hover:text-[#202020]"
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -275,64 +283,73 @@ function ShopContent() {
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(false)}
-                  className="w-full mt-4 bg-primary text-on-primary py-3 text-xs uppercase font-bold tracking-wider"
+                  className="w-full mt-4 bg-[#202020] text-white py-3 text-xs uppercase font-semibold tracking-wider"
                 >
-                  Show {filteredProducts.length} Results
+                  Show {filteredProducts.length} Sample Products
                 </button>
               </div>
             </div>
           )}
 
-          {/* Product Grid */}
+          {/* Main Grid */}
           <div className="lg:col-span-3 space-y-6">
-            <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center bg-surface-container-low p-4 rounded-xl gap-4 border border-outline-variant/15">
-              <div className="flex items-center justify-between w-full sm:w-auto gap-4">
-                <span className="text-sm text-on-surface-variant">
-                  Showing <strong className="text-on-surface">{filteredProducts.length}</strong>{" "}
-                  sample compositions
-                </span>
+            {/* Search + Sort Bar */}
+            <div className="bg-white p-4 border border-[#E2DCD0] flex flex-col md:flex-row justify-between items-stretch md:items-center gap-4">
+              <div className="flex items-center gap-3 flex-1 bg-[#FAF8F3] border border-[#E2DCD0] px-3 py-2">
+                <Search className="w-4 h-4 text-[#77736D]" />
+                <input
+                  type="text"
+                  value={searchQuery}
+                  onChange={(e) => {
+                    setSearchQuery(e.target.value);
+                    setCurrentPage(1);
+                  }}
+                  placeholder="Search catalogue by name or note..."
+                  className="bg-transparent text-sm text-[#202020] outline-none w-full placeholder:text-[#77736D]"
+                />
+              </div>
+
+              <div className="flex items-center justify-between gap-3">
                 <button
                   type="button"
                   onClick={() => setMobileFiltersOpen(true)}
-                  className="lg:hidden flex items-center gap-1.5 px-3 py-1.5 bg-surface-container border border-outline-variant/30 text-xs uppercase tracking-wider text-primary"
+                  className="lg:hidden flex items-center gap-1.5 px-3 py-2 bg-[#FAF8F3] border border-[#E2DCD0] text-xs uppercase tracking-wider text-[#202020]"
                 >
                   <SlidersHorizontal className="w-3.5 h-3.5" />
                   Filters
                 </button>
-              </div>
 
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <span className="text-xs text-on-surface-variant whitespace-nowrap">
-                  Sort by:
+                <span className="text-xs text-[#77736D] whitespace-nowrap">
+                  <strong className="text-[#202020]">{filteredProducts.length}</strong> demo items
                 </span>
+
                 <select
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value)}
-                  className="bg-surface-container text-on-surface px-3.5 py-2 rounded-lg text-sm outline-none border border-outline-variant/25 w-full sm:w-auto"
+                  className="bg-[#FAF8F3] text-[#202020] px-3 py-2 text-xs border border-[#E2DCD0] outline-none"
                 >
-                  <option value="featured">Featured Compositions</option>
+                  <option value="popularity">Sort: Popularity (Demo)</option>
                   <option value="price-low">Price: Low to High</option>
                   <option value="price-high">Price: High to Low</option>
-                  <option value="newest">Newest Releases</option>
                 </select>
               </div>
             </div>
 
             {paginatedProducts.length === 0 ? (
-              <div className="bg-surface-container-low p-12 rounded-xl text-center space-y-4 border border-outline-variant/15">
-                <p className="text-base text-on-surface-variant">
-                  No compositions match your selected filters.
+              <div className="bg-white p-12 border border-[#E2DCD0] text-center space-y-4">
+                <p className="text-sm text-[#77736D]">
+                  No sample products match your selected filters.
                 </p>
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="bg-primary text-on-primary px-6 py-2.5 text-xs uppercase font-bold tracking-wider"
+                  className="bg-[#202020] text-white px-6 py-2.5 text-xs uppercase font-semibold tracking-wider"
                 >
                   Reset All Filters
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="grid grid-cols-2 md:grid-cols-3 gap-3.5 sm:gap-6">
                 {paginatedProducts.map((product) => (
                   <ProductCard key={product.id} product={product} showSizeSelector />
                 ))}
@@ -341,12 +358,12 @@ function ShopContent() {
 
             {/* Pagination */}
             {totalPages > 1 && (
-              <div className="flex justify-center items-center gap-2 pt-6">
+              <div className="flex justify-center items-center gap-2 pt-4">
                 <button
                   type="button"
                   disabled={currentPage === 1}
                   onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                  className="w-10 h-10 rounded-lg bg-surface-container text-on-surface hover:bg-surface-bright disabled:opacity-40 flex items-center justify-center"
+                  className="w-9 h-9 border border-[#E2DCD0] bg-white text-[#202020] disabled:opacity-40 flex items-center justify-center"
                 >
                   <ChevronLeft className="w-4 h-4" />
                 </button>
@@ -355,10 +372,10 @@ function ShopContent() {
                     key={page}
                     type="button"
                     onClick={() => setCurrentPage(page)}
-                    className={`w-10 h-10 rounded-lg font-bold flex items-center justify-center transition-colors ${
+                    className={`w-9 h-9 text-xs font-semibold border flex items-center justify-center transition-colors ${
                       currentPage === page
-                        ? "bg-primary text-on-primary"
-                        : "bg-surface-container text-on-surface hover:bg-surface-bright"
+                        ? "bg-[#202020] text-white border-[#202020]"
+                        : "bg-white text-[#202020] border-[#E2DCD0] hover:border-[#B99A65]"
                     }`}
                   >
                     {page}
@@ -368,7 +385,7 @@ function ShopContent() {
                   type="button"
                   disabled={currentPage === totalPages}
                   onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
-                  className="w-10 h-10 rounded-lg bg-surface-container text-on-surface hover:bg-surface-bright disabled:opacity-40 flex items-center justify-center"
+                  className="w-9 h-9 border border-[#E2DCD0] bg-white text-[#202020] disabled:opacity-40 flex items-center justify-center"
                 >
                   <ChevronRight className="w-4 h-4" />
                 </button>
@@ -383,7 +400,7 @@ function ShopContent() {
 
 export default function ShopPage() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-surface" />}>
+    <Suspense fallback={<div className="min-h-screen bg-[#FAF8F3]" />}>
       <ShopContent />
     </Suspense>
   );

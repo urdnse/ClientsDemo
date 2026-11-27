@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { Instagram, MessageCircle } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
 export function Footer() {
@@ -11,86 +12,131 @@ export function Footer() {
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
-    showToast("Demo newsletter subscription noted (no data transmitted).");
+    showToast("Demo newsletter signup recorded (no data transmitted).");
     setEmail("");
   };
 
   return (
-    <footer className="w-full bg-surface-container-low pt-14 pb-24 lg:pb-12 border-t border-outline-variant/20">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-4 gap-8 mb-12">
+    <footer className="w-full bg-[#EDE7DC] text-[#202020] pt-14 pb-24 lg:pb-12 border-t border-[#E2DCD0]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+        {/* Brand & Social */}
         <div>
-          <h4 className="font-editorial text-lg text-primary mb-4 tracking-wider">
+          <h4 className="font-editorial text-xl text-[#202020] mb-3 tracking-wider">
             PERFUME PALETTE
           </h4>
-          <p className="text-xs text-on-surface-variant leading-relaxed mb-4">
-            Crafting rare olfactory experiences with sustainably sourced botanicals and artisanal extraits.
+          <p className="text-xs text-[#77736D] leading-relaxed mb-4">
+            A modern fragrance storefront concept crafted for Perfume Palette by BringX.
           </p>
-          <button
-            type="button"
-            onClick={() => openWhatsappModal(null)}
-            className="text-xs uppercase tracking-widest text-primary hover:underline"
-          >
-            Concierge Enquiry →
-          </button>
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() =>
+                showToast("Instagram placeholder (@perfumepalette.demo) — link configured on launch.")
+              }
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E2DCD0] text-xs text-[#202020] hover:border-[#B99A65] transition-colors"
+            >
+              <Instagram className="w-3.5 h-3.5 text-[#B99A65]" />
+              <span>Instagram</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => openWhatsappModal(null)}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-[#E2DCD0] text-xs text-[#202020] hover:border-[#B99A65] transition-colors"
+            >
+              <MessageCircle className="w-3.5 h-3.5 text-[#25D366]" />
+              <span>WhatsApp</span>
+            </button>
+          </div>
         </div>
 
+        {/* Shop Categories */}
         <div>
-          <h5 className="font-editorial text-xs text-on-surface uppercase mb-4 tracking-[0.15em]">
-            Collections
+          <h5 className="text-xs font-semibold text-[#202020] uppercase mb-4 tracking-[0.15em]">
+            Shop Categories
           </h5>
-          <ul className="space-y-2.5">
+          <ul className="space-y-2.5 text-xs text-[#77736D]">
             <li>
-              <Link href="/shop?category=private-blend" className="text-xs text-on-surface-variant hover:text-primary transition-colors">
-                Private Blend
+              <Link href="/shop?audience=men" className="hover:text-[#202020] transition-colors">
+                Perfumes for Men
               </Link>
             </li>
             <li>
-              <Link href="/shop?category=oud-series" className="text-xs text-on-surface-variant hover:text-primary transition-colors">
-                Oud Series
+              <Link href="/shop?audience=women" className="hover:text-[#202020] transition-colors">
+                Perfumes for Women
               </Link>
             </li>
             <li>
-              <Link href="/shop?category=extrait" className="text-xs text-on-surface-variant hover:text-primary transition-colors">
-                Floral Absolutes
+              <Link href="/shop?audience=unisex" className="hover:text-[#202020] transition-colors">
+                Unisex Fragrances
               </Link>
             </li>
             <li>
-              <Link href="/product/santal-noir-absolu" className="text-xs text-on-surface-variant hover:text-primary transition-colors">
-                Santal Noir Absolu
+              <Link href="/shop?category=combos" className="hover:text-[#202020] transition-colors">
+                Perfume Combos &amp; Discovery
+              </Link>
+            </li>
+            <li>
+              <Link href="/product/santal-noir-absolu" className="hover:text-[#202020] transition-colors">
+                Santal Noir Absolu (Featured)
               </Link>
             </li>
           </ul>
         </div>
 
+        {/* Customer Support & Policy Placeholders */}
         <div>
-          <h5 className="font-editorial text-xs text-on-surface uppercase mb-4 tracking-[0.15em]">
-            Client Care
+          <h5 className="text-xs font-semibold text-[#202020] uppercase mb-4 tracking-[0.15em]">
+            Customer Support
           </h5>
-          <ul className="space-y-2.5">
+          <ul className="space-y-2.5 text-xs text-[#77736D]">
             <li>
-              <Link href="/bag" className="text-xs text-on-surface-variant hover:text-primary transition-colors">
-                Complimentary Samples
-              </Link>
+              <button
+                type="button"
+                onClick={() => openWhatsappModal(null)}
+                className="hover:text-[#202020] transition-colors text-left"
+              >
+                Customer Enquiries (Demo)
+              </button>
             </li>
             <li>
-              <Link href="/search" className="text-xs text-on-surface-variant hover:text-primary transition-colors">
-                Archive Search
-              </Link>
+              <button
+                type="button"
+                onClick={() =>
+                  showToast("Shipping & Returns policy placeholder for presentation.")
+                }
+                className="hover:text-[#202020] transition-colors text-left"
+              >
+                Shipping &amp; Returns (Placeholder)
+              </button>
             </li>
             <li>
-              <Link href="/checkout" className="text-xs text-on-surface-variant hover:text-primary transition-colors">
-                Demo Checkout
-              </Link>
+              <button
+                type="button"
+                onClick={() => showToast("Privacy Policy placeholder for presentation.")}
+                className="hover:text-[#202020] transition-colors text-left"
+              >
+                Privacy Policy (Placeholder)
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => showToast("Terms of Service placeholder for presentation.")}
+                className="hover:text-[#202020] transition-colors text-left"
+              >
+                Terms &amp; Conditions (Placeholder)
+              </button>
             </li>
           </ul>
         </div>
 
+        {/* Contact & Newsletter */}
         <div>
-          <h5 className="font-editorial text-xs text-on-surface uppercase mb-4 tracking-[0.15em]">
-            Newsletter
+          <h5 className="text-xs font-semibold text-[#202020] uppercase mb-4 tracking-[0.15em]">
+            Contact &amp; Updates
           </h5>
-          <p className="text-xs text-on-surface-variant mb-3">
-            Subscribe to receive private releases.
+          <p className="text-xs text-[#77736D] mb-3">
+            Sample email: concierge@perfumepalette.demo
           </p>
           <form onSubmit={handleSubscribe} className="flex">
             <input
@@ -99,11 +145,11 @@ export function Footer() {
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Enter your email"
               required
-              className="bg-surface-container px-3 py-2.5 text-xs text-on-surface outline-none w-full border border-outline-variant/30 focus:border-primary transition-colors"
+              className="bg-white px-3 py-2.5 text-xs text-[#202020] outline-none w-full border border-[#E2DCD0] focus:border-[#B99A65] transition-colors"
             />
             <button
               type="submit"
-              className="bg-primary text-on-primary px-4 text-xs uppercase font-bold tracking-wider hover:bg-primary-fixed transition-colors"
+              className="bg-[#202020] text-white px-4 text-xs uppercase font-semibold tracking-wider hover:bg-[#B99A65] transition-colors"
             >
               Join
             </button>
@@ -111,20 +157,20 @@ export function Footer() {
         </div>
       </div>
 
-      {/* Discreet & Visible BringX Demo Disclaimer */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-6">
-        <div className="bg-surface-container/80 border border-primary/25 px-4 py-3 text-center">
-          <p className="text-xs text-on-surface-variant leading-relaxed">
-            <span className="text-primary font-semibold uppercase tracking-wider mr-1.5">
+      {/* Mandatory Discreet BringX Demo Disclaimer */}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 mb-5">
+        <div className="bg-white border border-[#E2DCD0] px-4 py-3 text-center">
+          <p className="text-xs text-[#77736D]">
+            <span className="text-[#202020] font-semibold uppercase tracking-wider mr-1.5">
               Presentation Notice:
             </span>
-            Design Demonstration by BringX. Product information, prices, cart and checkout are sample content for presentation purposes only. This is not a live shopping website.
+            Design Demonstration by BringX. Product information, pricing and checkout are sample content only.
           </p>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 border-t border-outline-variant/20 text-center text-xs text-on-surface-variant/80">
-        © 2026 Perfume Palette • Concept Prototype by BringX
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 border-t border-[#E2DCD0] text-center text-xs text-[#77736D]">
+        © 2026 Perfume Palette • Frontend Concept Prototype by BringX
       </div>
     </footer>
   );
