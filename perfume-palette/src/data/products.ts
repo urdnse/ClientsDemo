@@ -47,8 +47,8 @@ export interface Product {
 
 export const BRAND_ASSETS = {
   logo: "/images/perfume-palette-logo.jpg",
-  heroDesktop: "/images/perfume-05.jpg",
-  heroMobile: "/images/perfume-05.jpg",
+  heroDesktop: "/images/hero-banner.jpg",
+  heroMobile: "/images/hero-banner.jpg",
   categoryMen: "/images/perfume-01.jpg",
   categoryWomen: "/images/perfume-09.jpg",
   categoryUnisex: "/images/perfume-04.jpg",

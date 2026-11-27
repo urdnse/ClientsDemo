@@ -27,7 +27,7 @@ const HERO_SLIDES = [
       "Explore sample compositions crafted for lasting presence from morning meetings to evening occasions.",
     ctaLabel: "Shop Now",
     ctaHref: "/shop?audience=men",
-    image: BRAND_ASSETS.categoryMen,
+    image: BRAND_ASSETS.heroDesktop,
   },
   {
     id: "women",
@@ -257,24 +257,24 @@ export default function HomePage() {
         </div>
 
         {/* Horizontally scrollable on mobile, 4-col grid on md+ */}
-        <div className="flex md:grid md:grid-cols-4 gap-4 sm:gap-6 overflow-x-auto pb-2 md:pb-0 no-scrollbar">
+        <div className="flex md:grid md:grid-cols-4 gap-3.5 sm:gap-6 overflow-x-auto pb-2 md:pb-0 no-scrollbar snap-x snap-mandatory">
           {CATEGORIES.map((cat) => (
             <Link
               key={cat.title}
               href={cat.href}
-              className="group relative min-w-[230px] md:min-w-0 aspect-[3/4] bg-white border border-[#E2DCD0] overflow-hidden flex-shrink-0"
+              className="group relative w-[176px] sm:w-[215px] md:w-auto aspect-[3/4] bg-white border border-[#E2DCD0] overflow-hidden flex-shrink-0 snap-start"
             >
               <img
                 src={cat.image}
                 alt={cat.title}
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700"
+                className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-              <div className="absolute bottom-0 inset-x-0 p-5 text-white">
-                <p className="text-[10px] uppercase tracking-[0.16em] text-[#EDE7DC]">
+              <div className="absolute bottom-0 inset-x-0 p-3.5 sm:p-5 text-white">
+                <p className="text-[9px] sm:text-[10px] uppercase tracking-[0.14em] text-[#EDE7DC]">
                   {cat.subtitle}
                 </p>
-                <h3 className="font-editorial text-lg sm:text-xl mt-1 group-hover:text-[#EDE7DC] transition-colors">
+                <h3 className="font-editorial text-sm sm:text-lg mt-0.5 sm:mt-1 group-hover:text-[#EDE7DC] transition-colors">
                   {cat.title}
                 </h3>
               </div>
