@@ -8,9 +8,20 @@ import { Footer } from "@/components/Footer";
 import { GlobalDrawers } from "@/components/GlobalDrawers";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://decantshop.bringx.bond"),
   title: "DECANT SHOP | Authentic Perfume Decants — Hyderabad • Pan-India",
   description:
     "Design Demonstration for Decant Shop (@decantshop.in). Explore sample perfume decants in 3ml, 5ml, 10ml, and 20ml retail formats with pan-India shipping from Hyderabad.",
+  robots: {
+    index: false,
+    follow: false,
+    nocache: true,
+    googleBot: {
+      index: false,
+      follow: false,
+      noimageindex: true,
+    },
+  },
 };
 
 export default function RootLayout({
