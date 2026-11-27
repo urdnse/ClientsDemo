@@ -3,6 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { Instagram, MessageCircle } from "lucide-react";
+import { BRAND_ASSETS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 
 export function Footer() {
@@ -21,9 +22,13 @@ export function Footer() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
         {/* Brand & Social */}
         <div>
-          <h4 className="font-editorial text-xl text-[#202020] mb-3 tracking-wider">
-            PERFUME PALETTE
-          </h4>
+          <Link href="/" className="inline-block mb-3">
+            <img
+              src={BRAND_ASSETS.logo}
+              alt="Perfume Palette Logo"
+              className="h-14 w-auto object-contain"
+            />
+          </Link>
           <p className="text-xs text-[#77736D] leading-relaxed mb-4">
             A modern fragrance storefront concept crafted for Perfume Palette by BringX.
           </p>

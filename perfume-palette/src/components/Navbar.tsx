@@ -80,16 +80,8 @@ export function Navbar() {
               <img
                 src={BRAND_ASSETS.logo}
                 alt="Perfume Palette Logo"
-                className="h-7 sm:h-8 w-auto object-contain rounded-sm hidden sm:block"
+                className="h-11 sm:h-13 w-auto object-contain"
               />
-              <div className="flex flex-col">
-                <span className="font-editorial text-lg sm:text-2xl tracking-[0.1em] text-[#202020] leading-none font-medium">
-                  PERFUME PALETTE
-                </span>
-                <span className="hidden sm:block text-[9px] tracking-[0.26em] text-[#B99A65] uppercase mt-0.5 font-medium">
-                  FINE FRAGRANCES
-                </span>
-              </div>
             </Link>
           </div>
 
