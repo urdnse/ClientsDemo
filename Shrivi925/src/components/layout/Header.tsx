@@ -41,6 +41,8 @@ const SEARCH_SUGGESTIONS = [
 
 export function Header() {
   const pathname = usePathname();
+  const isProductPage = pathname?.startsWith("/products/");
+  const [isScrolledOnPDP, setIsScrolledOnPDP] = useState(false);
   const { cartCount, wishlist, setCartOpen, setSearchOpen } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [announcementIndex, setAnnouncementIndex] = useState(0);
@@ -48,6 +50,31 @@ export function Header() {
   const [pincodeModal, setPincodeModal] = useState(false);
   const [deliveryPincode, setDeliveryPincode] = useState("560001");
   const [tempPincode, setTempPincode] = useState("");
+
+  // Smart collapsible header on mobile Product Detail Pages
+  useEffect(() => {
+    if (!isProductPage) {
+      setIsScrolledOnPDP(false);
+      return;
+    }
+
+    let ticking = false;
+    const handleScroll = () => {
+      if (!ticking) {
+        window.requestAnimationFrame(() => {
+          // Collapse when scrolled down beyond threshold, expand when back near top
+          const scrolled = window.scrollY > 30;
+          setIsScrolledOnPDP(scrolled);
+          ticking = false;
+        });
+        ticking = true;
+      }
+    };
+
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [isProductPage]);
 
   useEffect(() => {
     const annTimer = setInterval(() => {
@@ -410,39 +437,48 @@ export function Header() {
           </div>
         </div>
 
-        {/* Mobile Search Input Strip */}
-        <div className="md:hidden px-3 py-2 bg-surface-container-low border-b border-outline/50">
-          <div
-            onClick={() => setSearchOpen(true)}
-            className="flex items-center gap-2 bg-surface border border-outline rounded-full px-3 py-1.5 text-xs text-on-surface-variant cursor-pointer"
-          >
-            <Search className="w-3.5 h-3.5 text-primary" />
-            <span className="truncate">{SEARCH_SUGGESTIONS[searchPlaceholderIndex]}</span>
-          </div>
-        </div>
-
-        {/* Mobile Horizontally Scrollable Category Bar */}
-        <nav
-          aria-label="Mobile quick categories"
-          className="md:hidden border-t border-outline/40 bg-surface overflow-x-auto scrollbar-none"
+        {/* Collapsible Mobile Sub-Header on PDP: Search Strip & Quick Category Bar */}
+        <div
+          className={`md:hidden overflow-hidden transition-all duration-300 ease-in-out ${
+            isProductPage && isScrolledOnPDP
+              ? "max-h-0 opacity-0 pointer-events-none -translate-y-2"
+              : "max-h-[140px] opacity-100 translate-y-0"
+          }`}
         >
-          <ul className="flex items-center gap-2 px-3 py-1.5 whitespace-nowrap">
-            {PRIMARY_NAV.map((item) => (
-              <li key={item.label}>
-                <Link
-                  href={item.href}
-                  className={`inline-block px-2.5 py-1 rounded-full font-label text-[11px] uppercase tracking-wider ${
-                    item.highlight
-                      ? "bg-primary text-on-primary font-semibold"
-                      : "bg-surface-container text-on-surface hover:text-primary"
-                  }`}
-                >
-                  {item.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+          {/* Mobile Search Input Strip */}
+          <div className="px-3 py-2 bg-surface-container-low border-b border-outline/50">
+            <div
+              onClick={() => setSearchOpen(true)}
+              className="flex items-center gap-2 bg-surface border border-outline rounded-full px-3 py-1.5 text-xs text-on-surface-variant cursor-pointer"
+            >
+              <Search className="w-3.5 h-3.5 text-primary" />
+              <span className="truncate">{SEARCH_SUGGESTIONS[searchPlaceholderIndex]}</span>
+            </div>
+          </div>
+
+          {/* Mobile Horizontally Scrollable Category Bar */}
+          <nav
+            aria-label="Mobile quick categories"
+            className="border-t border-outline/40 bg-surface overflow-x-auto scrollbar-none"
+          >
+            <ul className="flex items-center gap-2 px-3 py-1.5 whitespace-nowrap">
+              {PRIMARY_NAV.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    className={`inline-block px-2.5 py-1 rounded-full font-label text-[11px] uppercase tracking-wider ${
+                      item.highlight
+                        ? "bg-primary text-on-primary font-semibold"
+                        : "bg-surface-container text-on-surface hover:text-primary"
+                    }`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
       </header>
 
       {/* Pincode Change Modal */}

@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface ShriviImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   fallbackSrc?: string;
@@ -14,21 +14,27 @@ export function ShriviImage({
   loading = "lazy",
   ...rest
 }: ShriviImageProps) {
-  const [imgSrc, setImgSrc] = useState(src);
+  const [hasError, setHasError] = useState(false);
   const [loaded, setLoaded] = useState(false);
+
+  // Sync state whenever the src prop changes
+  useEffect(() => {
+    setHasError(false);
+    setLoaded(false);
+  }, [src]);
+
+  const displaySrc = hasError ? fallbackSrc : (src || fallbackSrc);
 
   return (
     <img
       {...rest}
-      src={imgSrc || fallbackSrc}
+      src={displaySrc}
       alt={alt}
       loading={loading}
       decoding="async"
       onLoad={() => setLoaded(true)}
       onError={() => {
-        if (imgSrc !== fallbackSrc) {
-          setImgSrc(fallbackSrc);
-        }
+        setHasError(true);
         setLoaded(true);
       }}
       className={`${className} transition-opacity duration-200 ${

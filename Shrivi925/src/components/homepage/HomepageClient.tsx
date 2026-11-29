@@ -121,6 +121,51 @@ export function HomepageClient() {
 
   const activeSlide = HERO_SLIDES[heroIndex] || HERO_SLIDES[0];
 
+  // Mobile Hero Touch Swipe Handling
+  const heroTouchStartX = useRef<number | null>(null);
+  const heroTouchStartY = useRef<number | null>(null);
+  const heroIsSwiping = useRef(false);
+
+  const handleHeroTouchStart = (e: React.TouchEvent) => {
+    setIsHeroPaused(true);
+    heroTouchStartX.current = e.touches[0].clientX;
+    heroTouchStartY.current = e.touches[0].clientY;
+    heroIsSwiping.current = false;
+  };
+
+  const handleHeroTouchMove = (e: React.TouchEvent) => {
+    if (heroTouchStartX.current === null || heroTouchStartY.current === null) return;
+    const deltaX = e.touches[0].clientX - heroTouchStartX.current;
+    const deltaY = e.touches[0].clientY - heroTouchStartY.current;
+    if (Math.abs(deltaX) > 10 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      heroIsSwiping.current = true;
+    }
+  };
+
+  const handleHeroTouchEnd = (e: React.TouchEvent) => {
+    setIsHeroPaused(false);
+    if (heroTouchStartX.current === null || heroTouchStartY.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - heroTouchStartX.current;
+    const deltaY = e.changedTouches[0].clientY - heroTouchStartY.current;
+
+    // Detect horizontal swipe (> 35px threshold and horizontally dominant)
+    if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+      if (deltaX < 0) {
+        // Swipe left -> next slide
+        setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+      } else {
+        // Swipe right -> previous slide
+        setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+      }
+    }
+
+    heroTouchStartX.current = null;
+    heroTouchStartY.current = null;
+    setTimeout(() => {
+      heroIsSwiping.current = false;
+    }, 100);
+  };
+
   // Filter products for "Explore Now" tabbed showcase
   const filteredProducts = PRODUCTS.filter((p) => {
     if (activeTab === "all") return true;
@@ -208,9 +253,10 @@ export function HomepageClient() {
       <section
         onMouseEnter={() => setIsHeroPaused(true)}
         onMouseLeave={() => setIsHeroPaused(false)}
-        onTouchStart={() => setIsHeroPaused(true)}
-        onTouchEnd={() => setIsHeroPaused(false)}
-        className="relative overflow-hidden bg-surface-container-low border-b border-outline group"
+        onTouchStart={handleHeroTouchStart}
+        onTouchMove={handleHeroTouchMove}
+        onTouchEnd={handleHeroTouchEnd}
+        className="relative overflow-hidden bg-surface-container-low border-b border-outline group touch-pan-y"
       >
         <AnimatePresence mode="wait">
           <motion.div
@@ -225,6 +271,11 @@ export function HomepageClient() {
             <Link
               href={activeSlide.primaryCta.href}
               prefetch={true}
+              onClickCapture={(e) => {
+                if (heroIsSwiping.current) {
+                  e.preventDefault();
+                }
+              }}
               className="block relative w-full aspect-[1024/341] overflow-hidden bg-[#240612] group/banner focus:outline-none"
             >
               <span className="sr-only">
@@ -239,7 +290,7 @@ export function HomepageClient() {
           </motion.div>
         </AnimatePresence>
 
-        {/* Floating Side Navigation Arrows on Desktop (GIVA style) */}
+        {/* Floating Side Navigation Arrows on Desktop (GIVA style - strictly hidden on mobile) */}
         <button
           type="button"
           onClick={() => setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
@@ -258,8 +309,8 @@ export function HomepageClient() {
           <ChevronRight className="w-5 h-5 lg:w-6 lg:h-6" />
         </button>
 
-        {/* Hero Slider Dots & Controls (GIVA style) */}
-        <div className="shrivi-container py-1.5 sm:py-2.5 bg-surface/90 border-t border-outline flex items-center justify-between">
+        {/* Hero Slider Dots & Controls (Mobile: Swipe-first with clean centered dots; Desktop: dots + arrow controls) */}
+        <div className="shrivi-container py-1.5 sm:py-2.5 bg-surface/90 border-t border-outline flex items-center justify-center md:justify-between">
           <div className="flex items-center gap-1.5 sm:gap-2">
             {HERO_SLIDES.map((_, idx) => (
               <button
@@ -274,7 +325,8 @@ export function HomepageClient() {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 sm:gap-2">
+          {/* Desktop-only secondary arrow controls (strictly hidden on mobile as per requirement) */}
+          <div className="hidden md:flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}

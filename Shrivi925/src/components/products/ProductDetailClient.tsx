@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -64,6 +64,45 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [selectedImage, setSelectedImage] = useState(
     product.gallery[0] || product.image
   );
+
+  // Sync selectedImage whenever product changes (fixes route changes and resets to first photo)
+  useEffect(() => {
+    setSelectedImage(product.gallery[0] || product.image);
+  }, [product.id, product.gallery, product.image]);
+
+  // Gallery swipe handlers for mobile
+  const gallery = product.gallery && product.gallery.length > 0 ? product.gallery : [product.image];
+  const galleryIndex = gallery.indexOf(selectedImage);
+  const currentIdx = galleryIndex >= 0 ? galleryIndex : 0;
+
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+  };
+
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) return;
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
+
+    // Detect horizontal swipe (> 35px threshold and horizontally dominant)
+    if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY) * 1.5) {
+      if (deltaX < 0) {
+        // Swipe left -> next image
+        const nextIdx = (currentIdx + 1) % gallery.length;
+        setSelectedImage(gallery[nextIdx]);
+      } else {
+        // Swipe right -> prev image
+        const prevIdx = (currentIdx - 1 + gallery.length) % gallery.length;
+        setSelectedImage(gallery[prevIdx]);
+      }
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+  };
   const [selectedFinish, setSelectedFinish] = useState(
     product.finishOptions[0] || "925 Sterling Silver"
   );
@@ -172,15 +211,17 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-3 sm:gap-4 relative lg:sticky lg:top-24">
             {/* Thumbnails Strip */}
             <div className="flex md:flex-col gap-2.5 sm:gap-3 overflow-x-auto md:overflow-y-auto scrollbar-none md:w-20 shrink-0 pb-1">
-              {product.gallery.map((img, idx) => (
+              {gallery.map((img, idx) => (
                 <button
                   key={`${img}-${idx}`}
                   type="button"
                   onClick={() => setSelectedImage(img)}
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-md sm:rounded-lg overflow-hidden border-2 transition-all shrink-0 bg-white ${selectedImage === img
-                    ? "border-[#430F22] shadow-sm"
-                    : "border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100"
-                    }`}
+                  aria-label={`View photo ${idx + 1}`}
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-md sm:rounded-lg overflow-hidden border-2 transition-all shrink-0 bg-white cursor-pointer ${
+                    selectedImage === img
+                      ? "border-[#430F22] ring-2 ring-[#C6A66B]/60 shadow-md scale-[1.03]"
+                      : "border-neutral-200 hover:border-[#430F22]/50 opacity-70 hover:opacity-100"
+                  }`}
                 >
                   <ShriviImage
                     src={img}
@@ -191,16 +232,21 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               ))}
             </div>
 
-            {/* Main Primary Viewport */}
-            <div className="flex-1 relative aspect-square sm:aspect-[4/5] bg-white rounded-lg sm:rounded-xl border border-neutral-200/90 overflow-hidden shadow-sm">
+            {/* Main Primary Viewport with Mobile Swipe Support */}
+            <div
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+              className="flex-1 relative aspect-square sm:aspect-[4/5] bg-white rounded-lg sm:rounded-xl border border-neutral-200/90 overflow-hidden shadow-sm touch-pan-y select-none"
+            >
               <ShriviImage
+                key={selectedImage}
                 src={selectedImage}
                 alt={product.name}
                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
               />
 
               {/* Hallmarking Purity Badge on Image */}
-              <div className="absolute top-3 left-3 bg-[#430F22]/90 backdrop-blur-xs text-[#F8F5EF] text-[11px] font-semibold px-2.5 py-1 rounded shadow-sm flex items-center gap-1.5">
+              <div className="absolute top-3 left-3 bg-[#430F22]/90 backdrop-blur-xs text-[#F8F5EF] text-[11px] font-semibold px-2.5 py-1 rounded shadow-sm flex items-center gap-1.5 pointer-events-none">
                 <Award className="w-3.5 h-3.5 text-[#C6A66B]" />
                 <span>925 Sterling Silver</span>
               </div>
@@ -209,10 +255,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <button
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
-                className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200 flex items-center justify-center transition-all shadow-sm ${wishlisted
-                  ? "text-[#430F22] bg-[#430F22]/10 border-[#430F22]"
-                  : "text-neutral-600 hover:text-[#430F22]"
-                  }`}
+                aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
+                className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200 flex items-center justify-center transition-all shadow-sm ${
+                  wishlisted
+                    ? "text-[#430F22] bg-[#430F22]/10 border-[#430F22]"
+                    : "text-neutral-600 hover:text-[#430F22]"
+                }`}
               >
                 <Heart
                   className="w-4 h-4"
@@ -220,6 +268,20 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   fill={wishlisted ? "currentColor" : "none"}
                 />
               </button>
+
+              {/* Mobile Swipe Pagination Dots Indicator */}
+              {gallery.length > 1 && (
+                <div className="md:hidden absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-1.5 z-10 bg-black/40 backdrop-blur-xs px-2.5 py-1 rounded-full pointer-events-none">
+                  {gallery.map((_, dotIdx) => (
+                    <span
+                      key={dotIdx}
+                      className={`h-1.5 rounded-full transition-all duration-300 ${
+                        dotIdx === currentIdx ? "w-4 bg-[#C6A66B]" : "w-1.5 bg-white/60"
+                      }`}
+                    />
+                  ))}
+                </div>
+              )}
             </div>
           </div>
 
