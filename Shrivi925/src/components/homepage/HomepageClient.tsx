@@ -19,7 +19,6 @@ import {
   CUSTOMER_REVIEWS,
   PRICE_TIERS_GIVA,
   SHOP_BY_BOND_ARCHES,
-  SHOP_BY_BOND_AVATARS,
   SHOP_BY_COLOUR,
   THE_WORLD_OF_SHRIVI,
 } from "@/data/categories";
@@ -337,51 +336,55 @@ export function HomepageClient() {
             </p>
           </div>
 
-          {/* 3 Prominent Large Gift Cards */}
-          <div className="relative grid grid-cols-3 gap-2 sm:gap-5 md:gap-6 lg:gap-8">
+          {/* 3 Prominent Large Gift Cards (Stacked on Mobile for Full Legibility, 3-Col Horizontal on Desktop) */}
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5 md:gap-6 lg:gap-8">
             {PRICE_TIERS_GIVA.map((tier) => (
               <Link
                 key={tier.id}
                 href={tier.href}
                 prefetch={true}
-                className={`group relative rounded-xl sm:rounded-2xl p-2.5 sm:p-5 md:p-7 lg:p-9 bg-gradient-to-b ${tier.cardBg} border ${tier.borderColor} shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[95px] sm:min-h-[200px] md:min-h-[250px] lg:min-h-[290px]`}
+                className={`group relative rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-7 lg:p-9 bg-gradient-to-b ${tier.cardBg} border ${tier.borderColor} shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[130px] sm:min-h-[180px] md:min-h-[250px] lg:min-h-[290px]`}
               >
-                {/* Badge if present */}
-                {tier.badge && (
-                  <div className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 z-10">
-                    <span
-                      className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded-full uppercase tracking-wider shadow-xs ${
-                        tier.id === "premium-gifts"
-                          ? "bg-[#430F22] text-[#F8F5EF]"
-                          : "bg-[#C6A66B] text-[#430F22]"
-                      }`}
-                    >
-                      {tier.badge}
-                    </span>
-                  </div>
-                )}
-
                 <div>
-                  <span
-                    className={`text-[8px] sm:text-xs md:text-sm font-semibold tracking-wider uppercase block truncate ${tier.taglineColor}`}
-                  >
-                    {tier.tagline}
-                  </span>
+                  {/* Top Bar with Tagline & Badge (Flex layout prevents overlapping on all screen widths) */}
+                  <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
+                    <span
+                      className={`text-[11px] sm:text-xs md:text-sm font-bold tracking-wider uppercase truncate ${tier.taglineColor}`}
+                    >
+                      {tier.tagline}
+                    </span>
+                    {tier.badge && (
+                      <span
+                        className={`text-[9px] sm:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 shadow-xs ${
+                          tier.id === "premium-gifts"
+                            ? "bg-[#430F22] text-[#F8F5EF] border border-[#C6A66B]/50"
+                            : "bg-[#C6A66B] text-[#430F22]"
+                        }`}
+                      >
+                        {tier.badge}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Price / Label Heading */}
                   <h3
-                    className={`font-display text-xs sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-extrabold mt-1 sm:mt-2 tracking-tight leading-tight ${tier.textColor}`}
+                    className={`font-display text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight ${tier.textColor}`}
                   >
                     {tier.label}
                   </h3>
+
+                  {/* Supporting subtitle */}
                   {tier.subtitle && (
                     <p
-                      className={`text-xs sm:text-sm mt-2 hidden sm:block leading-relaxed ${tier.textColor} opacity-80`}
+                      className={`text-xs sm:text-sm mt-1.5 sm:mt-2.5 leading-relaxed ${tier.textColor} opacity-80`}
                     >
                       {tier.subtitle}
                     </p>
                   )}
                 </div>
 
-                <div className="hidden sm:flex items-center justify-between pt-3 md:pt-4 mt-2 sm:mt-3 border-t border-current/15">
+                {/* Touch-Friendly CTA Button */}
+                <div className="flex items-center justify-between pt-3 sm:pt-4 mt-3 sm:mt-4 border-t border-current/15">
                   <span
                     className={`text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors ${tier.btnClass}`}
                   >
@@ -400,7 +403,7 @@ export function HomepageClient() {
       </section>
 
       {/* =========================================================================
-          SECTION 5: SHOP BY BOND (DUAL ARCH CARDS + PERSONA AVATARS)
+          SECTION 5: SHOP BY BOND (DUAL PROMOTIONAL BANNERS)
       ========================================================================= */}
       <section className="shrivi-container">
         <div className="text-center mb-3 sm:mb-6">
@@ -416,7 +419,7 @@ export function HomepageClient() {
         </div>
 
         {/* Dual Promotional Banners: 2 Columns Side-by-Side (Gifts for Him & Her) */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:gap-6 mb-4 sm:mb-8">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:gap-6">
           {SHOP_BY_BOND_ARCHES.map((arch) => (
             <Link
               key={arch.id}
@@ -435,76 +438,10 @@ export function HomepageClient() {
             </Link>
           ))}
         </div>
-
-        {/* Persona Circular Avatars (Compact & Clean on Mobile) */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-4">
-          {SHOP_BY_BOND_AVATARS.map((avatar) => (
-            <Link
-              key={avatar.name}
-              href={avatar.href}
-              prefetch={true}
-              className="flex flex-col items-center gap-1 sm:gap-2 group focus:outline-none"
-            >
-              <div className="w-13 h-13 sm:w-18 sm:h-18 lg:w-20 lg:h-20 rounded-full p-0.5 bg-surface border-2 border-outline group-hover:border-primary shadow-xs transition-all duration-300 overflow-hidden">
-                <ShriviImage
-                  src={avatar.image}
-                  alt={avatar.name}
-                  className="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-300"
-                />
-              </div>
-              <span className="text-[10px] sm:text-xs font-medium text-on-surface text-center group-hover:text-primary transition-colors">
-                {avatar.name}
-              </span>
-            </Link>
-          ))}
-        </div>
       </section>
 
       {/* =========================================================================
-          SECTION 6: PROMOTIONAL EDITORIAL CAMPAIGN BANNER
-      ========================================================================= */}
-      <section className="shrivi-container">
-        <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-gradient-to-r from-[#430F22] to-[#2B0815] text-white p-4 sm:p-8 lg:p-14 border border-[#C6A66B]/30 shadow-md grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-6">
-          <div className="lg:col-span-7 flex flex-col gap-2 sm:gap-3">
-            <span className="text-secondary font-label text-[10px] sm:text-xs uppercase tracking-widest font-semibold">
-              SIGNATURE EDITORIAL COLLECTION
-            </span>
-            <h2 className="font-display text-xl sm:text-3xl lg:text-5xl font-bold leading-tight">
-              Crafted to Shine Your Way
-            </h2>
-            <p className="text-[11px] sm:text-sm text-white/80 max-w-xl leading-relaxed">
-              Every curve, stone setting, and link in a SHRIVI creation is fashioned from genuine, hallmarked 925 sterling silver, dipped in protective rhodium for enduring brilliance.
-            </p>
-            <div className="flex items-center gap-2.5 sm:gap-4 pt-1 sm:pt-2">
-              <Link
-                href="/collections"
-                prefetch={true}
-                className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-4 sm:px-6 py-2 sm:py-2.5 rounded-md text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all shadow-xs"
-              >
-                Shop Collections
-              </Link>
-              <Link
-                href="/about"
-                prefetch={true}
-                className="border border-white/40 text-white hover:bg-white/10 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all"
-              >
-                Our Purity
-              </Link>
-            </div>
-          </div>
-
-          <div className="lg:col-span-5 aspect-[2/1] sm:aspect-[16/10] rounded-lg sm:rounded-xl overflow-hidden border border-white/20 shadow-sm">
-            <ShriviImage
-              src={STITCH_IMAGES.bannerArtOfGifting}
-              alt="SHRIVI Jewellery Craftsmanship"
-              className="w-full h-full object-cover"
-            />
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 7: THE WORLD OF SHRIVI (2x4 LUXURY MOODBOARD GRID)
+          SECTION 6: THE WORLD OF SHRIVI (2x4 LUXURY MOODBOARD GRID)
       ========================================================================= */}
       <section className="shrivi-container">
         <div className="text-center mb-6">
