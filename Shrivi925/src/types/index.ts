@@ -30,6 +30,7 @@ export interface Product {
   isBestseller?: boolean;
   isNewArrival?: boolean;
   occasions?: string[];
+  colourTags?: string[];
 }
 
 export interface CategoryItem {

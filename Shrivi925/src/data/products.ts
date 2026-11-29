@@ -24,7 +24,8 @@ export const PRODUCTS: Product[] = [
     finishOptions: ["925 Sterling Silver", "Rhodium Plated", "Rose Tone Accent"],
     isBestseller: true,
     isNewArrival: true,
-    occasions: ["Everyday", "Birthday", "Gifts for Her"],
+    occasions: ["Everyday", "Office", "Gifting", "Gifts for Her"],
+    colourTags: ["Silver", "Pearl", "Minimal"],
   },
   {
     id: "shr-002",
@@ -46,7 +47,8 @@ export const PRODUCTS: Product[] = [
     finishOptions: ["925 Sterling Silver", "Rhodium Finish"],
     sizeOptions: ["6", "7", "8", "9", "Adjustable"],
     isBestseller: true,
-    occasions: ["Anniversary", "Gifts for Her", "Everyday"],
+    occasions: ["Wedding", "Gifting", "Gifts for Her", "Everyday", "Office"],
+    colourTags: ["Silver", "Gold Plated", "Minimal"],
   },
   {
     id: "shr-003",
@@ -69,7 +71,8 @@ export const PRODUCTS: Product[] = [
     sizeOptions: ["16 in", "18 in"],
     isBestseller: true,
     isNewArrival: true,
-    occasions: ["Birthday", "Anniversary", "Gifts for Her"],
+    occasions: ["Festive", "Wedding", "Gifting", "Gifts for Her"],
+    colourTags: ["Silver", "Rose Gold", "Statement"],
   },
   {
     id: "shr-004",
@@ -89,7 +92,8 @@ export const PRODUCTS: Product[] = [
       "Clean architectural hoops in hallmarked 925 sterling silver, balancing lightweight comfort with sculpted evening presence.",
     finishOptions: ["925 Sterling Silver", "Brushed Silver"],
     isBestseller: true,
-    occasions: ["Everyday", "Birthday"],
+    occasions: ["Everyday", "Office", "Party"],
+    colourTags: ["Silver", "Minimal"],
   },
   {
     id: "shr-005",
@@ -111,7 +115,8 @@ export const PRODUCTS: Product[] = [
     finishOptions: ["925 Sterling Silver", "Oxidised Detail"],
     sizeOptions: ["Small (6.5 in)", "Medium (7.0 in)", "Large (7.5 in)"],
     isNewArrival: true,
-    occasions: ["Anniversary", "Gifts for Her", "Everyday"],
+    occasions: ["Gifting", "Party", "Gifts for Her", "Everyday"],
+    colourTags: ["Silver", "Minimal"],
   },
   {
     id: "shr-006",
@@ -132,7 +137,8 @@ export const PRODUCTS: Product[] = [
     finishOptions: ["925 Sterling Silver"],
     sizeOptions: ["16 in", "18 in", "20 in"],
     isNewArrival: true,
-    occasions: ["Everyday", "Birthday", "Gifts for Her"],
+    occasions: ["Everyday", "Office", "Gifting", "Gifts for Her"],
+    colourTags: ["Silver", "Minimal", "Gold Plated"],
   },
   {
     id: "shr-007",
@@ -153,7 +159,8 @@ export const PRODUCTS: Product[] = [
       "Sculpted drop earrings in 925 sterling silver designed to catch ambient light with understated luxury.",
     finishOptions: ["925 Sterling Silver"],
     isNewArrival: true,
-    occasions: ["Anniversary", "Gifts for Her"],
+    occasions: ["Party", "Festive", "Wedding", "Gifts for Her"],
+    colourTags: ["Silver", "Statement"],
   },
   {
     id: "shr-008",
@@ -172,7 +179,8 @@ export const PRODUCTS: Product[] = [
     description:
       "Light, versatile 925 sterling silver studs made for daily comfort and timeless poise.",
     finishOptions: ["925 Sterling Silver"],
-    occasions: ["Everyday", "Birthday"],
+    occasions: ["Everyday", "Office", "Gifting"],
+    colourTags: ["Silver", "Minimal", "Pearl"],
   },
   {
     id: "shr-009",
@@ -189,7 +197,8 @@ export const PRODUCTS: Product[] = [
       "Delicately linked 925 sterling silver anklet with an adjustable extension chain for a comfortable fit.",
     finishOptions: ["925 Sterling Silver"],
     sizeOptions: ["9.5 in", "10.5 in"],
-    occasions: ["Birthday", "Gifts for Her"],
+    occasions: ["Festive", "Wedding", "Gifting", "Gifts for Her"],
+    colourTags: ["Silver"],
   },
   {
     id: "shr-010",
@@ -206,7 +215,8 @@ export const PRODUCTS: Product[] = [
       "Architectural 925 sterling silver craftsmanship tailored for men, featuring clean edges and a satin-polished interior.",
     finishOptions: ["925 Sterling Silver", "Brushed Matte"],
     sizeOptions: ["8", "9", "10", "11"],
-    occasions: ["Gifts for Him", "Anniversary", "Birthday"],
+    occasions: ["Gifts for Him", "Gifting", "Party", "Everyday"],
+    colourTags: ["Silver", "Minimal"],
   },
   {
     id: "shr-011",
@@ -222,7 +232,8 @@ export const PRODUCTS: Product[] = [
     description:
       "Gentle, smooth-edged 925 sterling silver keepsake crafted especially for little ones and milestone gifting.",
     finishOptions: ["925 Sterling Silver"],
-    occasions: ["Birthday"],
+    occasions: ["Gifting", "Festive"],
+    colourTags: ["Silver", "Minimal"],
   },
 ];
 

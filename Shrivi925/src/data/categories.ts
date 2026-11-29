@@ -64,7 +64,7 @@ export const FEATURED_COLLECTIONS: FeaturedCollection[] = [
   {
     slug: "timeless-classics",
     title: "Timeless Classics",
-    description: "Enduring solitaires and heirloom-inspired forms in hallmarked silver.",
+    description: "Enduring solitaires and heirloom-inspired forms in 925 silver.",
     image: STITCH_IMAGES.solitaireRing,
     alt: "Timeless Classics Collection",
   },
@@ -81,5 +81,147 @@ export const FEATURED_COLLECTIONS: FeaturedCollection[] = [
     description: "Clean architectural lines made for effortless layering and gifting.",
     image: STITCH_IMAGES.minimalistNecklace,
     alt: "Modern Essentials Collection",
+  },
+];
+
+export const CURATED_COLLECTIONS = [
+  {
+    title: "Everyday Essentials",
+    subtitle: "Featherlight 925 silver staples",
+    image: STITCH_IMAGES.everydayElegance,
+    href: "/collections?collection=everyday-elegance",
+  },
+  {
+    title: "Office Wear",
+    subtitle: "Understated polish for workdays",
+    image: STITCH_IMAGES.floralStudEarrings,
+    href: "/collections?occasion=Office",
+  },
+  {
+    title: "Party Wear",
+    subtitle: "Luminous evening silhouettes",
+    image: STITCH_IMAGES.statementSilver,
+    href: "/collections?occasion=Party",
+  },
+  {
+    title: "Minimal Silver",
+    subtitle: "Clean architectural lines",
+    image: STITCH_IMAGES.solitaireRing,
+    href: "/collections?colour=Minimal",
+  },
+  {
+    title: "Statement Jewellery",
+    subtitle: "Bold heirloom-inspired sets",
+    image: STITCH_IMAGES.heartPendant,
+    href: "/collections?collection=statement-silver",
+  },
+  {
+    title: "Gift Collection",
+    subtitle: "Signature burgundy keepsake boxes",
+    image: STITCH_IMAGES.giftingBox,
+    href: "/gifting",
+  },
+];
+
+export const PRICE_TIERS = [
+  {
+    id: "affordable-gifting",
+    label: "Affordable Gifting",
+    sublabel: "Thoughtful 925 silver keepsakes",
+    href: "/gifting",
+    accent: "bg-surface-container-low border-outline",
+  },
+  {
+    id: "under-1499",
+    label: "Under ₹1,499",
+    sublabel: "Illustrative everyday edit",
+    href: "/collections?price=under-1499",
+    accent: "bg-surface-container border-outline",
+  },
+  {
+    id: "under-1999",
+    label: "Under ₹1,999",
+    sublabel: "Illustrative signature picks",
+    href: "/collections?price=under-1999",
+    accent: "bg-surface-container border-outline",
+  },
+  {
+    id: "premium-gifts",
+    label: "Premium Gifts",
+    sublabel: "Curated statement boxes",
+    href: "/collections?price=premium",
+    accent: "bg-deep-burgundy text-on-primary border-deep-burgundy",
+  },
+];
+
+export const SHOP_BY_COLOUR = [
+  {
+    label: "Silver",
+    image: STITCH_IMAGES.statementSilver,
+    href: "/collections?colour=Silver",
+  },
+  {
+    label: "Gold Plated",
+    image: STITCH_IMAGES.solitaireRing,
+    href: "/collections?colour=Gold+Plated",
+  },
+  {
+    label: "Rose Gold",
+    image: STITCH_IMAGES.anniversaryGifts,
+    href: "/collections?colour=Rose+Gold",
+  },
+  {
+    label: "Pearl",
+    image: STITCH_IMAGES.floralStudEarrings,
+    href: "/collections?colour=Pearl",
+  },
+  {
+    label: "Minimal",
+    image: STITCH_IMAGES.minimalistNecklace,
+    href: "/collections?colour=Minimal",
+  },
+  {
+    label: "Statement",
+    image: STITCH_IMAGES.heartPendant,
+    href: "/collections?colour=Statement",
+  },
+];
+
+export const SHOP_BY_OCCASION = [
+  {
+    label: "Everyday",
+    subtitle: "Effortless daily shine",
+    image: STITCH_IMAGES.contemporaryHoops,
+    href: "/collections?occasion=Everyday",
+  },
+  {
+    label: "Office",
+    subtitle: "Refined workwear accents",
+    image: STITCH_IMAGES.minimalistNecklace,
+    href: "/collections?occasion=Office",
+  },
+  {
+    label: "Festive",
+    subtitle: "Celebratory 925 silver",
+    image: STITCH_IMAGES.heroPortrait,
+    href: "/collections?occasion=Festive",
+  },
+  {
+    label: "Party",
+    subtitle: "Sculpted evening glow",
+    image: STITCH_IMAGES.statementSilver,
+    href: "/collections?occasion=Party",
+  },
+  {
+    label: "Wedding",
+    subtitle: "Heirloom-inspired grace",
+    image: STITCH_IMAGES.heartPendant,
+    href: "/collections?occasion=Wedding",
+  },
+  {
+    label: "Gifting",
+    subtitle: "Moments worth keeping",
+    image: STITCH_IMAGES.giftingBox,
+    href: "/gifting",
   },
 ];

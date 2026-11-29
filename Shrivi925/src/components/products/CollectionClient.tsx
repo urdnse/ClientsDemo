@@ -14,11 +14,16 @@ export function CollectionClient() {
   const searchParams = useSearchParams();
   const initialCategory = searchParams.get("category") ?? "all";
   const initialCollection = searchParams.get("collection") ?? "all";
+  const initialOccasion = searchParams.get("occasion") ?? "all";
+  const initialColour = searchParams.get("colour") ?? "all";
+  const initialPrice = searchParams.get("price") ?? "all";
   const initialSort = (searchParams.get("sort") as SortOption) || "featured";
 
   const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
   const [selectedCollection, setSelectedCollection] = useState<string>(initialCollection);
-  const [selectedOccasion, setSelectedOccasion] = useState<string>("all");
+  const [selectedOccasion, setSelectedOccasion] = useState<string>(initialOccasion);
+  const [selectedColour, setSelectedColour] = useState<string>(initialColour);
+  const [selectedPrice, setSelectedPrice] = useState<string>(initialPrice);
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
@@ -33,6 +38,16 @@ export function CollectionClient() {
     if (selectedOccasion !== "all") {
       list = list.filter((p) => p.occasions?.includes(selectedOccasion));
     }
+    if (selectedColour !== "all") {
+      list = list.filter((p) => p.colourTags?.includes(selectedColour));
+    }
+    if (selectedPrice === "under-1499") {
+      list = list.filter((p) => p.illustrativeAmount <= 1999);
+    } else if (selectedPrice === "under-1999") {
+      list = list.filter((p) => p.illustrativeAmount <= 2399);
+    } else if (selectedPrice === "premium") {
+      list = list.filter((p) => p.illustrativeAmount >= 2499);
+    }
     if (sortBy === "bestsellers") {
       list.sort((a, b) => Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller)));
     } else if (sortBy === "newest") {
@@ -41,12 +56,14 @@ export function CollectionClient() {
       list.sort((a, b) => a.name.localeCompare(b.name));
     }
     return list;
-  }, [selectedCategory, selectedCollection, selectedOccasion, sortBy]);
+  }, [selectedCategory, selectedCollection, selectedOccasion, selectedColour, selectedPrice, sortBy]);
 
   const resetFilters = () => {
     setSelectedCategory("all");
     setSelectedCollection("all");
     setSelectedOccasion("all");
+    setSelectedColour("all");
+    setSelectedPrice("all");
     setSortBy("featured");
   };
 
@@ -123,7 +140,7 @@ export function CollectionClient() {
           Occasion
         </h3>
         <div className="flex flex-col gap-xs">
-          {["all", "Everyday", "Birthday", "Anniversary", "Gifts for Her", "Gifts for Him"].map(
+          {["all", "Everyday", "Office", "Festive", "Party", "Wedding", "Gifting", "Gifts for Her", "Gifts for Him"].map(
             (occ) => (
               <button
                 key={occ}
@@ -136,6 +153,30 @@ export function CollectionClient() {
                 }`}
               >
                 {occ === "all" ? "All Occasions" : occ}
+              </button>
+            )
+          )}
+        </div>
+      </div>
+
+      <div className="border-t border-outline pt-md">
+        <h3 className="font-label text-label-md uppercase text-primary mb-sm">
+          Finish &amp; Tone
+        </h3>
+        <div className="flex flex-col gap-xs">
+          {["all", "Silver", "Gold Plated", "Rose Gold", "Pearl", "Minimal", "Statement"].map(
+            (col) => (
+              <button
+                key={col}
+                type="button"
+                onClick={() => setSelectedColour(col)}
+                className={`text-left font-body text-body-sm py-xs px-sm rounded-sm transition-colors ${
+                  selectedColour === col
+                    ? "bg-primary text-on-primary"
+                    : "text-on-surface hover:bg-surface-container-low"
+                }`}
+              >
+                {col === "all" ? "All Finishes" : col}
               </button>
             )
           )}
