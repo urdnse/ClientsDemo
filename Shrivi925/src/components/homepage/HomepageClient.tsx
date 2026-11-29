@@ -463,7 +463,7 @@ export function HomepageClient() {
         {/* Dense 4-5 Column Responsive Product Grid (Matches GIVA) */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
           {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
+            <ProductCard key={product.id} product={product} showWishlist={false} />
           ))}
         </div>
 
