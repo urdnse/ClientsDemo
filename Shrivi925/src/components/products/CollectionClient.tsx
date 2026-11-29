@@ -1,345 +1,838 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { AnimatePresence, motion } from "framer-motion";
-import { SlidersHorizontal, X } from "lucide-react";
+import {
+  ChevronDown,
+  ChevronRight,
+  Filter,
+  RotateCcw,
+  SlidersHorizontal,
+  Sparkles,
+  Tag,
+  X,
+  ShieldCheck,
+  Truck,
+  RotateCw,
+} from "lucide-react";
 import { PRODUCTS } from "@/data/products";
-import { CATEGORIES, FEATURED_COLLECTIONS } from "@/data/categories";
+import { CATEGORIES } from "@/data/categories";
 import { ProductCard } from "@/components/products/ProductCard";
 
-type SortOption = "featured" | "bestsellers" | "newest" | "name-asc";
+type SortOption =
+  | "recommended"
+  | "bestsellers"
+  | "price-low-high"
+  | "price-high-low"
+  | "newest"
+  | "rating";
 
-export function CollectionClient() {
+interface CollectionClientProps {
+  categorySlug?: string;
+}
+
+// Quick filter chips for specific collections (Inspired by GIVA)
+const QUICK_CHIPS_RINGS = [
+  { label: "All Rings", filterKey: "type", value: "all" },
+  { label: "Solitaire", filterKey: "type", value: "solitaire" },
+  { label: "Adjustable", filterKey: "type", value: "adjustable" },
+  { label: "Rose Gold", filterKey: "colour", value: "Rose Gold" },
+  { label: "18K Gold Plated", filterKey: "colour", value: "Gold Plated" },
+  { label: "Men's Rings", filterKey: "gender", value: "men" },
+  { label: "Couple Rings", filterKey: "type", value: "couple" },
+  { label: "Eternity Bands", filterKey: "type", value: "band" },
+  { label: "Floral Designs", filterKey: "type", value: "floral" },
+  { label: "Under ₹1,499", filterKey: "price", value: "under-1499" },
+  { label: "Under ₹1,999", filterKey: "price", value: "under-1999" },
+];
+
+const QUICK_CHIPS_DEFAULT = [
+  { label: "All Jewellery", filterKey: "type", value: "all" },
+  { label: "Bestsellers", filterKey: "special", value: "bestsellers" },
+  { label: "New Arrivals", filterKey: "special", value: "newest" },
+  { label: "Under ₹1,499", filterKey: "price", value: "under-1499" },
+  { label: "Under ₹1,999", filterKey: "price", value: "under-1999" },
+  { label: "925 Silver", filterKey: "colour", value: "Silver" },
+  { label: "Rose Gold", filterKey: "colour", value: "Rose Gold" },
+  { label: "Everyday Wear", filterKey: "occasion", value: "Everyday" },
+  { label: "Office Wear", filterKey: "occasion", value: "Office" },
+  { label: "Party Wear", filterKey: "occasion", value: "Party" },
+];
+
+export function CollectionClient({ categorySlug }: CollectionClientProps) {
   const searchParams = useSearchParams();
-  const initialCategory = searchParams.get("category") ?? "all";
-  const initialCollection = searchParams.get("collection") ?? "all";
-  const initialOccasion = searchParams.get("occasion") ?? "all";
-  const initialColour = searchParams.get("colour") ?? "all";
-  const initialPrice = searchParams.get("price") ?? "all";
-  const initialSort = (searchParams.get("sort") as SortOption) || "featured";
 
-  const [selectedCategory, setSelectedCategory] = useState<string>(initialCategory);
-  const [selectedCollection, setSelectedCollection] = useState<string>(initialCollection);
+  const urlCategory = categorySlug || searchParams.get("category") || "all";
+  const initialOccasion = searchParams.get("occasion") || "all";
+  const initialColour = searchParams.get("colour") || "all";
+  const initialPrice = searchParams.get("price") || "all";
+  const initialSort = (searchParams.get("sort") as SortOption) || "recommended";
+
+  const [selectedCategory, setSelectedCategory] = useState<string>(urlCategory);
+  const [selectedType, setSelectedType] = useState<string>("all");
   const [selectedOccasion, setSelectedOccasion] = useState<string>(initialOccasion);
   const [selectedColour, setSelectedColour] = useState<string>(initialColour);
   const [selectedPrice, setSelectedPrice] = useState<string>(initialPrice);
+  const [selectedGender, setSelectedGender] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
-  const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
 
-  const filteredProducts = useMemo(() => {
-    let list = [...PRODUCTS];
-    if (selectedCategory !== "all") {
-      list = list.filter((p) => p.category === selectedCategory);
-    }
-    if (selectedCollection !== "all") {
-      list = list.filter((p) => p.collection === selectedCollection);
-    }
-    if (selectedOccasion !== "all") {
-      list = list.filter((p) => p.occasions?.includes(selectedOccasion));
-    }
-    if (selectedColour !== "all") {
-      list = list.filter((p) => p.colourTags?.includes(selectedColour));
-    }
-    if (selectedPrice === "under-1499") {
-      list = list.filter((p) => p.illustrativeAmount <= 1999);
-    } else if (selectedPrice === "under-1999") {
-      list = list.filter((p) => p.illustrativeAmount <= 2399);
-    } else if (selectedPrice === "premium") {
-      list = list.filter((p) => p.illustrativeAmount >= 2499);
-    }
-    if (sortBy === "bestsellers") {
-      list.sort((a, b) => Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller)));
-    } else if (sortBy === "newest") {
-      list.sort((a, b) => Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival)));
-    } else if (sortBy === "name-asc") {
-      list.sort((a, b) => a.name.localeCompare(b.name));
-    }
-    return list;
-  }, [selectedCategory, selectedCollection, selectedOccasion, selectedColour, selectedPrice, sortBy]);
+  const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
-  const resetFilters = () => {
-    setSelectedCategory("all");
-    setSelectedCollection("all");
+  // Collapsible sidebar accordion states
+  const [openSections, setOpenSections] = useState<Record<string, boolean>>({
+    category: true,
+    price: true,
+    metal: true,
+    occasion: true,
+    gender: true,
+  });
+
+  const toggleSection = (key: string) => {
+    setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  };
+
+  const currentCategoryObj = CATEGORIES.find((c) => c.slug === selectedCategory);
+  const categoryTitle =
+    selectedCategory === "all"
+      ? "All 925 Silver Jewellery"
+      : currentCategoryObj?.name || selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1);
+
+  // Active filter count calculation
+  const activeFiltersCount = [
+    selectedCategory !== "all" && !categorySlug ? 1 : 0,
+    selectedType !== "all" ? 1 : 0,
+    selectedOccasion !== "all" ? 1 : 0,
+    selectedColour !== "all" ? 1 : 0,
+    selectedPrice !== "all" ? 1 : 0,
+    selectedGender !== "all" ? 1 : 0,
+  ].reduce((a, b) => a + b, 0);
+
+  const resetAllFilters = () => {
+    if (!categorySlug) setSelectedCategory("all");
+    setSelectedType("all");
     setSelectedOccasion("all");
     setSelectedColour("all");
     setSelectedPrice("all");
-    setSortBy("featured");
+    setSelectedGender("all");
+    setSortBy("recommended");
   };
 
-  const FilterControls = () => (
-    <div className="flex flex-col gap-lg">
-      <div>
-        <h3 className="font-label text-label-md uppercase text-primary mb-sm">
-          Category
-        </h3>
-        <div className="flex flex-col gap-xs">
-          <button
-            type="button"
-            onClick={() => setSelectedCategory("all")}
-            className={`text-left font-body text-body-sm py-xs px-sm rounded-sm transition-colors ${
-              selectedCategory === "all"
-                ? "bg-primary text-on-primary"
-                : "text-on-surface hover:bg-surface-container-low"
-            }`}
-          >
-            All Jewellery
-          </button>
-          {CATEGORIES.map((cat) => (
-            <button
-              key={cat.slug}
-              type="button"
-              onClick={() => setSelectedCategory(cat.slug)}
-              className={`text-left font-body text-body-sm py-xs px-sm rounded-sm transition-colors ${
-                selectedCategory === cat.slug
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface hover:bg-surface-container-low"
-              }`}
-            >
-              {cat.name}
-            </button>
-          ))}
-        </div>
-      </div>
+  // Quick chip handler
+  const handleChipClick = (chip: { filterKey: string; value: string }) => {
+    if (chip.filterKey === "type") {
+      setSelectedType(selectedType === chip.value ? "all" : chip.value);
+    } else if (chip.filterKey === "colour") {
+      setSelectedColour(selectedColour === chip.value ? "all" : chip.value);
+    } else if (chip.filterKey === "price") {
+      setSelectedPrice(selectedPrice === chip.value ? "all" : chip.value);
+    } else if (chip.filterKey === "gender") {
+      setSelectedGender(selectedGender === chip.value ? "all" : chip.value);
+    } else if (chip.filterKey === "occasion") {
+      setSelectedOccasion(selectedOccasion === chip.value ? "all" : chip.value);
+    } else if (chip.filterKey === "special") {
+      if (chip.value === "bestsellers") setSortBy("bestsellers");
+      if (chip.value === "newest") setSortBy("newest");
+    }
+  };
 
-      <div className="border-t border-outline pt-md">
-        <h3 className="font-label text-label-md uppercase text-primary mb-sm">
-          Signature Edits
-        </h3>
-        <div className="flex flex-col gap-xs">
-          <button
-            type="button"
-            onClick={() => setSelectedCollection("all")}
-            className={`text-left font-body text-body-sm py-xs px-sm rounded-sm transition-colors ${
-              selectedCollection === "all"
-                ? "bg-primary text-on-primary"
-                : "text-on-surface hover:bg-surface-container-low"
-            }`}
-          >
-            All Collections
-          </button>
-          {FEATURED_COLLECTIONS.map((col) => (
-            <button
-              key={col.slug}
-              type="button"
-              onClick={() => setSelectedCollection(col.slug)}
-              className={`text-left font-body text-body-sm py-xs px-sm rounded-sm transition-colors ${
-                selectedCollection === col.slug
-                  ? "bg-primary text-on-primary"
-                  : "text-on-surface hover:bg-surface-container-low"
-              }`}
-            >
-              {col.title}
-            </button>
-          ))}
-        </div>
-      </div>
+  // Filter and sort products
+  const filteredProducts = useMemo(() => {
+    let list = [...PRODUCTS];
 
-      <div className="border-t border-outline pt-md">
-        <h3 className="font-label text-label-md uppercase text-primary mb-sm">
-          Occasion
-        </h3>
-        <div className="flex flex-col gap-xs">
-          {["all", "Everyday", "Office", "Festive", "Party", "Wedding", "Gifting", "Gifts for Her", "Gifts for Him"].map(
-            (occ) => (
-              <button
-                key={occ}
-                type="button"
-                onClick={() => setSelectedOccasion(occ)}
-                className={`text-left font-body text-body-sm py-xs px-sm rounded-sm transition-colors ${
-                  selectedOccasion === occ
-                    ? "bg-primary text-on-primary"
-                    : "text-on-surface hover:bg-surface-container-low"
-                }`}
-              >
-                {occ === "all" ? "All Occasions" : occ}
-              </button>
-            )
-          )}
-        </div>
-      </div>
+    // Filter by Category
+    if (selectedCategory !== "all") {
+      list = list.filter((p) => p.category === selectedCategory);
+    }
 
-      <div className="border-t border-outline pt-md">
-        <h3 className="font-label text-label-md uppercase text-primary mb-sm">
-          Finish &amp; Tone
-        </h3>
-        <div className="flex flex-col gap-xs">
-          {["all", "Silver", "Gold Plated", "Rose Gold", "Pearl", "Minimal", "Statement"].map(
-            (col) => (
-              <button
-                key={col}
-                type="button"
-                onClick={() => setSelectedColour(col)}
-                className={`text-left font-body text-body-sm py-xs px-sm rounded-sm transition-colors ${
-                  selectedColour === col
-                    ? "bg-primary text-on-primary"
-                    : "text-on-surface hover:bg-surface-container-low"
-                }`}
-              >
-                {col === "all" ? "All Finishes" : col}
-              </button>
-            )
-          )}
-        </div>
-      </div>
+    // Filter by Specific Type / Motif (e.g. Solitaire, Adjustable, Bands, Floral, Couple)
+    if (selectedType !== "all") {
+      if (selectedType === "solitaire") {
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes("solitaire") ||
+            p.description.toLowerCase().includes("solitaire")
+        );
+      } else if (selectedType === "adjustable") {
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes("adjustable") ||
+            p.description.toLowerCase().includes("adjustable") ||
+            p.sizeOptions?.some((s) => s.toLowerCase().includes("adjustable"))
+        );
+      } else if (selectedType === "band") {
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes("band") ||
+            p.description.toLowerCase().includes("band")
+        );
+      } else if (selectedType === "floral") {
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes("floral") ||
+            p.name.toLowerCase().includes("lotus") ||
+            p.description.toLowerCase().includes("lotus")
+        );
+      } else if (selectedType === "couple") {
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes("couple") ||
+            p.badge?.toLowerCase().includes("couple")
+        );
+      }
+    }
 
-      <button
-        type="button"
-        onClick={resetFilters}
-        className="border border-outline hover:border-primary text-on-surface py-sm px-md rounded-sm font-label text-label-md uppercase transition-colors"
-      >
-        Reset Filters
-      </button>
-    </div>
-  );
+    // Filter by Finish & Tone
+    if (selectedColour !== "all") {
+      list = list.filter(
+        (p) =>
+          p.colourTags?.includes(selectedColour) ||
+          p.finishOptions.some((f) =>
+            f.toLowerCase().includes(selectedColour.toLowerCase())
+          )
+      );
+    }
+
+    // Filter by Occasion
+    if (selectedOccasion !== "all") {
+      list = list.filter((p) => p.occasions?.includes(selectedOccasion));
+    }
+
+    // Filter by Gender
+    if (selectedGender !== "all") {
+      if (selectedGender === "men") {
+        list = list.filter(
+          (p) =>
+            p.category === "men" ||
+            p.occasions?.includes("Gifts for Him") ||
+            p.name.toLowerCase().includes("men")
+        );
+      } else if (selectedGender === "women") {
+        list = list.filter(
+          (p) =>
+            p.category !== "men" ||
+            p.occasions?.includes("Gifts for Her")
+        );
+      }
+    }
+
+    // Filter by Price Range
+    if (selectedPrice === "under-1499") {
+      list = list.filter((p) => p.illustrativeAmount <= 1499);
+    } else if (selectedPrice === "under-1999") {
+      list = list.filter((p) => p.illustrativeAmount <= 1999);
+    } else if (selectedPrice === "2000-2999") {
+      list = list.filter(
+        (p) => p.illustrativeAmount >= 2000 && p.illustrativeAmount <= 2999
+      );
+    } else if (selectedPrice === "3000-above") {
+      list = list.filter((p) => p.illustrativeAmount >= 3000);
+    }
+
+    // Sorting
+    if (sortBy === "bestsellers") {
+      list.sort((a, b) => Number(Boolean(b.isBestseller)) - Number(Boolean(a.isBestseller)));
+    } else if (sortBy === "price-low-high") {
+      list.sort((a, b) => a.illustrativeAmount - b.illustrativeAmount);
+    } else if (sortBy === "price-high-low") {
+      list.sort((a, b) => b.illustrativeAmount - a.illustrativeAmount);
+    } else if (sortBy === "newest") {
+      list.sort((a, b) => Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival)));
+    } else if (sortBy === "rating") {
+      list.sort((a, b) => (b.rating || 4.8) - (a.rating || 4.8));
+    }
+
+    return list;
+  }, [
+    selectedCategory,
+    selectedType,
+    selectedColour,
+    selectedOccasion,
+    selectedGender,
+    selectedPrice,
+    sortBy,
+  ]);
+
+  const quickChips =
+    selectedCategory === "rings" ? QUICK_CHIPS_RINGS : QUICK_CHIPS_DEFAULT;
 
   return (
-    <div className="shrivi-container py-xl md:py-2xl">
-      {/* Header Banner */}
-      <div className="border-b border-outline pb-lg mb-xl">
-        <span className="font-label text-label-sm md:text-label-md uppercase text-primary tracking-widest block mb-xs">
-          925 Sterling Silver · Hallmarked
+    <div className="bg-[#FAF8F5] min-h-screen text-[#292522]">
+      {/* 1. Promotional Announcement Strip */}
+      <div className="bg-[#430F22] text-[#F8F5EF] py-2 px-4 text-center text-xs tracking-wider flex items-center justify-center gap-2">
+        <Sparkles className="w-3.5 h-3.5 text-[#C6A66B]" />
+        <span>
+          Flat <strong className="text-[#C6A66B]">₹200 OFF</strong> on your first 925 Silver purchase · Use Code:{" "}
+          <strong className="underline underline-offset-2">SHRIVI200</strong>
         </span>
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-md">
-          <div>
-            <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Signature Silver Collection
+      </div>
+
+      <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6">
+        {/* 2. Breadcrumbs (Inspired by GIVA) */}
+        <nav
+          aria-label="Breadcrumb"
+          className="text-xs text-neutral-500 mb-3 flex items-center gap-1.5 flex-wrap"
+        >
+          <Link href="/" className="hover:text-[#430F22] transition-colors">
+            Home
+          </Link>
+          <ChevronRight className="w-3 h-3 text-neutral-400" />
+          <Link href="/collections" className="hover:text-[#430F22] transition-colors">
+            Jewellery
+          </Link>
+          <ChevronRight className="w-3 h-3 text-neutral-400" />
+          <span className="text-[#292522] font-medium capitalize">
+            {categoryTitle}
+          </span>
+        </nav>
+
+        {/* 3. Collection Header Title & Total Designs Count */}
+        <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-neutral-200/80">
+          <div className="flex items-baseline gap-2.5">
+            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#430F22] tracking-tight">
+              {categoryTitle}
             </h1>
-            <p className="font-body text-body-md text-on-surface-variant mt-xs">
-              Illustrative product catalogue for SHRIVI design confirmation.
-            </p>
+            <span className="text-xs sm:text-sm text-neutral-500 font-medium">
+              ({filteredProducts.length} {filteredProducts.length === 1 ? "design" : "designs"})
+            </span>
           </div>
-          <div className="flex items-center gap-sm">
+
+          <p className="text-xs text-neutral-600 hidden md:block">
+            Authentic 925 Sterling Silver · BIS Hallmark Certified · Free Insured Shipping
+          </p>
+        </div>
+
+        {/* 4. Horizontal Quick Filter Chips (Pill Buttons - Exact GIVA feature) */}
+        <div className="py-3 overflow-x-auto no-scrollbar -mx-3 px-3 sm:mx-0 sm:px-0">
+          <div className="flex items-center gap-2 min-w-max">
+            {quickChips.map((chip, idx) => {
+              const isActive =
+                (chip.filterKey === "type" && selectedType === chip.value) ||
+                (chip.filterKey === "colour" && selectedColour === chip.value) ||
+                (chip.filterKey === "price" && selectedPrice === chip.value) ||
+                (chip.filterKey === "gender" && selectedGender === chip.value) ||
+                (chip.filterKey === "occasion" && selectedOccasion === chip.value) ||
+                (chip.filterKey === "special" && sortBy === chip.value);
+
+              return (
+                <button
+                  key={`${chip.label}-${idx}`}
+                  type="button"
+                  onClick={() => handleChipClick(chip)}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all duration-200 whitespace-nowrap border ${
+                    isActive
+                      ? "bg-[#430F22] text-[#F8F5EF] border-[#430F22] shadow-sm"
+                      : "bg-white text-neutral-700 border-neutral-300 hover:border-[#430F22] hover:text-[#430F22]"
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* 5. Sticky Toolbar: Active Filters & Sort Controls */}
+        <div className="sticky top-16 z-20 bg-[#FAF8F5]/95 backdrop-blur-md py-2.5 my-2 border-y border-neutral-200 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => setMobileFiltersOpen(true)}
-              className="lg:hidden inline-flex items-center gap-xs border border-outline bg-surface-container px-md py-sm rounded-sm font-label text-label-md uppercase text-on-surface"
+              onClick={() => setMobileFilterOpen(true)}
+              className="lg:hidden inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-neutral-300 rounded text-xs font-medium text-[#292522] shadow-sm"
             >
-              <SlidersHorizontal className="w-4 h-4" />
-              Filters
+              <SlidersHorizontal className="w-3.5 h-3.5 text-[#430F22]" />
+              <span>Filters</span>
+              {activeFiltersCount > 0 && (
+                <span className="w-4 h-4 rounded-full bg-[#430F22] text-white text-[10px] flex items-center justify-center font-bold">
+                  {activeFiltersCount}
+                </span>
+              )}
             </button>
+
+            <div className="hidden lg:flex items-center gap-2">
+              <span className="text-xs text-neutral-500 font-medium">
+                Showing <strong className="text-[#292522]">{filteredProducts.length}</strong> items
+              </span>
+              {activeFiltersCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="inline-flex items-center gap-1 text-xs text-[#430F22] hover:underline font-medium ml-2"
+                >
+                  <RotateCcw className="w-3 h-3" />
+                  Clear all ({activeFiltersCount})
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Sort By Dropdown */}
+          <div className="flex items-center gap-2">
+            <label htmlFor="sort-select" className="text-xs text-neutral-600 hidden sm:inline font-medium">
+              Sort By:
+            </label>
             <select
-              aria-label="Sort products"
+              id="sort-select"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="bg-surface-container border border-outline rounded-sm px-md py-sm font-body text-body-sm text-on-surface focus:border-primary focus:outline-none"
+              className="bg-white border border-neutral-300 rounded text-xs py-1.5 px-2.5 text-[#292522] font-medium focus:outline-none focus:border-[#430F22] cursor-pointer shadow-sm"
             >
-              <option value="featured">Sort: Featured</option>
-              <option value="bestsellers">Sort: Bestsellers</option>
-              <option value="newest">Sort: New Arrivals</option>
-              <option value="name-asc">Sort: Name (A–Z)</option>
+              <option value="recommended">Recommended</option>
+              <option value="bestsellers">Bestsellers</option>
+              <option value="price-low-high">Price: Low to High</option>
+              <option value="price-high-low">Price: High to Low</option>
+              <option value="newest">Newest First</option>
+              <option value="rating">Customer Rating</option>
             </select>
           </div>
         </div>
-      </div>
 
-      {/* Category Quick Pills */}
-      <div className="flex items-center gap-sm overflow-x-auto pb-md mb-lg">
-        <button
-          type="button"
-          onClick={() => setSelectedCategory("all")}
-          className={`px-md py-xs rounded-full border font-label text-label-sm uppercase whitespace-nowrap transition-colors ${
-            selectedCategory === "all"
-              ? "bg-primary text-on-primary border-primary"
-              : "bg-surface-container text-on-surface border-outline hover:border-primary"
-          }`}
-        >
-          All ({PRODUCTS.length})
-        </button>
-        {CATEGORIES.map((cat) => (
-          <button
-            key={cat.slug}
-            type="button"
-            onClick={() => setSelectedCategory(cat.slug)}
-            className={`px-md py-xs rounded-full border font-label text-label-sm uppercase whitespace-nowrap transition-colors ${
-              selectedCategory === cat.slug
-                ? "bg-primary text-on-primary border-primary"
-                : "bg-surface-container text-on-surface border-outline hover:border-primary"
-            }`}
-          >
-            {cat.name}
-          </button>
-        ))}
-      </div>
-
-      {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl items-start">
-        <aside className="hidden lg:block lg:col-span-3 bg-surface-container border border-outline rounded-sm p-lg sticky top-32">
-          <h2 className="font-headline text-headline-sm text-on-surface pb-md mb-md border-b border-outline">
-            Filters
-          </h2>
-          <FilterControls />
-        </aside>
-
-        <div className="lg:col-span-9">
-          <div className="mb-md flex items-center justify-between">
-            <p className="font-body text-body-sm text-on-surface-variant tabular-nums">
-              Showing {filteredProducts.length} illustrative pieces
-            </p>
-          </div>
-
-          {filteredProducts.length === 0 ? (
-            <div className="bg-surface-container border border-outline rounded-sm p-2xl text-center flex flex-col items-center gap-md">
-              <p className="font-headline text-headline-sm text-on-surface">
-                No Matching Pieces Found
-              </p>
-              <p className="font-body text-body-sm text-on-surface-variant">
-                Try clearing one of your active filters to view more 925 silver designs.
-              </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="bg-primary text-on-primary px-lg py-sm rounded-sm font-label text-label-md uppercase tracking-widest"
-              >
-                Reset Filters
-              </button>
+        {/* 6. Main 2-Column Layout (Desktop Left Filters + Right Product Grid) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start mt-4">
+          {/* Desktop Left Filter Sidebar */}
+          <aside className="hidden lg:block lg:col-span-3 bg-white p-5 rounded-lg border border-neutral-200/90 shadow-sm sticky top-32">
+            <div className="flex items-center justify-between pb-3 border-b border-neutral-200">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[#430F22] uppercase tracking-wider">
+                <Filter className="w-4 h-4" />
+                <span>Filters</span>
+                {activeFiltersCount > 0 && (
+                  <span className="text-xs bg-[#430F22]/10 text-[#430F22] px-2 py-0.5 rounded-full font-bold">
+                    {activeFiltersCount}
+                  </span>
+                )}
+              </div>
+              {activeFiltersCount > 0 && (
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="text-xs text-[#430F22] hover:underline font-medium"
+                >
+                  Reset
+                </button>
+              )}
             </div>
-          ) : (
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-md md:gap-lg">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
+
+            <div className="divide-y divide-neutral-100 text-xs">
+              {/* Category Filter */}
+              <div className="py-3">
+                <button
+                  type="button"
+                  onClick={() => toggleSection("category")}
+                  className="w-full flex items-center justify-between text-neutral-800 font-semibold py-1 hover:text-[#430F22]"
+                >
+                  <span>Category</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      openSections.category ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {openSections.category && (
+                  <div className="mt-2 space-y-1.5 pl-1">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCategory("all")}
+                      className={`block w-full text-left py-1 px-2 rounded transition-colors ${
+                        selectedCategory === "all"
+                          ? "bg-[#430F22] text-white font-medium"
+                          : "text-neutral-700 hover:bg-neutral-100"
+                      }`}
+                    >
+                      All Categories
+                    </button>
+                    {CATEGORIES.map((cat) => (
+                      <button
+                        key={cat.slug}
+                        type="button"
+                        onClick={() => setSelectedCategory(cat.slug)}
+                        className={`block w-full text-left py-1 px-2 rounded transition-colors ${
+                          selectedCategory === cat.slug
+                            ? "bg-[#430F22] text-white font-medium"
+                            : "text-neutral-700 hover:bg-neutral-100"
+                        }`}
+                      >
+                        {cat.name}
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Price Filter */}
+              <div className="py-3">
+                <button
+                  type="button"
+                  onClick={() => toggleSection("price")}
+                  className="w-full flex items-center justify-between text-neutral-800 font-semibold py-1 hover:text-[#430F22]"
+                >
+                  <span>Price Range</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      openSections.price ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {openSections.price && (
+                  <div className="mt-2 space-y-1 pl-1">
+                    {[
+                      { id: "all", label: "All Prices" },
+                      { id: "under-1499", label: "Under ₹1,499" },
+                      { id: "under-1999", label: "₹1,499 - ₹1,999" },
+                      { id: "2000-2999", label: "₹2,000 - ₹2,999" },
+                      { id: "3000-above", label: "₹3,000 & Above" },
+                    ].map((item) => (
+                      <label
+                        key={item.id}
+                        className="flex items-center gap-2 py-1 px-1 rounded cursor-pointer hover:bg-neutral-50 text-neutral-700"
+                      >
+                        <input
+                          type="radio"
+                          name="price-filter"
+                          checked={selectedPrice === item.id}
+                          onChange={() => setSelectedPrice(item.id)}
+                          className="accent-[#430F22]"
+                        />
+                        <span>{item.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Metal & Finish */}
+              <div className="py-3">
+                <button
+                  type="button"
+                  onClick={() => toggleSection("metal")}
+                  className="w-full flex items-center justify-between text-neutral-800 font-semibold py-1 hover:text-[#430F22]"
+                >
+                  <span>Metal &amp; Tone</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      openSections.metal ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {openSections.metal && (
+                  <div className="mt-2 space-y-1 pl-1">
+                    {[
+                      { id: "all", label: "All Metals" },
+                      { id: "Silver", label: "925 Sterling Silver" },
+                      { id: "Rose Gold", label: "18K Rose Gold Plated" },
+                      { id: "Gold Plated", label: "18K Gold Plated" },
+                    ].map((m) => (
+                      <label
+                        key={m.id}
+                        className="flex items-center gap-2 py-1 px-1 rounded cursor-pointer hover:bg-neutral-50 text-neutral-700"
+                      >
+                        <input
+                          type="radio"
+                          name="colour-filter"
+                          checked={selectedColour === m.id}
+                          onChange={() => setSelectedColour(m.id)}
+                          className="accent-[#430F22]"
+                        />
+                        <span>{m.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Occasion */}
+              <div className="py-3">
+                <button
+                  type="button"
+                  onClick={() => toggleSection("occasion")}
+                  className="w-full flex items-center justify-between text-neutral-800 font-semibold py-1 hover:text-[#430F22]"
+                >
+                  <span>Occasion</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      openSections.occasion ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {openSections.occasion && (
+                  <div className="mt-2 space-y-1 pl-1">
+                    {[
+                      "all",
+                      "Everyday",
+                      "Office",
+                      "Party",
+                      "Wedding",
+                      "Gifting",
+                    ].map((occ) => (
+                      <label
+                        key={occ}
+                        className="flex items-center gap-2 py-1 px-1 rounded cursor-pointer hover:bg-neutral-50 text-neutral-700"
+                      >
+                        <input
+                          type="radio"
+                          name="occasion-filter"
+                          checked={selectedOccasion === occ}
+                          onChange={() => setSelectedOccasion(occ)}
+                          className="accent-[#430F22]"
+                        />
+                        <span>{occ === "all" ? "All Occasions" : occ}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              {/* Gender / Recipient */}
+              <div className="py-3">
+                <button
+                  type="button"
+                  onClick={() => toggleSection("gender")}
+                  className="w-full flex items-center justify-between text-neutral-800 font-semibold py-1 hover:text-[#430F22]"
+                >
+                  <span>Gender</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      openSections.gender ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                {openSections.gender && (
+                  <div className="mt-2 space-y-1 pl-1">
+                    {[
+                      { id: "all", label: "All Genders" },
+                      { id: "women", label: "Women" },
+                      { id: "men", label: "Men" },
+                    ].map((g) => (
+                      <label
+                        key={g.id}
+                        className="flex items-center gap-2 py-1 px-1 rounded cursor-pointer hover:bg-neutral-50 text-neutral-700"
+                      >
+                        <input
+                          type="radio"
+                          name="gender-filter"
+                          checked={selectedGender === g.id}
+                          onChange={() => setSelectedGender(g.id)}
+                          className="accent-[#430F22]"
+                        />
+                        <span>{g.label}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
+              </div>
             </div>
-          )}
+          </aside>
+
+          {/* Right Column: Product Cards Grid */}
+          <main className="lg:col-span-9">
+            {filteredProducts.length === 0 ? (
+              <div className="bg-white rounded-lg border border-neutral-200 p-12 text-center my-6">
+                <Tag className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
+                <h3 className="text-lg font-serif text-[#430F22]">
+                  No matching jewellery designs found
+                </h3>
+                <p className="text-xs text-neutral-500 mt-1 max-w-sm mx-auto">
+                  Try clearing some filter criteria or selecting a different category to view more 925 silver creations.
+                </p>
+                <button
+                  type="button"
+                  onClick={resetAllFilters}
+                  className="mt-4 px-4 py-2 bg-[#430F22] text-white rounded text-xs font-semibold uppercase tracking-wider hover:bg-[#430F22]/90"
+                >
+                  Reset All Filters
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-4">
+                {filteredProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+            )}
+
+            {/* 7. Bottom Brand Trust Bar (Inspired by GIVA) */}
+            <div className="mt-12 bg-white rounded-lg border border-neutral-200 p-6 grid grid-cols-1 sm:grid-cols-3 gap-6 text-center">
+              <div className="flex flex-col items-center">
+                <div className="w-10 h-10 rounded-full bg-[#430F22]/10 flex items-center justify-center text-[#430F22] mb-2">
+                  <ShieldCheck className="w-5 h-5" />
+                </div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#430F22]">
+                  925 Sterling Silver
+                </h4>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  Authenticity &amp; BIS hallmark certificate with every piece.
+                </p>
+              </div>
+
+              <div className="flex flex-col items-center">
+                <div className="w-10 h-10 rounded-full bg-[#430F22]/10 flex items-center justify-center text-[#430F22] mb-2">
+                  <RotateCw className="w-5 h-5" />
+                </div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#430F22]">
+                  30-Day Easy Returns
+                </h4>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  Hassle-free reverse pickup and instant replacements.
+                </p>
+              </div>
+
+              <div className="flex flex-col items-center">
+                <div className="w-10 h-10 rounded-full bg-[#430F22]/10 flex items-center justify-center text-[#430F22] mb-2">
+                  <Truck className="w-5 h-5" />
+                </div>
+                <h4 className="text-xs font-bold uppercase tracking-wider text-[#430F22]">
+                  Free Express Delivery
+                </h4>
+                <p className="text-[11px] text-neutral-500 mt-0.5">
+                  Dispatched within 24 hours in tamper-evident velvet boxes.
+                </p>
+              </div>
+            </div>
+          </main>
         </div>
       </div>
 
-      {/* Mobile Filter Drawer */}
-      <AnimatePresence>
-        {mobileFiltersOpen && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={(e) => {
-              if (e.target === e.currentTarget) setMobileFiltersOpen(false);
-            }}
-            className="fixed inset-0 z-50 bg-charcoal/50 lg:hidden flex justify-end"
-          >
-            <motion.div
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
-              className="w-4/5 max-w-xs bg-surface h-full p-lg overflow-y-auto border-l border-outline"
-            >
-              <div className="flex items-center justify-between pb-md mb-md border-b border-outline">
-                <h2 className="font-headline text-headline-sm text-on-surface">
-                  Filters
-                </h2>
-                <button
-                  type="button"
-                  onClick={() => setMobileFiltersOpen(false)}
-                  aria-label="Close filters"
-                >
-                  <X className="w-5 h-5" />
-                </button>
+      {/* 8. Mobile Filter Slide-Over Drawer */}
+      {mobileFilterOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
+            onClick={() => setMobileFilterOpen(false)}
+          />
+
+          <div className="relative ml-auto w-full max-w-xs bg-white h-full shadow-2xl flex flex-col z-10">
+            {/* Drawer Header */}
+            <div className="p-4 border-b border-neutral-200 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <SlidersHorizontal className="w-4 h-4 text-[#430F22]" />
+                <h3 className="font-semibold text-sm uppercase tracking-wider text-[#430F22]">
+                  Filter Jewellery
+                </h3>
               </div>
-              <FilterControls />
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="p-1 text-neutral-400 hover:text-neutral-700"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Drawer Content */}
+            <div className="flex-1 overflow-y-auto p-4 space-y-5 text-xs">
+              {/* Category */}
+              <div>
+                <h4 className="font-bold text-neutral-800 uppercase mb-2">
+                  Category
+                </h4>
+                <div className="space-y-1">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedCategory("all")}
+                    className={`block w-full text-left py-1.5 px-2 rounded ${
+                      selectedCategory === "all"
+                        ? "bg-[#430F22] text-white font-medium"
+                        : "text-neutral-700"
+                    }`}
+                  >
+                    All Categories
+                  </button>
+                  {CATEGORIES.map((c) => (
+                    <button
+                      key={c.slug}
+                      type="button"
+                      onClick={() => setSelectedCategory(c.slug)}
+                      className={`block w-full text-left py-1.5 px-2 rounded ${
+                        selectedCategory === c.slug
+                          ? "bg-[#430F22] text-white font-medium"
+                          : "text-neutral-700"
+                      }`}
+                    >
+                      {c.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Price */}
+              <div className="border-t border-neutral-200 pt-3">
+                <h4 className="font-bold text-neutral-800 uppercase mb-2">
+                  Price
+                </h4>
+                <div className="space-y-1">
+                  {[
+                    { id: "all", label: "All Prices" },
+                    { id: "under-1499", label: "Under ₹1,499" },
+                    { id: "under-1999", label: "₹1,499 - ₹1,999" },
+                    { id: "2000-2999", label: "₹2,000 - ₹2,999" },
+                    { id: "3000-above", label: "₹3,000 & Above" },
+                  ].map((p) => (
+                    <label
+                      key={p.id}
+                      className="flex items-center gap-2 py-1 px-1 cursor-pointer text-neutral-700"
+                    >
+                      <input
+                        type="radio"
+                        name="mob-price"
+                        checked={selectedPrice === p.id}
+                        onChange={() => setSelectedPrice(p.id)}
+                        className="accent-[#430F22]"
+                      />
+                      <span>{p.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+
+              {/* Metal */}
+              <div className="border-t border-neutral-200 pt-3">
+                <h4 className="font-bold text-neutral-800 uppercase mb-2">
+                  Metal Tone
+                </h4>
+                <div className="space-y-1">
+                  {[
+                    { id: "all", label: "All Metals" },
+                    { id: "Silver", label: "925 Sterling Silver" },
+                    { id: "Rose Gold", label: "18K Rose Gold Plated" },
+                    { id: "Gold Plated", label: "18K Gold Plated" },
+                  ].map((m) => (
+                    <label
+                      key={m.id}
+                      className="flex items-center gap-2 py-1 px-1 cursor-pointer text-neutral-700"
+                    >
+                      <input
+                        type="radio"
+                        name="mob-metal"
+                        checked={selectedColour === m.id}
+                        onChange={() => setSelectedColour(m.id)}
+                        className="accent-[#430F22]"
+                      />
+                      <span>{m.label}</span>
+                    </label>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Drawer Footer */}
+            <div className="p-4 border-t border-neutral-200 bg-neutral-50 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={resetAllFilters}
+                className="flex-1 py-2 border border-neutral-300 rounded text-xs font-semibold uppercase text-neutral-700"
+              >
+                Reset
+              </button>
+              <button
+                type="button"
+                onClick={() => setMobileFilterOpen(false)}
+                className="flex-1 py-2 bg-[#430F22] text-white rounded text-xs font-semibold uppercase tracking-wider"
+              >
+                Apply ({filteredProducts.length})
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

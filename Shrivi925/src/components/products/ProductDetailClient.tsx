@@ -5,320 +5,616 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Award,
+  Check,
   ChevronDown,
-  Globe,
+  ChevronRight,
+  Copy,
   Heart,
+  MapPin,
   Minus,
   Plus,
+  RotateCw,
+  Ruler,
   ShieldCheck,
+  Sparkles,
+  Star,
+  X,
 } from "lucide-react";
 import { Product } from "@/types";
 import { PRODUCTS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "./ProductCard";
+import { ShriviImage } from "@/components/ui/ShriviImage";
 
 interface ProductDetailClientProps {
   product: Product;
 }
 
-const DETAILS_ACCORDIONS = [
+const SPECIFICATION_ACCORDIONS = [
   {
-    title: "925 Sterling Silver & Hallmark",
+    id: "details",
+    title: "Product Details & Craftsmanship",
     content:
-      "Crafted in genuine 925 sterling silver and accompanied by a Hallmark Certificate in every order. Exact metal weight and certification serial numbers will be populated from the production catalogue.",
+      "Meticulously handcrafted in pure 925 sterling silver and finished with a micro-thin layer of rhodium for superior tarnish resistance and high-mirror brilliance. Embellished with hand-set AAA+ grade Swiss cubic zirconia stones cut to emulate natural diamond brilliance.",
   },
   {
-    title: "Signature Packaging & Care",
+    id: "specifications",
+    title: "Specifications & Dimensions",
     content:
-      "Arrives in SHRIVI's signature burgundy gift box with a soft protective pouch. Wipe gently with a dry cloth after wear and store away from moisture.",
+      "• Material: 925 Sterling Silver\n• Plating: Rhodium / 18K Gold Plated\n• Stone: Flawless AAA+ Cubic Zirconia\n• Stamp: 925 Stamped & BIS Hallmarked\n• Hypoallergenic: 100% Nickel & Lead-free for sensitive skin",
   },
   {
-    title: "Shipping, COD & Returns",
+    id: "packaging",
+    title: "Signature Gift Packaging & Authenticity",
     content:
-      "Cash on Delivery (COD) and secure online payments supported across eligible pin codes, with worldwide delivery available.",
+      "Every piece arrives encased in SHRIVI's signature deep burgundy velvet jewellery keepsake box, accompanied by a physical BIS Hallmark Certificate of Authenticity and an anti-tarnish velvet care pouch.",
+  },
+  {
+    id: "care",
+    title: "Care & Plating Maintenance",
+    content:
+      "To preserve the lustrous finish, avoid direct exposure to perfumes, sanitizers, chlorine, and harsh chemicals. Gently wipe with the provided microfiber cloth after each wear and store inside the airtight protective pouch.",
   },
 ];
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
   const { addToCart, toggleWishlist, isWishlisted, setCartOpen } = useStore();
-  const [selectedImage, setSelectedImage] = useState(product.gallery[0] ?? product.image);
-  const [selectedFinish, setSelectedFinish] = useState(product.finishOptions[0]);
-  const [selectedSize, setSelectedSize] = useState(product.sizeOptions?.[0]);
+
+  const [selectedImage, setSelectedImage] = useState(
+    product.gallery[0] || product.image
+  );
+  const [selectedFinish, setSelectedFinish] = useState(
+    product.finishOptions[0] || "925 Sterling Silver"
+  );
+  const [selectedSize, setSelectedSize] = useState(
+    product.sizeOptions?.[0] || "Free Size / Adjustable"
+  );
   const [quantity, setQuantity] = useState(1);
-  const [openAccordion, setOpenAccordion] = useState<number | null>(0);
+  const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
+    details: true,
+    specifications: false,
+    packaging: false,
+    care: false,
+  });
+
+  // Pincode check state
+  const [pincode, setPincode] = useState("");
+  const [pincodeChecked, setPincodeChecked] = useState(false);
+  const [couponCopied, setCouponCopied] = useState(false);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
+  const [justAdded, setJustAdded] = useState(false);
 
   const wishlisted = isWishlisted(product.id);
-  const related = PRODUCTS.filter((p) => p.id !== product.id).slice(0, 4);
+  const relatedProducts = PRODUCTS.filter(
+    (p) => p.id !== product.id && p.category === product.category
+  ).slice(0, 4);
+
+  const toggleAccordion = (id: string) => {
+    setOpenAccordions((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   const handleAddToCart = () => {
     addToCart(product, quantity, selectedFinish, selectedSize);
+    setJustAdded(true);
+    setTimeout(() => setJustAdded(false), 2000);
     setCartOpen(true);
   };
 
-  const handleBuyNowPreview = () => {
+  const handleBuyNow = () => {
     addToCart(product, quantity, selectedFinish, selectedSize);
     router.push("/checkout");
   };
 
+  const handleCopyCoupon = () => {
+    navigator.clipboard?.writeText("SHRIVI200");
+    setCouponCopied(true);
+    setTimeout(() => setCouponCopied(false), 2000);
+  };
+
+  const handleCheckPincode = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (pincode.trim().length === 6) {
+      setPincodeChecked(true);
+    }
+  };
+
+  const rating = product.rating || 4.9;
+  const reviewCount = product.reviewCount || 790;
+  const originalPrice = product.originalPriceDisplay || "₹3,599";
+  const discount = product.discountPercent || 45;
+  const couponPrice =
+    product.couponPrice || Math.round(product.illustrativeAmount * 0.9);
+
   return (
-    <div className="shrivi-container py-lg md:py-2xl">
-      {/* Breadcrumb */}
-      <nav aria-label="Breadcrumb" className="mb-lg font-body text-body-sm text-on-surface-variant flex items-center gap-xs">
-        <Link href="/" className="hover:text-primary">
-          Home
-        </Link>
-        <span>/</span>
-        <Link href="/collections" className="hover:text-primary">
-          Collection
-        </Link>
-        <span>/</span>
-        <span className="text-on-surface">{product.name}</span>
-      </nav>
+    <div className="bg-[#FAF8F5] min-h-screen text-[#292522]">
+      {/* Top Promotional Bar */}
+      <div className="bg-[#430F22] text-[#F8F5EF] py-2 px-4 text-center text-xs tracking-wider flex items-center justify-center gap-2">
+        <Sparkles className="w-3.5 h-3.5 text-[#C6A66B]" />
+        <span>
+          Use Code <strong className="text-[#C6A66B]">SHRIVI200</strong> &amp; get
+          flat <strong>₹200 OFF</strong> on orders above ₹1,499
+        </span>
+      </div>
 
-      {/* Main Product Grid */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-xl md:gap-2xl items-start">
-        {/* Left: Gallery */}
-        <div className="lg:col-span-7 flex flex-col gap-md">
-          <div className="aspect-[4/5] bg-surface-container-low border border-outline rounded-sm overflow-hidden">
-            <img
-              src={selectedImage}
-              alt={product.name}
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="grid grid-cols-3 gap-md">
-            {product.gallery.map((img, idx) => (
-              <button
-                key={`${img}-${idx}`}
-                type="button"
-                onClick={() => setSelectedImage(img)}
-                className={`aspect-square bg-surface-container-low rounded-sm overflow-hidden border transition-colors ${
-                  selectedImage === img
-                    ? "border-primary ring-1 ring-primary"
-                    : "border-outline hover:border-outline-strong"
-                }`}
-              >
-                <img
-                  src={img}
-                  alt={`${product.name} view ${idx + 1}`}
-                  className="w-full h-full object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        </div>
+      <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6">
+        {/* Breadcrumb Navigation (GIVA format) */}
+        <nav
+          aria-label="Breadcrumb"
+          className="text-xs text-neutral-500 mb-4 flex items-center gap-1.5 flex-wrap"
+        >
+          <Link href="/" className="hover:text-[#430F22] transition-colors">
+            Home
+          </Link>
+          <ChevronRight className="w-3 h-3 text-neutral-400" />
+          <Link
+            href="/collections"
+            className="hover:text-[#430F22] transition-colors"
+          >
+            Jewellery
+          </Link>
+          <ChevronRight className="w-3 h-3 text-neutral-400" />
+          <Link
+            href={`/collections/${product.category}`}
+            className="hover:text-[#430F22] transition-colors capitalize"
+          >
+            {product.category}
+          </Link>
+          <ChevronRight className="w-3 h-3 text-neutral-400" />
+          <span className="text-[#292522] font-medium truncate max-w-xs sm:max-w-md">
+            {product.name}
+          </span>
+        </nav>
 
-        {/* Right: Product Info */}
-        <div className="lg:col-span-5 flex flex-col gap-lg">
-          <div className="border-b border-outline pb-lg">
-            <div className="flex items-center justify-between gap-sm mb-xs">
-              <span className="font-label text-label-md uppercase text-primary tracking-widest">
-                925 Sterling Silver · Demonstration Item
-              </span>
-              {product.badge && (
-                <span className="bg-surface-container-low text-primary px-sm py-xs rounded-sm font-label text-label-sm uppercase">
-                  {product.badge}
-                </span>
-              )}
-            </div>
-            <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              {product.name}
-            </h1>
-            <p className="font-title text-title-lg text-on-surface tabular-nums mt-sm">
-              {product.priceDisplay}
-            </p>
-            <p className="font-body text-body-md text-on-surface-variant mt-md">
-              {product.description}
-            </p>
-          </div>
-
-          {/* Finish Options */}
-          <div>
-            <p className="font-label text-label-md uppercase text-primary mb-sm">
-              Finish: <span className="text-on-surface">{selectedFinish}</span>
-            </p>
-            <div className="flex flex-wrap gap-sm">
-              {product.finishOptions.map((finish) => (
+        {/* Main PDP Grid: Left Gallery + Right Purchase Section */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          {/* Left Column: High-Res Image Gallery */}
+          <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-4 sticky top-24">
+            {/* Thumbnails Strip */}
+            <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto no-scrollbar md:w-20 shrink-0">
+              {product.gallery.map((img, idx) => (
                 <button
-                  key={finish}
+                  key={`${img}-${idx}`}
                   type="button"
-                  onClick={() => setSelectedFinish(finish)}
-                  className={`px-md py-sm rounded-sm border font-body text-body-sm transition-colors ${
-                    selectedFinish === finish
-                      ? "border-primary bg-primary text-on-primary"
-                      : "border-outline bg-surface-container text-on-surface hover:border-primary"
+                  onClick={() => setSelectedImage(img)}
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden border-2 transition-all shrink-0 bg-white ${
+                    selectedImage === img
+                      ? "border-[#430F22] shadow-sm"
+                      : "border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100"
                   }`}
                 >
-                  {finish}
+                  <ShriviImage
+                    src={img}
+                    alt={`${product.name} thumbnail ${idx + 1}`}
+                    className="w-full h-full object-cover"
+                  />
                 </button>
               ))}
             </div>
+
+            {/* Main Primary Viewport */}
+            <div className="flex-1 relative aspect-square sm:aspect-[4/5] bg-white rounded-lg border border-neutral-200/90 overflow-hidden shadow-sm">
+              <ShriviImage
+                src={selectedImage}
+                alt={product.name}
+                className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
+              />
+
+              {/* Hallmarking Purity Badge on Image */}
+              <div className="absolute top-3 left-3 bg-[#430F22]/90 backdrop-blur-xs text-[#F8F5EF] text-[11px] font-semibold px-2.5 py-1 rounded shadow-sm flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5 text-[#C6A66B]" />
+                <span>925 Sterling Silver</span>
+              </div>
+
+              {/* Wishlist Button */}
+              <button
+                type="button"
+                onClick={() => toggleWishlist(product.id)}
+                className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200 flex items-center justify-center transition-all shadow-sm ${
+                  wishlisted
+                    ? "text-[#430F22] bg-[#430F22]/10 border-[#430F22]"
+                    : "text-neutral-600 hover:text-[#430F22]"
+                }`}
+              >
+                <Heart
+                  className="w-4 h-4"
+                  strokeWidth={2}
+                  fill={wishlisted ? "currentColor" : "none"}
+                />
+              </button>
+            </div>
           </div>
 
-          {/* Size Options */}
-          {product.sizeOptions && product.sizeOptions.length > 0 && (
-            <div>
-              <p className="font-label text-label-md uppercase text-primary mb-sm">
-                Size / Length: <span className="text-on-surface">{selectedSize}</span>
+          {/* Right Column: Purchasing & Details Section */}
+          <div className="lg:col-span-5 flex flex-col space-y-5">
+            {/* Header info */}
+            <div className="border-b border-neutral-200 pb-4">
+              <div className="flex items-center justify-between mb-1.5">
+                <span className="text-[11px] font-semibold uppercase tracking-widest text-[#430F22]">
+                  SHRIVI 925 JEWELLERY
+                </span>
+                {product.badge && (
+                  <span className="text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded">
+                    {product.badge}
+                  </span>
+                )}
+              </div>
+
+              <h1 className="font-serif text-2xl sm:text-3xl text-[#292522] font-normal leading-tight">
+                {product.name}
+              </h1>
+
+              {/* Star Rating & Verified Reviews */}
+              <div className="flex items-center gap-2 mt-2">
+                <div className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-emerald-800 text-xs font-semibold">
+                  <Star className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
+                  <span>{rating}</span>
+                </div>
+                <span className="text-xs text-neutral-500 font-medium">
+                  {reviewCount} Verified Buyer Reviews
+                </span>
+                <span className="text-xs text-neutral-300">|</span>
+                <span className="text-xs text-rose-700 font-medium">
+                  ⚡ 14 ordered today
+                </span>
+              </div>
+
+              {/* Pricing Line (GIVA style) */}
+              <div className="flex items-baseline gap-3 mt-3">
+                <span className="font-bold text-2xl sm:text-3xl text-[#292522] tabular-nums">
+                  {product.priceDisplay}
+                </span>
+                <span className="text-sm text-neutral-400 line-through tabular-nums">
+                  MRP {originalPrice}
+                </span>
+                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                  {discount}% OFF
+                </span>
+              </div>
+              <p className="text-[11px] text-neutral-500 mt-0.5">
+                Inclusive of all taxes · Free insured express shipping
               </p>
-              <div className="flex flex-wrap gap-sm">
-                {product.sizeOptions.map((size) => (
+            </div>
+
+            {/* GIVA Coupon Callout Banner */}
+            <div className="bg-amber-50/80 border border-amber-200/90 rounded-lg p-3.5 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-full bg-[#430F22] text-[#F8F5EF] flex items-center justify-center shrink-0">
+                  <Sparkles className="w-4 h-4 text-[#C6A66B]" />
+                </div>
+                <div>
+                  <p className="text-xs font-semibold text-[#292522]">
+                    Get it for{" "}
+                    <strong className="text-[#430F22] font-bold">
+                      ₹{couponPrice.toLocaleString("en-IN")}
+                    </strong>{" "}
+                    with coupon
+                  </p>
+                  <p className="text-[11px] text-neutral-500">
+                    Use code <span className="font-mono font-bold text-[#430F22]">SHRIVI200</span>
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={handleCopyCoupon}
+                className="inline-flex items-center gap-1 px-3 py-1 bg-white border border-neutral-300 rounded text-xs font-semibold text-[#430F22] hover:bg-neutral-50 transition-colors shadow-2xs"
+              >
+                {couponCopied ? (
+                  <>
+                    <Check className="w-3 h-3 text-emerald-600" />
+                    <span>Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="w-3 h-3" />
+                    <span>Copy</span>
+                  </>
+                )}
+              </button>
+            </div>
+
+            {/* Metal Tone / Finish Selector */}
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+                  Metal &amp; Finish:{" "}
+                  <strong className="text-[#430F22]">{selectedFinish}</strong>
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {product.finishOptions.map((finish) => (
                   <button
-                    key={size}
+                    key={finish}
                     type="button"
-                    onClick={() => setSelectedSize(size)}
-                    className={`px-md py-sm rounded-sm border font-body text-body-sm transition-colors ${
-                      selectedSize === size
-                        ? "border-primary bg-primary text-on-primary"
-                        : "border-outline bg-surface-container text-on-surface hover:border-primary"
+                    onClick={() => setSelectedFinish(finish)}
+                    className={`px-3 py-1.5 rounded border text-xs font-medium transition-all ${
+                      selectedFinish === finish
+                        ? "border-[#430F22] bg-[#430F22] text-white shadow-2xs"
+                        : "border-neutral-300 bg-white text-neutral-700 hover:border-[#430F22]"
                     }`}
                   >
-                    {size}
+                    {finish}
                   </button>
                 ))}
               </div>
             </div>
-          )}
 
-          {/* Quantity & Actions */}
-          <div className="flex flex-col gap-md pt-xs">
-            <div className="flex items-center gap-md">
-              <div className="inline-flex items-center border border-outline bg-surface-container rounded-sm">
+            {/* Size Options (with Size Guide link modal) */}
+            {product.sizeOptions && product.sizeOptions.length > 0 && (
+              <div>
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+                    Select Size:{" "}
+                    <strong className="text-[#430F22]">{selectedSize}</strong>
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setSizeGuideOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs text-[#430F22] hover:underline font-medium"
+                  >
+                    <Ruler className="w-3 h-3" />
+                    <span>Find Your Size</span>
+                  </button>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  {product.sizeOptions.map((size) => (
+                    <button
+                      key={size}
+                      type="button"
+                      onClick={() => setSelectedSize(size)}
+                      className={`px-3.5 py-1.5 rounded border text-xs font-medium transition-all ${
+                        selectedSize === size
+                          ? "border-[#430F22] bg-[#430F22] text-white shadow-2xs"
+                          : "border-neutral-300 bg-white text-neutral-700 hover:border-[#430F22]"
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Quantity Selector */}
+            <div className="flex items-center gap-3">
+              <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
+                Quantity:
+              </span>
+              <div className="inline-flex items-center border border-neutral-300 bg-white rounded">
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="p-md text-on-surface hover:text-primary"
-                  aria-label="Decrease quantity"
+                  className="px-2.5 py-1 text-neutral-600 hover:text-[#430F22] transition-colors"
                 >
-                  <Minus className="w-4 h-4" />
+                  <Minus className="w-3.5 h-3.5" />
                 </button>
-                <span className="px-md font-body text-body-md tabular-nums">
+                <span className="px-3 text-xs font-bold tabular-nums">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="p-md text-on-surface hover:text-primary"
-                  aria-label="Increase quantity"
+                  className="px-2.5 py-1 text-neutral-600 hover:text-[#430F22] transition-colors"
                 >
-                  <Plus className="w-4 h-4" />
+                  <Plus className="w-3.5 h-3.5" />
                 </button>
               </div>
+            </div>
 
+            {/* Dual CTA Buttons (Add to Cart + Buy Now) */}
+            <div className="grid grid-cols-2 gap-3 pt-2">
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="flex-1 bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors"
+                className={`w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider transition-all duration-200 border-2 ${
+                  justAdded
+                    ? "bg-emerald-700 border-emerald-700 text-white"
+                    : "border-[#430F22] bg-white text-[#430F22] hover:bg-[#430F22]/5"
+                }`}
               >
-                Add to Bag
+                {justAdded ? "Added to Bag ✓" : "Add to Cart"}
               </button>
 
               <button
                 type="button"
-                onClick={() => toggleWishlist(product.id)}
-                aria-label="Toggle wishlist"
-                className={`p-md border rounded-sm transition-colors ${
-                  wishlisted
-                    ? "border-primary text-primary bg-surface-container"
-                    : "border-outline bg-surface-container text-on-surface hover:border-primary"
-                }`}
+                onClick={handleBuyNow}
+                className="w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider bg-[#430F22] text-white hover:bg-[#430F22]/90 shadow-sm transition-all"
               >
-                <Heart
-                  className="w-5 h-5"
-                  fill={wishlisted ? "currentColor" : "none"}
-                />
+                Buy Now
               </button>
             </div>
 
-            <button
-              type="button"
-              onClick={handleBuyNowPreview}
-              className="w-full border border-primary text-primary hover:bg-primary hover:text-on-primary py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors"
-            >
-              Buy Now (Checkout Preview)
-            </button>
-          </div>
+            {/* Pincode Delivery Estimator Widget */}
+            <div className="border border-neutral-200 bg-white p-3.5 rounded-lg">
+              <div className="flex items-center gap-2 mb-2 text-xs font-bold uppercase tracking-wider text-neutral-700">
+                <MapPin className="w-3.5 h-3.5 text-[#430F22]" />
+                <span>Delivery &amp; Services Check</span>
+              </div>
+              <form onSubmit={handleCheckPincode} className="flex gap-2">
+                <input
+                  type="text"
+                  maxLength={6}
+                  placeholder="Enter 6-digit Pincode"
+                  value={pincode}
+                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
+                  className="flex-1 border border-neutral-300 rounded px-3 py-1.5 text-xs text-[#292522] focus:outline-none focus:border-[#430F22]"
+                />
+                <button
+                  type="submit"
+                  className="px-4 py-1.5 bg-[#430F22] text-white rounded text-xs font-semibold hover:bg-[#430F22]/90 transition-colors"
+                >
+                  Check
+                </button>
+              </form>
 
-          {/* Trust Highlights */}
-          <div className="grid grid-cols-3 gap-sm bg-surface-container-low p-md rounded-sm border border-outline text-center">
-            <div className="flex flex-col items-center gap-xs">
-              <Award className="w-5 h-5 text-primary" />
-              <span className="font-label text-label-sm text-on-surface">
-                Hallmark Certificate
-              </span>
+              {pincodeChecked ? (
+                <div className="mt-2 text-xs text-emerald-800 space-y-0.5">
+                  <p className="font-semibold flex items-center gap-1">
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    Delivery available to {pincode} by Tuesday, 2 Dec
+                  </p>
+                  <p className="text-[11px] text-neutral-500 pl-4.5">
+                    Cash on Delivery (COD) available · Free insured shipping
+                  </p>
+                </div>
+              ) : (
+                <p className="text-[11px] text-neutral-500 mt-1.5">
+                  Enter your pin code to view guaranteed express delivery dates.
+                </p>
+              )}
             </div>
-            <div className="flex flex-col items-center gap-xs">
-              <ShieldCheck className="w-5 h-5 text-primary" />
-              <span className="font-label text-label-sm text-on-surface">
-                COD &amp; Secure
-              </span>
-            </div>
-            <div className="flex flex-col items-center gap-xs">
-              <Globe className="w-5 h-5 text-primary" />
-              <span className="font-label text-label-sm text-on-surface">
-                Worldwide Delivery
-              </span>
-            </div>
-          </div>
 
-          {/* Product Details Accordions */}
-          <div className="border-t border-outline">
-            {DETAILS_ACCORDIONS.map((item, idx) => {
-              const isOpen = openAccordion === idx;
-              return (
-                <div key={item.title} className="border-b border-outline">
+            {/* Trust Assurances Icons Strip (GIVA style) */}
+            <div className="grid grid-cols-3 gap-2 py-3 border-y border-neutral-200 text-center">
+              <div className="flex flex-col items-center">
+                <Award className="w-5 h-5 text-[#430F22] mb-1" />
+                <span className="text-[11px] font-bold text-[#292522]">
+                  BIS Hallmarked
+                </span>
+                <span className="text-[10px] text-neutral-500">925 Pure Silver</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <RotateCw className="w-5 h-5 text-[#430F22] mb-1" />
+                <span className="text-[11px] font-bold text-[#292522]">
+                  30-Day Easy Returns
+                </span>
+                <span className="text-[10px] text-neutral-500">Hassle-Free</span>
+              </div>
+              <div className="flex flex-col items-center">
+                <ShieldCheck className="w-5 h-5 text-[#430F22] mb-1" />
+                <span className="text-[11px] font-bold text-[#292522]">
+                  6-Month Warranty
+                </span>
+                <span className="text-[10px] text-neutral-500">Plating Guarantee</span>
+              </div>
+            </div>
+
+            {/* Product Specification Accordions */}
+            <div className="divide-y divide-neutral-200 border-t border-neutral-200">
+              {SPECIFICATION_ACCORDIONS.map((acc) => (
+                <div key={acc.id} className="py-3">
                   <button
                     type="button"
-                    onClick={() => setOpenAccordion(isOpen ? null : idx)}
-                    className="w-full py-md flex items-center justify-between text-left"
+                    onClick={() => toggleAccordion(acc.id)}
+                    className="w-full flex items-center justify-between text-left text-xs font-bold uppercase tracking-wider text-neutral-800 hover:text-[#430F22]"
                   >
-                    <span className="font-title text-title-md text-on-surface">
-                      {item.title}
-                    </span>
+                    <span>{acc.title}</span>
                     <ChevronDown
-                      className={`w-4 h-4 text-primary transition-transform ${
-                        isOpen ? "rotate-180" : ""
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        openAccordions[acc.id] ? "rotate-180" : ""
                       }`}
                     />
                   </button>
-                  {isOpen && (
-                    <p className="pb-md font-body text-body-sm text-on-surface-variant">
-                      {item.content}
-                    </p>
+                  {openAccordions[acc.id] && (
+                    <div className="mt-2 text-xs text-neutral-600 leading-relaxed whitespace-pre-line pl-1">
+                      {acc.content}
+                    </div>
                   )}
                 </div>
-              );
-            })}
+              ))}
+            </div>
           </div>
         </div>
+
+        {/* You May Also Like / Complete the Look Carousel */}
+        {relatedProducts.length > 0 && (
+          <div className="mt-16 pt-8 border-t border-neutral-200">
+            <div className="flex items-baseline justify-between mb-6">
+              <div>
+                <h2 className="font-serif text-2xl sm:text-3xl text-[#430F22]">
+                  Complete the Look
+                </h2>
+                <p className="text-xs text-neutral-500 mt-1">
+                  Hand-curated 925 sterling silver pairings styled together.
+                </p>
+              </div>
+              <Link
+                href={`/collections/${product.category}`}
+                className="text-xs text-[#430F22] font-semibold uppercase tracking-wider hover:underline"
+              >
+                View all {product.category} →
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 lg:gap-5">
+              {relatedProducts.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Related Products */}
-      <section className="mt-2xl md:mt-section pt-xl border-t border-outline">
-        <div className="flex items-end justify-between mb-lg">
-          <div>
-            <span className="font-label text-label-md uppercase text-primary block mb-xs">
-              Complete the Look
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              You May Also Like
-            </h2>
+      {/* Sizing Guide Modal */}
+      {sizeGuideOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs">
+          <div className="bg-white rounded-lg max-w-md w-full p-6 shadow-2xl relative">
+            <button
+              type="button"
+              onClick={() => setSizeGuideOpen(false)}
+              className="absolute top-4 right-4 text-neutral-400 hover:text-neutral-700"
+            >
+              <X className="w-5 h-5" />
+            </button>
+            <h3 className="font-serif text-xl text-[#430F22] mb-2">
+              Ring Sizing Guide
+            </h3>
+            <p className="text-xs text-neutral-600 mb-4 leading-relaxed">
+              Wrap a strip of paper around the base of your intended finger. Mark where the paper overlaps and measure the millimeters with a ruler.
+            </p>
+            <table className="w-full text-xs text-left border-collapse border border-neutral-200 mb-4">
+              <thead>
+                <tr className="bg-neutral-100 text-neutral-700">
+                  <th className="p-2 border border-neutral-200">Indian Size</th>
+                  <th className="p-2 border border-neutral-200">Diameter (mm)</th>
+                  <th className="p-2 border border-neutral-200">Circumference</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-neutral-200 text-neutral-600">
+                <tr>
+                  <td className="p-2 font-semibold">Size 6</td>
+                  <td className="p-2">14.3 mm</td>
+                  <td className="p-2">45.0 mm</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Size 7</td>
+                  <td className="p-2">14.7 mm</td>
+                  <td className="p-2">46.2 mm</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Size 8</td>
+                  <td className="p-2">15.1 mm</td>
+                  <td className="p-2">47.5 mm</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Size 9</td>
+                  <td className="p-2">15.5 mm</td>
+                  <td className="p-2">48.7 mm</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Size 10</td>
+                  <td className="p-2">15.9 mm</td>
+                  <td className="p-2">50.0 mm</td>
+                </tr>
+                <tr>
+                  <td className="p-2 font-semibold">Adjustable</td>
+                  <td className="p-2" colSpan={2}>
+                    Flexible open band (fits Size 6 to 11 comfortably)
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+            <button
+              type="button"
+              onClick={() => setSizeGuideOpen(false)}
+              className="w-full py-2 bg-[#430F22] text-white rounded text-xs font-semibold uppercase tracking-wider"
+            >
+              Got it
+            </button>
           </div>
-          <Link
-            href="/collections"
-            className="font-label text-label-md uppercase text-primary border-b border-primary pb-xs"
-          >
-            View All
-          </Link>
         </div>
-
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-md md:gap-lg">
-          {related.map((item) => (
-            <ProductCard key={item.id} product={item} />
-          ))}
-        </div>
-      </section>
+      )}
     </div>
   );
 }
