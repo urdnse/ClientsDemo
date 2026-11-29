@@ -6,9 +6,12 @@ import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   Heart,
+  MapPin,
   Menu,
   Search,
   ShoppingBag,
+  Sparkles,
+  Store,
   User,
   X,
 } from "lucide-react";
@@ -17,140 +20,271 @@ import { useStore } from "@/context/StoreContext";
 import { ShriviImage } from "@/components/ui/ShriviImage";
 
 const ANNOUNCEMENTS = [
-  "Discover timeless elegance in 925 Sterling Silver",
-  "Complimentary Signature Gift Box with Every Order",
-  "Cash on Delivery & Worldwide Shipping Available",
-  "SHRIVI by Riddhi Jewellers · Shine Your Way.",
+  "New here? Flat 15% off with code NEW15",
+  "Discover timeless 925 Sterling Silver Jewellery · Hallmarked Purity",
+  "Complimentary Signature Velvet Keepsake Box with Every Order",
+  "Free Express Shipping & Cash On Delivery across India",
+  "SHRIVI by Riddhi Jewellers · Shine Your Way",
+];
+
+const SEARCH_SUGGESTIONS = [
+  "Search 'Silver Rings'...",
+  "Search 'Solitaire Pendants'...",
+  "Search 'Gifts for Her'...",
+  "Search 'Zircon Earrings'...",
+  "Search 'Tennis Bracelets'...",
+  "Search 'Men in Silver'...",
+  "Search 'Evil Eye Anklets'...",
 ];
 
 export function Header() {
   const { cartCount, wishlist, setCartOpen, setSearchOpen } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [announcementIndex, setAnnouncementIndex] = useState(0);
+  const [searchPlaceholderIndex, setSearchPlaceholderIndex] = useState(0);
+  const [pincodeModal, setPincodeModal] = useState(false);
+  const [deliveryPincode, setDeliveryPincode] = useState("560001");
+  const [tempPincode, setTempPincode] = useState("");
 
   useEffect(() => {
-    const timer = setInterval(() => {
+    const annTimer = setInterval(() => {
       setAnnouncementIndex((prev) => (prev + 1) % ANNOUNCEMENTS.length);
-    }, 4500);
-    return () => clearInterval(timer);
+    }, 4000);
+    const searchTimer = setInterval(() => {
+      setSearchPlaceholderIndex((prev) => (prev + 1) % SEARCH_SUGGESTIONS.length);
+    }, 2800);
+    return () => {
+      clearInterval(annTimer);
+      clearInterval(searchTimer);
+    };
   }, []);
+
+  const handlePincodeSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (tempPincode.trim().length === 6) {
+      setDeliveryPincode(tempPincode.trim());
+      setPincodeModal(false);
+      setTempPincode("");
+    }
+  };
 
   return (
     <>
-      {/* Slim Rotating Announcement Bar */}
-      <div className="bg-deep-burgundy text-on-primary py-xs md:py-sm shrivi-container text-center overflow-hidden">
-        <div className="w-full flex items-center justify-center gap-md min-h-[20px]">
-          <AnimatePresence mode="wait">
-            <motion.p
-              key={announcementIndex}
-              initial={{ opacity: 0, y: 4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.25 }}
-              className="font-label text-label-sm md:text-label-md uppercase tracking-wider md:tracking-widest"
-            >
-              {ANNOUNCEMENTS[announcementIndex]}
-            </motion.p>
-          </AnimatePresence>
-          <span className="hidden lg:inline-block text-secondary/85 font-label text-label-sm uppercase tracking-wider border-l border-on-primary/20 pl-md">
-            SHRIVI WEBSITE DESIGN PREVIEW
-          </span>
+      {/* 1. Slim Announcement Bar */}
+      <div className="bg-deep-burgundy text-on-primary py-1.5 px-4 text-center overflow-hidden border-b border-primary/20">
+        <div className="shrivi-container flex items-center justify-between min-h-[22px]">
+          <div className="hidden lg:flex items-center gap-2 text-[11px] uppercase tracking-widest text-secondary font-label">
+            <Sparkles className="w-3.5 h-3.5 text-secondary" />
+            <span>925 Sterling Silver</span>
+          </div>
+
+          <div className="w-full lg:w-auto flex-1 flex items-center justify-center">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={announcementIndex}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.25 }}
+                className="font-label text-xs uppercase tracking-wider text-center font-medium"
+              >
+                {ANNOUNCEMENTS[announcementIndex]}
+              </motion.p>
+            </AnimatePresence>
+          </div>
+
+          <div className="hidden lg:flex items-center gap-3 text-[11px] tracking-wider text-on-primary/80">
+            <Link href="/contact" className="hover:text-secondary transition-colors">
+              Store Locator
+            </Link>
+            <span>•</span>
+            <Link href="/faq" className="hover:text-secondary transition-colors">
+              Track Order
+            </Link>
+          </div>
         </div>
       </div>
 
-      {/* Global Sticky Header */}
-      <header className="sticky top-0 z-40 bg-surface/95 backdrop-blur-sm border-b border-outline">
-        {/* Desktop Header */}
-        <div className="hidden md:grid shrivi-container py-md grid-cols-3 items-center">
-          {/* Left: Search */}
-          <div className="flex items-center gap-sm">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="inline-flex items-center gap-sm text-on-surface hover:text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm px-xs py-xs"
-              aria-label="Search jewellery"
-            >
-              <Search className="w-[18px] h-[18px]" strokeWidth={1.6} aria-hidden="true" />
-              <span className="font-body text-body-sm">Search 925 Silver...</span>
-            </button>
-          </div>
+      {/* 2. Global Sticky Header */}
+      <header className="sticky top-0 z-40 bg-surface/98 backdrop-blur-md border-b border-outline shadow-[0_2px_10px_rgba(0,0,0,0.03)]">
+        {/* Desktop Main Header */}
+        <div className="hidden md:block shrivi-container py-3">
+          <div className="flex items-center justify-between gap-6">
+            {/* Left: SHRIVI Brand Logo */}
+            <div className="flex-shrink-0">
+              <Link href="/" className="flex flex-col items-start focus-visible:outline-none">
+                <span className="font-display text-2xl lg:text-3xl tracking-[0.22em] text-primary font-bold leading-none">
+                  SHRIVI
+                </span>
+                <span className="font-label text-[10px] text-on-surface-variant tracking-[0.28em] uppercase block mt-1">
+                  by Riddhi Jewellers
+                </span>
+              </Link>
+            </div>
 
-          {/* Center: SHRIVI Wordmark */}
-          <div className="flex flex-col items-center justify-center">
-            <Link
-              href="/"
-              className="text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm px-sm"
-            >
-              <span className="font-display text-headline-md tracking-widest text-primary block leading-none">
-                SHRIVI
-              </span>
-              <span className="font-label text-label-sm text-on-surface-variant tracking-widest uppercase block mt-xs">
-                by Riddhi Jewellers
-              </span>
-            </Link>
-          </div>
+            {/* Center: Pincode Location Selector + Integrated Search Input */}
+            <div className="flex-1 max-w-2xl flex items-center gap-2">
+              {/* Pincode Selector Pill */}
+              <button
+                type="button"
+                onClick={() => setPincodeModal(true)}
+                className="hidden xl:flex items-center gap-1.5 px-3 py-2 bg-surface-container-low hover:bg-surface-container border border-outline rounded-full text-xs text-on-surface transition-colors flex-shrink-0"
+                title="Change delivery pincode"
+              >
+                <MapPin className="w-3.5 h-3.5 text-primary flex-shrink-0" />
+                <span className="text-[11px] text-on-surface-variant font-medium">Deliver to:</span>
+                <span className="font-semibold text-primary">{deliveryPincode}</span>
+              </button>
 
-          {/* Right: Account, Wishlist, Shopping Bag */}
-          <div className="flex items-center justify-end gap-lg">
-            <Link
-              href="/account"
-              className="inline-flex items-center gap-xs text-on-surface hover:text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-xs"
-              aria-label="Account"
-            >
-              <User className="w-[20px] h-[20px]" strokeWidth={1.6} aria-hidden="true" />
-            </Link>
-            <Link
-              href="/wishlist"
-              className="relative inline-flex items-center gap-xs text-on-surface hover:text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-xs"
-              aria-label="Wishlist"
-            >
-              <Heart className="w-[20px] h-[20px]" strokeWidth={1.6} aria-hidden="true" />
-              <span className="font-label text-label-sm tabular-nums text-primary">
-                {wishlist.length}
-              </span>
-            </Link>
-            <button
-              type="button"
-              onClick={() => setCartOpen(true)}
-              className="relative inline-flex items-center gap-xs text-on-surface hover:text-primary transition-colors duration-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-sm p-xs"
-              aria-label="Shopping Bag"
-            >
-              <ShoppingBag className="w-[20px] h-[20px]" strokeWidth={1.6} aria-hidden="true" />
-              <span className="font-label text-label-sm tabular-nums bg-primary text-on-primary rounded-full w-5 h-5 inline-flex items-center justify-center">
-                {cartCount}
-              </span>
-            </button>
+              {/* Integrated Search Bar */}
+              <div
+                onClick={() => setSearchOpen(true)}
+                className="w-full flex items-center bg-surface-container hover:bg-surface-container-high border border-outline hover:border-primary/50 rounded-full px-4 py-2 cursor-pointer transition-all duration-200 group shadow-inner"
+              >
+                <Search className="w-4 h-4 text-on-surface-variant group-hover:text-primary transition-colors flex-shrink-0 mr-2" />
+                <span className="text-xs text-on-surface-variant/80 flex-1 truncate font-body">
+                  {SEARCH_SUGGESTIONS[searchPlaceholderIndex]}
+                </span>
+                <span className="hidden sm:inline-block text-[10px] font-label uppercase tracking-wider text-primary/70 bg-primary/10 px-2 py-0.5 rounded-full">
+                  Press / to search
+                </span>
+              </div>
+            </div>
+
+            {/* Right: Actions (Stores, Account, Wishlist, Bag) */}
+            <div className="flex items-center gap-5 lg:gap-6 flex-shrink-0">
+              <Link
+                href="/contact"
+                className="hidden lg:flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
+                title="Find Stores"
+              >
+                <Store className="w-5 h-5" strokeWidth={1.6} />
+                <span className="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">
+                  Stores
+                </span>
+              </Link>
+
+              <Link
+                href="/account"
+                className="flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
+                title="Account"
+              >
+                <User className="w-5 h-5" strokeWidth={1.6} />
+                <span className="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">
+                  Account
+                </span>
+              </Link>
+
+              <Link
+                href="/wishlist"
+                className="relative flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
+                title="Wishlist"
+              >
+                <div className="relative">
+                  <Heart className="w-5 h-5" strokeWidth={1.6} />
+                  {wishlist.length > 0 && (
+                    <span className="absolute -top-1 -right-2 bg-primary text-on-primary font-bold text-[10px] rounded-full w-4 h-4 flex items-center justify-center tabular-nums">
+                      {wishlist.length}
+                    </span>
+                  )}
+                </div>
+                <span className="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">
+                  Wishlist
+                </span>
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setCartOpen(true)}
+                className="relative flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
+                title="Shopping Bag"
+              >
+                <div className="relative">
+                  <ShoppingBag className="w-5 h-5" strokeWidth={1.6} />
+                  <span className="absolute -top-1 -right-2 bg-primary text-on-primary font-bold text-[10px] rounded-full w-4 h-4 flex items-center justify-center tabular-nums">
+                    {cartCount}
+                  </span>
+                </div>
+                <span className="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">
+                  Cart
+                </span>
+              </button>
+            </div>
           </div>
         </div>
 
-        {/* Desktop Category Navigation with Mega Menu */}
+        {/* Desktop Quick Category Switcher Strip (Like GIVA's Silver / Gold / Demifine tabs) */}
+        <div className="hidden md:block bg-surface-container-low border-t border-outline/60 text-xs">
+          <div className="shrivi-container flex items-center justify-between">
+            <div className="flex items-center gap-6">
+              <Link
+                href="/collections"
+                className="py-2 text-primary font-semibold border-b-2 border-primary tracking-wider uppercase text-[11px]"
+              >
+                Silver Jewellery
+              </Link>
+              <Link
+                href="/collections?collection=timeless-classics"
+                className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
+              >
+                Gold Plated
+              </Link>
+              <Link
+                href="/collections?collection=statement-silver"
+                className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
+              >
+                Demifine & Diamonds
+              </Link>
+              <Link
+                href="/collections?category=men"
+                className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
+              >
+                Men In Silver
+              </Link>
+              <Link
+                href="/gifting"
+                className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
+              >
+                Gifting Store
+              </Link>
+            </div>
+
+            <div className="flex items-center gap-4 text-[11px] text-on-surface-variant">
+              <span className="text-emerald-700 font-medium">✓ 100% Certified 925 Hallmark</span>
+              <span>•</span>
+              <span>Easy 30-Day Returns</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Desktop Primary Category Navigation with Mega Menu */}
         <nav
           aria-label="Primary categories"
           className="hidden md:block border-t border-outline bg-surface relative"
         >
           <div className="shrivi-container">
-            <ul className="flex items-center justify-center gap-lg lg:gap-xl py-sm">
+            <ul className="flex items-center justify-center gap-6 lg:gap-8 py-2">
               {PRIMARY_NAV.map((item) =>
                 item.megaMenu ? (
                   <li key={item.label} className="relative group">
                     <Link
                       href={item.href}
-                      className="font-body text-body-sm text-on-surface hover:text-primary transition-colors duration-state-change py-xs inline-flex items-center gap-xs"
+                      className="font-body text-xs lg:text-sm text-on-surface hover:text-primary transition-colors py-1 inline-flex items-center gap-1 font-medium"
                     >
                       <span>{item.label}</span>
-                      <ChevronDown className="w-3.5 h-3.5" aria-hidden="true" />
+                      <ChevronDown className="w-3 h-3 text-on-surface-variant group-hover:rotate-180 transition-transform" />
                     </Link>
-                    <div className="hidden group-hover:grid group-focus-within:grid grid-cols-3 gap-xl absolute left-0 top-full w-[560px] bg-surface-container border border-outline shadow-sm p-lg z-50 rounded-sm">
+                    <div className="hidden group-hover:grid group-focus-within:grid grid-cols-3 gap-6 absolute left-1/2 -translate-x-1/2 top-full w-[600px] bg-surface border border-outline shadow-xl p-6 z-50 rounded-md">
                       <div>
-                        <p className="font-label text-label-md uppercase text-primary mb-sm">
+                        <p className="font-label text-xs uppercase text-primary font-bold tracking-wider mb-3">
                           By Style
                         </p>
-                        <ul className="flex flex-col gap-xs">
+                        <ul className="flex flex-col gap-2">
                           {item.megaMenu.byStyle.map((sub) => (
                             <li key={sub.label}>
                               <Link
                                 href={sub.href}
-                                className="font-body text-body-sm text-on-surface-variant hover:text-primary"
+                                className="text-xs text-on-surface-variant hover:text-primary transition-colors"
                               >
                                 {sub.label}
                               </Link>
@@ -159,15 +293,15 @@ export function Header() {
                         </ul>
                       </div>
                       <div>
-                        <p className="font-label text-label-md uppercase text-primary mb-sm">
+                        <p className="font-label text-xs uppercase text-primary font-bold tracking-wider mb-3">
                           Collections
                         </p>
-                        <ul className="flex flex-col gap-xs">
+                        <ul className="flex flex-col gap-2">
                           {item.megaMenu.collections.map((col) => (
                             <li key={col.label}>
                               <Link
                                 href={col.href}
-                                className="font-body text-body-sm text-on-surface-variant hover:text-primary"
+                                className="text-xs text-on-surface-variant hover:text-primary transition-colors"
                               >
                                 {col.label}
                               </Link>
@@ -175,13 +309,13 @@ export function Header() {
                           ))}
                         </ul>
                       </div>
-                      <div className="bg-surface-container-low p-sm rounded-sm">
+                      <div className="bg-surface-container-low p-3 rounded-md">
                         <ShriviImage
                           src={item.megaMenu.featureImage}
                           alt={item.megaMenu.featureAlt}
-                          className="w-full aspect-square object-cover rounded-sm mb-xs"
+                          className="w-full aspect-square object-cover rounded mb-2"
                         />
-                        <p className="font-label text-label-sm text-primary">
+                        <p className="font-label text-xs text-primary font-medium text-center">
                           {item.megaMenu.featureCaption}
                         </p>
                       </div>
@@ -191,9 +325,9 @@ export function Header() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
-                      className={`font-body text-body-sm transition-colors duration-state-change py-xs inline-block ${
+                      className={`font-body text-xs lg:text-sm transition-colors py-1 inline-block font-medium ${
                         item.highlight
-                          ? "text-primary font-medium"
+                          ? "text-primary font-semibold"
                           : "text-on-surface hover:text-primary"
                       }`}
                     >
@@ -207,71 +341,87 @@ export function Header() {
         </nav>
 
         {/* Compact Mobile Header */}
-        <div className="md:hidden px-md py-sm flex items-center justify-between">
-          <div className="flex items-center gap-xs">
+        <div className="md:hidden px-4 py-2.5 flex items-center justify-between border-b border-outline/60">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
-              className="p-xs text-on-surface hover:text-primary"
+              className="p-1.5 text-on-surface hover:text-primary"
               aria-label="Open menu"
             >
-              <Menu className="w-[22px] h-[22px]" strokeWidth={1.6} aria-hidden="true" />
+              <Menu className="w-5 h-5" strokeWidth={1.8} />
             </button>
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
-              className="p-xs text-on-surface hover:text-primary"
+              className="p-1.5 text-on-surface hover:text-primary"
               aria-label="Search"
             >
-              <Search className="w-[20px] h-[20px]" strokeWidth={1.6} aria-hidden="true" />
+              <Search className="w-5 h-5" strokeWidth={1.8} />
             </button>
           </div>
 
           <Link href="/" className="text-center">
-            <span className="font-display text-headline-sm tracking-widest text-primary block leading-none">
+            <span className="font-display text-xl tracking-[0.2em] text-primary font-bold block leading-none">
               SHRIVI
             </span>
-            <span className="font-label text-label-sm text-on-surface-variant uppercase block leading-none mt-xs">
+            <span className="font-label text-[9px] text-on-surface-variant uppercase tracking-widest block leading-none mt-1">
               by Riddhi Jewellers
             </span>
           </Link>
 
-          <div className="flex items-center gap-xs">
+          <div className="flex items-center gap-2">
             <Link
               href="/wishlist"
-              className="p-xs text-on-surface hover:text-primary"
+              className="relative p-1.5 text-on-surface hover:text-primary"
               aria-label="Wishlist"
             >
-              <Heart className="w-[20px] h-[20px]" strokeWidth={1.6} aria-hidden="true" />
+              <Heart className="w-5 h-5" strokeWidth={1.8} />
+              {wishlist.length > 0 && (
+                <span className="absolute top-0 right-0 bg-primary text-on-primary text-[9px] font-bold rounded-full w-3.5 h-3.5 flex items-center justify-center">
+                  {wishlist.length}
+                </span>
+              )}
             </Link>
             <button
               type="button"
               onClick={() => setCartOpen(true)}
-              className="relative p-xs text-on-surface hover:text-primary"
+              className="relative p-1.5 text-on-surface hover:text-primary"
               aria-label="Shopping Bag"
             >
-              <ShoppingBag className="w-[20px] h-[20px]" strokeWidth={1.6} aria-hidden="true" />
-              <span className="absolute -top-0.5 -right-0.5 bg-primary text-on-primary font-label text-label-sm rounded-full w-4 h-4 flex items-center justify-center tabular-nums">
+              <ShoppingBag className="w-5 h-5" strokeWidth={1.8} />
+              <span className="absolute top-0 right-0 bg-primary text-on-primary text-[9px] font-bold rounded-full w-3.5 h-3.5 flex items-center justify-center">
                 {cartCount}
               </span>
             </button>
           </div>
         </div>
 
-        {/* Mobile Horizontally Scrollable Category Strip */}
+        {/* Mobile Search Input Strip */}
+        <div className="md:hidden px-3 py-2 bg-surface-container-low border-b border-outline/50">
+          <div
+            onClick={() => setSearchOpen(true)}
+            className="flex items-center gap-2 bg-surface border border-outline rounded-full px-3 py-1.5 text-xs text-on-surface-variant cursor-pointer"
+          >
+            <Search className="w-3.5 h-3.5 text-primary" />
+            <span className="truncate">{SEARCH_SUGGESTIONS[searchPlaceholderIndex]}</span>
+          </div>
+        </div>
+
+        {/* Mobile Horizontally Scrollable Category Bar */}
         <nav
           aria-label="Mobile quick categories"
-          className="md:hidden border-t border-outline bg-surface overflow-x-auto"
+          className="md:hidden border-t border-outline/40 bg-surface overflow-x-auto scrollbar-none"
         >
-          <ul className="flex items-center gap-sm px-md py-xs whitespace-nowrap">
+          <ul className="flex items-center gap-2 px-3 py-1.5 whitespace-nowrap">
             {PRIMARY_NAV.map((item) => (
               <li key={item.label}>
                 <Link
                   href={item.href}
-                  className={`inline-block px-sm py-xs rounded-sm font-label text-label-sm uppercase tracking-wider ${
+                  className={`inline-block px-2.5 py-1 rounded-full font-label text-[11px] uppercase tracking-wider ${
                     item.highlight
-                      ? "bg-primary text-on-primary"
-                      : "text-on-surface hover:text-primary"
+                      ? "bg-primary text-on-primary font-semibold"
+                      : "bg-surface-container text-on-surface hover:text-primary"
                   }`}
                 >
                   {item.label}
@@ -282,6 +432,52 @@ export function Header() {
         </nav>
       </header>
 
+      {/* Pincode Change Modal */}
+      {pincodeModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-charcoal/60 backdrop-blur-sm flex items-center justify-center p-4"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setPincodeModal(false);
+          }}
+        >
+          <div className="bg-surface rounded-lg p-6 max-w-sm w-full border border-outline shadow-2xl">
+            <div className="flex items-center justify-between mb-4">
+              <h3 className="font-display text-lg text-primary font-semibold">Where to Deliver?</h3>
+              <button
+                type="button"
+                onClick={() => setPincodeModal(false)}
+                className="p-1 hover:text-primary"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-xs text-on-surface-variant mb-4">
+              Enter your 6-digit delivery pincode to see express delivery timelines and store availability.
+            </p>
+            <form onSubmit={handlePincodeSubmit} className="flex gap-2">
+              <input
+                type="text"
+                pattern="[0-9]{6}"
+                maxLength={6}
+                value={tempPincode}
+                onChange={(e) => setTempPincode(e.target.value.replace(/\D/g, ""))}
+                placeholder="Enter 6-digit pincode"
+                className="flex-1 px-3 py-2 text-sm border border-outline rounded-md bg-surface text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
+                autoFocus
+              />
+              <button
+                type="submit"
+                className="bg-primary text-on-primary px-4 py-2 rounded-md text-xs font-semibold uppercase tracking-wider hover:bg-primary-hover"
+              >
+                Apply
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Navigation Drawer */}
       <AnimatePresence>
         {mobileMenuOpen && (
@@ -289,89 +485,90 @@ export function Header() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.2 }}
             onClick={(e) => {
               if (e.target === e.currentTarget) setMobileMenuOpen(false);
             }}
-            className="fixed inset-0 z-50 bg-charcoal/50 md:hidden"
+            className="fixed inset-0 z-50 bg-charcoal/60 md:hidden backdrop-blur-sm"
           >
             <motion.div
               initial={{ x: "-100%" }}
               animate={{ x: 0 }}
               exit={{ x: "-100%" }}
-              transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
-              className="w-4/5 max-w-xs h-full bg-surface p-lg flex flex-col justify-between border-r border-outline overflow-y-auto"
+              transition={{ duration: 0.25, ease: "easeOut" }}
+              className="w-4/5 max-w-xs h-full bg-surface p-6 flex flex-col justify-between overflow-y-auto"
             >
               <div>
-                <div className="flex items-center justify-between border-b border-outline pb-md mb-md">
+                <div className="flex items-center justify-between pb-4 border-b border-outline">
                   <div>
-                    <span className="font-display text-headline-sm tracking-widest text-primary block">
+                    <span className="font-display text-xl tracking-widest text-primary font-bold">
                       SHRIVI
                     </span>
-                    <span className="font-label text-label-sm text-on-surface-variant uppercase">
-                      Shine Your Way.
+                    <span className="text-[9px] uppercase tracking-widest text-on-surface-variant block">
+                      by Riddhi Jewellers
                     </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setMobileMenuOpen(false)}
-                    className="p-xs text-on-surface"
+                    className="p-1 text-on-surface hover:text-primary"
                     aria-label="Close menu"
                   >
-                    <X className="w-[22px] h-[22px]" />
+                    <X className="w-5 h-5" strokeWidth={1.6} />
                   </button>
                 </div>
 
-                <ul className="flex flex-col gap-md font-body text-body-md text-on-surface">
+                <nav className="mt-6 flex flex-col gap-1">
                   {PRIMARY_NAV.map((item) => (
-                    <li key={item.label}>
-                      <Link
-                        href={item.href}
-                        onClick={() => setMobileMenuOpen(false)}
-                        className={`block py-xs hover:text-primary ${
-                          item.highlight ? "text-primary font-medium" : ""
-                        }`}
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`py-2 px-3 rounded-md text-sm font-medium transition-colors ${
+                        item.highlight
+                          ? "bg-primary/10 text-primary font-semibold"
+                          : "text-on-surface hover:bg-surface-container"
+                      }`}
+                    >
+                      {item.label}
+                    </Link>
                   ))}
-                  <li className="border-t border-outline pt-md mt-xs">
-                    <Link
-                      href="/account"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block py-xs hover:text-primary"
-                    >
-                      My Account
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/about"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block py-xs hover:text-primary"
-                    >
-                      About SHRIVI
-                    </Link>
-                  </li>
-                  <li>
-                    <Link
-                      href="/contact"
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="block py-xs hover:text-primary"
-                    >
-                      Contact Us
-                    </Link>
-                  </li>
-                </ul>
+                  <div className="border-t border-outline my-3" />
+                  <Link
+                    href="/gifting"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2 px-3 rounded-md text-sm font-medium text-primary hover:bg-surface-container"
+                  >
+                    🎁 Gifting Store
+                  </Link>
+                  <Link
+                    href="/account"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2 px-3 rounded-md text-sm text-on-surface hover:bg-surface-container"
+                  >
+                    My Account & Orders
+                  </Link>
+                  <Link
+                    href="/wishlist"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2 px-3 rounded-md text-sm text-on-surface hover:bg-surface-container"
+                  >
+                    Saved Wishlist ({wishlist.length})
+                  </Link>
+                  <Link
+                    href="/contact"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="py-2 px-3 rounded-md text-sm text-on-surface hover:bg-surface-container"
+                  >
+                    Find Nearest Store
+                  </Link>
+                </nav>
               </div>
 
-              <div className="border-t border-outline pt-md mt-lg flex flex-col gap-xs text-on-surface-variant">
-                <span className="font-body text-body-sm">WhatsApp: +91 9315369925</span>
-                <span className="font-body text-body-sm">Instagram: @shrivi.jeweller</span>
-                <span className="font-label text-label-sm uppercase text-primary mt-xs">
-                  SHRIVI WEBSITE DESIGN PREVIEW
-                </span>
+              <div className="pt-6 border-t border-outline text-xs text-on-surface-variant">
+                <p className="font-semibold text-primary">SHRIVI Concierge Support</p>
+                <p className="mt-1">Call / WhatsApp: +91 92288 37724</p>
+                <p className="mt-0.5">10:00 AM – 7:00 PM (Mon – Sat)</p>
               </div>
             </motion.div>
           </motion.div>

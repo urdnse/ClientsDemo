@@ -53,6 +53,181 @@ export const CATEGORIES: CategoryItem[] = [
   },
 ];
 
+// 14 Squircle Category Stories (Inspired by GIVA)
+export const CATEGORY_STORIES = [
+  {
+    id: "bestsellers",
+    name: "Bestsellers",
+    href: "/collections?sort=bestsellers",
+    image: STITCH_IMAGES.catBestsellers,
+    badge: "HOT",
+  },
+  {
+    id: "new-launch",
+    name: "New Launch",
+    href: "/collections?sort=newest",
+    image: STITCH_IMAGES.catNewLaunch,
+    badge: "NEW",
+  },
+  {
+    id: "rings",
+    name: "Rings",
+    href: "/collections?category=rings",
+    image: STITCH_IMAGES.catRings,
+  },
+  {
+    id: "bracelets",
+    name: "Bracelets",
+    href: "/collections?category=bracelets",
+    image: STITCH_IMAGES.catBracelets,
+  },
+  {
+    id: "pendants",
+    name: "Pendants",
+    href: "/collections?category=necklaces",
+    image: STITCH_IMAGES.catPendants,
+  },
+  {
+    id: "earrings",
+    name: "Earrings",
+    href: "/collections?category=earrings",
+    image: STITCH_IMAGES.catEarrings,
+  },
+  {
+    id: "men",
+    name: "Men In Silver",
+    href: "/collections?category=men",
+    image: STITCH_IMAGES.catMenInSilver,
+  },
+  {
+    id: "anklets",
+    name: "Anklets",
+    href: "/collections?category=anklets",
+    image: STITCH_IMAGES.catAnklets,
+  },
+  {
+    id: "chains",
+    name: "Silver Chains",
+    href: "/collections?category=necklaces",
+    image: STITCH_IMAGES.catSilverChains,
+  },
+  {
+    id: "sets",
+    name: "Sets",
+    href: "/collections?collection=timeless-classics",
+    image: STITCH_IMAGES.catSets,
+  },
+  {
+    id: "mangalsutras",
+    name: "Mangalsutras",
+    href: "/collections?collection=timeless-classics",
+    image: STITCH_IMAGES.catMangalsutras,
+  },
+  {
+    id: "nose-pins",
+    name: "Nose Pins",
+    href: "/collections?category=earrings",
+    image: STITCH_IMAGES.catNosePins,
+  },
+  {
+    id: "toe-rings",
+    name: "Toe Rings",
+    href: "/collections?category=anklets",
+    image: STITCH_IMAGES.catToeRings,
+  },
+  {
+    id: "kids",
+    name: "Kids Collection",
+    href: "/collections?category=kids",
+    image: STITCH_IMAGES.catKidsCollection,
+  },
+];
+
+// Dual Arches for "Shop by Bond"
+export const SHOP_BY_BOND_ARCHES = [
+  {
+    id: "him",
+    title: "Gifts For Him",
+    subtitle: "Chains, Cuffs & Rings in 925 Silver",
+    image: STITCH_IMAGES.bondHimArch,
+    href: "/collections?category=men",
+    cta: "Explore For Him",
+  },
+  {
+    id: "her",
+    title: "Gifts For Her",
+    subtitle: "Solitaires, Drops & Delicate Chains",
+    image: STITCH_IMAGES.bondHerArch,
+    href: "/collections?occasion=Gifts+for+Her",
+    cta: "Explore For Her",
+  },
+];
+
+// Persona Avatars for "Shop by Bond"
+export const SHOP_BY_BOND_AVATARS = [
+  {
+    name: "For Wife",
+    image: STITCH_IMAGES.bondWife,
+    href: "/collections?occasion=Wedding",
+  },
+  {
+    name: "For Mother",
+    image: STITCH_IMAGES.bondMother,
+    href: "/collections?occasion=Gifting",
+  },
+  {
+    name: "For Sister",
+    image: STITCH_IMAGES.bondSister,
+    href: "/collections?occasion=Gifts+for+Her",
+  },
+  {
+    name: "For Girlfriend",
+    image: STITCH_IMAGES.bondGirlfriend,
+    href: "/collections?occasion=Gifts+for+Her",
+  },
+  {
+    name: "For Husband",
+    image: STITCH_IMAGES.bondHusband,
+    href: "/collections?category=men",
+  },
+  {
+    name: "For Brother",
+    image: STITCH_IMAGES.bondBrother,
+    href: "/collections?category=men",
+  },
+];
+
+// 3 Gifting Cards (Under ₹1,499 / Under ₹1,999 / Premium Gifts)
+export const PRICE_TIERS_GIVA = [
+  {
+    id: "under-1499",
+    amount: "₹1,499",
+    label: "Under ₹1,499",
+    tagline: "Everyday Silver Sparkle",
+    href: "/collections?price=under-1499",
+    bgClass: "from-[#430F22] to-[#601732] text-white",
+    borderClass: "border-[#601732]",
+  },
+  {
+    id: "under-1999",
+    amount: "₹1,999",
+    label: "Under ₹1,999",
+    tagline: "Signature Solitaires & Drops",
+    href: "/collections?price=under-1999",
+    bgClass: "from-[#430F22] to-[#601732] text-white",
+    borderClass: "border-[#601732]",
+  },
+  {
+    id: "premium-gifts",
+    amount: "Premium",
+    label: "Premium GIFTS",
+    tagline: "Luxury Gift Box Sets",
+    href: "/collections?price=premium",
+    bgClass: "from-[#EFE7D8] to-[#E3D7C2] text-[#430F22]",
+    borderClass: "border-[#C6A66B]/50",
+  },
+];
+
 export const FEATURED_COLLECTIONS: FeaturedCollection[] = [
   {
     slug: "everyday-elegance",
@@ -81,6 +256,58 @@ export const FEATURED_COLLECTIONS: FeaturedCollection[] = [
     description: "Clean architectural lines made for effortless layering and gifting.",
     image: STITCH_IMAGES.minimalistNecklace,
     alt: "Modern Essentials Collection",
+  },
+];
+
+// The World of SHRIVI (2x4 Curated Moodboard Grid)
+export const THE_WORLD_OF_SHRIVI = [
+  {
+    title: "Minimalist Staples",
+    subtitle: "Featherlight 925 silver for workdays",
+    image: STITCH_IMAGES.minimalistNecklace,
+    href: "/collections?collection=everyday-elegance",
+  },
+  {
+    title: "Royal Solitaires",
+    subtitle: "AAA+ grade zircon set in hallmarked silver",
+    image: STITCH_IMAGES.solitaireRing,
+    href: "/collections?category=rings",
+  },
+  {
+    title: "Evening Radiance",
+    subtitle: "Statement drops and glamorous hoops",
+    image: STITCH_IMAGES.statementSilver,
+    href: "/collections?collection=statement-silver",
+  },
+  {
+    title: "Evil Eye & Spiritual",
+    subtitle: "Protected in sacred 925 silver",
+    image: STITCH_IMAGES.silverAnklets,
+    href: "/collections?category=anklets",
+  },
+  {
+    title: "Modern Mangalsutras",
+    subtitle: "Graceful sacred motifs for daily grace",
+    image: STITCH_IMAGES.catMangalsutras,
+    href: "/collections?collection=timeless-classics",
+  },
+  {
+    title: "Men In Silver",
+    subtitle: "Brushed cuffs, cuban chains & masculine bands",
+    image: STITCH_IMAGES.mensJewellery,
+    href: "/collections?category=men",
+  },
+  {
+    title: "Delicate Anklets",
+    subtitle: "Softly jingling links & evil eye charms",
+    image: STITCH_IMAGES.catAnklets,
+    href: "/collections?category=anklets",
+  },
+  {
+    title: "Art of Gifting",
+    subtitle: "Signature deep burgundy velvet gift boxes",
+    image: STITCH_IMAGES.giftingBox,
+    href: "/gifting",
   },
 ];
 
@@ -134,14 +361,14 @@ export const PRICE_TIERS = [
   {
     id: "under-1499",
     label: "Under ₹1,499",
-    sublabel: "Illustrative everyday edit",
+    sublabel: "Everyday silver sparkle",
     href: "/collections?price=under-1499",
     accent: "bg-surface-container border-outline",
   },
   {
     id: "under-1999",
     label: "Under ₹1,999",
-    sublabel: "Illustrative signature picks",
+    sublabel: "Signature solitaires & drops",
     href: "/collections?price=under-1999",
     accent: "bg-surface-container border-outline",
   },
@@ -154,36 +381,35 @@ export const PRICE_TIERS = [
   },
 ];
 
+// Metal Purity Swatches (Inspired by GIVA's "Shop by Colour")
 export const SHOP_BY_COLOUR = [
   {
-    label: "Silver",
-    image: STITCH_IMAGES.statementSilver,
+    label: "925 Sterling Silver",
+    subtitle: "Luminous classic finish",
+    image: STITCH_IMAGES.catRings,
     href: "/collections?colour=Silver",
+    colorHex: "#E5E7EB",
   },
   {
-    label: "Gold Plated",
-    image: STITCH_IMAGES.solitaireRing,
-    href: "/collections?colour=Gold+Plated",
-  },
-  {
-    label: "Rose Gold",
-    image: STITCH_IMAGES.anniversaryGifts,
-    href: "/collections?colour=Rose+Gold",
-  },
-  {
-    label: "Pearl",
-    image: STITCH_IMAGES.floralStudEarrings,
-    href: "/collections?colour=Pearl",
-  },
-  {
-    label: "Minimal",
-    image: STITCH_IMAGES.minimalistNecklace,
-    href: "/collections?colour=Minimal",
-  },
-  {
-    label: "Statement",
+    label: "18K Rose Gold Plated",
+    subtitle: "Warm blush romantic sheen",
     image: STITCH_IMAGES.heartPendant,
-    href: "/collections?colour=Statement",
+    href: "/collections?colour=Rose+Gold",
+    colorHex: "#F3C5BA",
+  },
+  {
+    label: "18K Gold Plated",
+    subtitle: "Regal warm golden glow",
+    image: STITCH_IMAGES.anniversaryGifts,
+    href: "/collections?colour=Gold+Plated",
+    colorHex: "#E8C872",
+  },
+  {
+    label: "Oxidised Silver",
+    subtitle: "Artisanal bohemian depth",
+    image: STITCH_IMAGES.catAnklets,
+    href: "/collections?colour=Minimal",
+    colorHex: "#6B7280",
   },
 ];
 
@@ -223,5 +449,42 @@ export const SHOP_BY_OCCASION = [
     subtitle: "Moments worth keeping",
     image: STITCH_IMAGES.giftingBox,
     href: "/gifting",
+  },
+];
+
+// Customer Testimonials & Reviews
+export const CUSTOMER_REVIEWS = [
+  {
+    id: 1,
+    name: "Ananya Sharma",
+    city: "Mumbai",
+    rating: 5,
+    title: "Absolutely stunning 925 silver shine!",
+    text: "The Classic Solitaire ring exceeded all my expectations. The packaging with the deep burgundy box made unboxing feel like buying a luxury heritage piece. Hallmark verified!",
+    verified: true,
+    product: "Classic Solitaire Silver Ring",
+    date: "12 Nov 2026",
+  },
+  {
+    id: 2,
+    name: "Rohan Varma",
+    city: "Bangalore",
+    rating: 5,
+    title: "Perfect anniversary gift for my wife",
+    text: "Ordered the Elegant Heart Pendant with 2-day delivery. My wife fell in love with the dainty finish and sparkle. Authentic 925 hallmark certificate enclosed inside.",
+    verified: true,
+    product: "Elegant Heart Pendant",
+    date: "18 Nov 2026",
+  },
+  {
+    id: 3,
+    name: "Pooja Mehta",
+    city: "New Delhi",
+    rating: 5,
+    title: "Lightweight, doesn't tarnish, premium finish",
+    text: "I wear the floral studs to my clinic daily. Zero irritation on sensitive skin, and the rhodium polish has stayed spotless for over 4 months now. Highly recommended!",
+    verified: true,
+    product: "Silver Floral Stud Earrings",
+    date: "23 Nov 2026",
   },
 ];

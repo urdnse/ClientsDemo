@@ -18,4 +18,46 @@ export const STITCH_IMAGES = {
   editorialCraft: "/images/demo/editorial-craft.jpg",
   giftingBox: "/images/demo/gifting-box.jpg",
   anniversaryGifts: "/images/demo/anniversary-gifts.jpg",
+
+  // 14 Squircle Category Stories (Inspired by GIVA)
+  catBestsellers: "/images/demo/cat-bestsellers.jpg",
+  catNewLaunch: "/images/demo/cat-new-launch.jpg",
+  catRings: "/images/demo/cat-rings.jpg",
+  catBracelets: "/images/demo/cat-bracelets.jpg",
+  catPendants: "/images/demo/cat-pendants.jpg",
+  catEarrings: "/images/demo/cat-earrings.jpg",
+  catMenInSilver: "/images/demo/cat-men.jpg",
+  catAnklets: "/images/demo/cat-anklets.jpg",
+  catChains: "/images/demo/cat-chains.jpg",
+  catSilverChains: "/images/demo/cat-chains.jpg",
+  catSets: "/images/demo/cat-sets.jpg",
+  catMangalsutras: "/images/demo/cat-mangalsutras.jpg",
+  catNosePins: "/images/demo/cat-nose-pins.jpg",
+  catToeRings: "/images/demo/cat-toe-rings.jpg",
+  catKidsCollection: "/images/demo/cat-kids.jpg",
+
+  // Shop by Bond Arches & Persona Avatars
+  bondHimArch: "/images/demo/bond-him-arch.jpg",
+  bondHerArch: "/images/demo/bond-her-arch.jpg",
+  bondWife: "/images/demo/bond-wife.jpg",
+  bondMother: "/images/demo/bond-mother.jpg",
+  bondSister: "/images/demo/bond-sister.jpg",
+  bondGirlfriend: "/images/demo/bond-girlfriend.jpg",
+  bondHusband: "/images/demo/bond-husband.jpg",
+  bondBrother: "/images/demo/bond-brother.jpg",
+
+  // Promotional Banners
+  bannerFestive: "/images/demo/banner-festive.jpg",
+  bannerArtOfGifting: "/images/demo/banner-art-of-gifting.jpg",
+  bannerSilverShine: "/images/demo/banner-silver-shine.jpg",
+
+  // Secondary Product Hover Lifestyle Images
+  prodHoverRing1: "/images/demo/prod-hover-ring1.jpg",
+  prodHoverRing2: "/images/demo/prod-hover-ring2.jpg",
+  prodHoverNecklace1: "/images/demo/prod-hover-necklace1.jpg",
+  prodHoverEarrings1: "/images/demo/prod-hover-earrings1.jpg",
+  prodHoverBracelet1: "/images/demo/prod-hover-bracelet1.jpg",
+  prodHoverModel1: "/images/demo/prod-hover-model1.jpg",
+  prodHoverModel2: "/images/demo/prod-hover-model2.jpg",
+  prodHoverModel3: "/images/demo/prod-hover-model3.jpg",
 } as const;

@@ -5,19 +5,26 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  Check,
   ChevronLeft,
   ChevronRight,
-  Gem,
+  Copy,
   Gift,
-  Globe,
-  Lock,
+  RefreshCw,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Star,
+  Truck,
 } from "lucide-react";
 import {
-  CATEGORIES,
-  CURATED_COLLECTIONS,
-  PRICE_TIERS,
+  CATEGORY_STORIES,
+  CUSTOMER_REVIEWS,
+  PRICE_TIERS_GIVA,
+  SHOP_BY_BOND_ARCHES,
+  SHOP_BY_BOND_AVATARS,
   SHOP_BY_COLOUR,
-  SHOP_BY_OCCASION,
+  THE_WORLD_OF_SHRIVI,
 } from "@/data/categories";
 import { PRODUCTS } from "@/data/products";
 import { STITCH_IMAGES } from "@/data/images";
@@ -27,156 +34,242 @@ import { useStore } from "@/context/StoreContext";
 
 const HERO_SLIDES = [
   {
-    eyebrow: "925 Sterling Silver Jewellery",
-    title: "Elegance That Speaks Without Words.",
-    description:
-      "Discover timeless 925 sterling silver jewellery, thoughtfully designed for every moment.",
-    primaryCta: { label: "Explore Collection", href: "/collections" },
-    secondaryCta: { label: "Shop Bestsellers", href: "/collections?sort=bestsellers" },
-    image: STITCH_IMAGES.heroPortrait,
-    alt: "Woman wearing SHRIVI 925 sterling silver jewellery",
+    tag: "FESTIVE & WEDDING EDIT",
+    headline: "Grand Festive Sale",
+    offer: "FLAT 30% OFF",
+    subtext: "On all 925 Sterling Silver Jewellery · Use code SHRIVI30",
+    primaryCta: { label: "Shop Festive Edit", href: "/collections?occasion=Festive" },
+    secondaryCta: { label: "Explore Bestsellers", href: "/collections?sort=bestsellers" },
+    image: STITCH_IMAGES.bannerFestive,
+    alt: "SHRIVI Festive Silver Jewellery Campaign",
   },
   {
-    eyebrow: "The Art of Gifting",
-    title: "Make Every Moment Memorable.",
-    description:
-      "Thoughtful 925 silver keepsakes presented in SHRIVI's signature burgundy gift box.",
-    primaryCta: { label: "Explore Gifting", href: "/gifting" },
+    tag: "PURE 925 STERLING SILVER",
+    headline: "Elegance That Speaks",
+    offer: "STARTING AT ₹999",
+    subtext: "Crafted with AAA+ brilliant-cut zircon and rhodium anti-tarnish polish.",
+    primaryCta: { label: "Shop New Arrivals", href: "/collections?sort=newest" },
     secondaryCta: { label: "Under ₹1,999", href: "/collections?price=under-1999" },
-    image: STITCH_IMAGES.giftingBox,
-    alt: "SHRIVI signature jewellery gift box",
+    image: STITCH_IMAGES.bannerSilverShine,
+    alt: "SHRIVI 925 Sterling Silver Masterpieces",
   },
   {
-    eyebrow: "Signature Statement Edit",
-    title: "Sculpted Silver for Every Occasion.",
-    description:
-      "From featherlight office staples to luminous evening drops, crafted to shine your way.",
-    primaryCta: { label: "Shop Statement", href: "/collections?collection=statement-silver" },
-    secondaryCta: { label: "New Arrivals", href: "/collections?sort=newest" },
-    image: STITCH_IMAGES.statementSilver,
-    alt: "SHRIVI statement 925 sterling silver set",
+    tag: "CURATED KEEPSAKE BOXES",
+    headline: "The Art of Gifting",
+    offer: "FREE VELVET GIFT BOX",
+    subtext: "Signature burgundy keepsake box with personal gift message on every order.",
+    primaryCta: { label: "Explore Gifting", href: "/gifting" },
+    secondaryCta: { label: "Gifts for Her", href: "/collections?occasion=Gifts+for+Her" },
+    image: STITCH_IMAGES.bannerArtOfGifting,
+    alt: "SHRIVI Luxury Gifting Keepsakes",
   },
 ];
 
-const INSTAGRAM_POSTS = [
-  { src: STITCH_IMAGES.everydayElegance, alt: "SHRIVI layered silver necklaces" },
-  { src: STITCH_IMAGES.silverBracelet, alt: "SHRIVI sterling silver bracelet" },
-  { src: STITCH_IMAGES.statementSilver, alt: "SHRIVI silver drop earrings" },
-  { src: STITCH_IMAGES.giftingBox, alt: "SHRIVI signature gift box" },
+const EXPLORE_TABS = [
+  { id: "all", label: "All" },
+  { id: "bestsellers", label: "Bestsellers" },
+  { id: "rings", label: "Rings" },
+  { id: "earrings", label: "Earrings" },
+  { id: "necklaces", label: "Necklaces & Pendants" },
+  { id: "bracelets", label: "Bracelets" },
+  { id: "anklets", label: "Anklets" },
+  { id: "men", label: "Men in Silver" },
 ];
 
 export function HomepageClient() {
   const { showToast } = useStore();
   const [heroIndex, setHeroIndex] = useState(0);
+  const [copiedCode, setCopiedCode] = useState(false);
+  const [activeTab, setActiveTab] = useState("all");
   const [newsletterEmail, setNewsletterEmail] = useState("");
-  const [subscribed, setSubscribed] = useState(false);
-  const carouselRef = useRef<HTMLDivElement>(null);
+  const categoryScrollRef = useRef<HTMLDivElement>(null);
 
   const activeSlide = HERO_SLIDES[heroIndex];
-  const featuredProducts = PRODUCTS.slice(0, 5);
-  const newArrivals = PRODUCTS.slice(5, 10);
 
-  const scrollCollections = (dir: "left" | "right") => {
-    if (!carouselRef.current) return;
-    const offset = dir === "left" ? -380 : 380;
-    carouselRef.current.scrollBy({ left: offset, behavior: "smooth" });
+  // Filter products for "Explore Now" tabbed showcase
+  const filteredProducts = PRODUCTS.filter((p) => {
+    if (activeTab === "all") return true;
+    if (activeTab === "bestsellers") return p.isBestseller;
+    if (activeTab === "necklaces") return p.category === "necklaces";
+    return p.category === activeTab;
+  });
+
+  const scrollCategories = (direction: "left" | "right") => {
+    if (!categoryScrollRef.current) return;
+    const offset = direction === "left" ? -280 : 280;
+    categoryScrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
+  };
+
+  const handleCopyCoupon = () => {
+    navigator.clipboard.writeText("SHRIVI500");
+    setCopiedCode(true);
+    showToast("Coupon 'SHRIVI500' copied! Applied at checkout.");
+    setTimeout(() => setCopiedCode(false), 2500);
   };
 
   const handleNewsletter = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newsletterEmail.trim()) return;
-    setSubscribed(true);
+    showToast("Subscribed! Enjoy 15% off your first order.");
     setNewsletterEmail("");
-    showToast("Subscribed to SHRIVI updates (Preview)");
   };
 
   return (
-    <>
-      {/* 1. Main Campaign Hero (Full-Width Edge-to-Edge Carousel) */}
-      <section className="relative bg-surface-container-low overflow-hidden border-b border-outline">
+    <div className="w-full flex flex-col gap-8 md:gap-14 pb-16">
+      {/* =========================================================================
+          SECTION 1: SQUIRCLE CATEGORY STORIES BAR (GIVA ICONIC HERO ENTRY)
+      ========================================================================= */}
+      <section className="bg-surface border-b border-outline/70 pt-3 pb-3 relative">
+        <div className="shrivi-container relative">
+          {/* Scroll Buttons for Desktop */}
+          <button
+            type="button"
+            onClick={() => scrollCategories("left")}
+            aria-label="Scroll categories left"
+            className="hidden md:flex absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-surface shadow-md border border-outline items-center justify-center text-on-surface hover:text-primary transition-all hover:scale-110"
+          >
+            <ChevronLeft className="w-4 h-4" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => scrollCategories("right")}
+            aria-label="Scroll categories right"
+            className="hidden md:flex absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-surface shadow-md border border-outline items-center justify-center text-on-surface hover:text-primary transition-all hover:scale-110"
+          >
+            <ChevronRight className="w-4 h-4" />
+          </button>
+
+          {/* Horizontal Scrolling Squircle Bar */}
+          <div
+            ref={categoryScrollRef}
+            className="flex items-center gap-3 sm:gap-5 overflow-x-auto scrollbar-none py-1 scroll-smooth"
+          >
+            {CATEGORY_STORIES.map((cat) => (
+              <Link
+                key={cat.id}
+                href={cat.href}
+                className="flex flex-col items-center gap-1.5 flex-shrink-0 group focus:outline-none"
+              >
+                {/* Squircle Card Container */}
+                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#430F22] to-[#240612] p-1 shadow-sm border border-[#5C142E] group-hover:scale-105 group-hover:shadow-md transition-all duration-300 flex items-center justify-center overflow-hidden">
+                  {cat.badge && (
+                    <span className="absolute top-1 right-1 z-10 bg-amber-400 text-[#430F22] text-[9px] font-extrabold px-1 py-0.2 rounded-full uppercase tracking-tighter shadow">
+                      {cat.badge}
+                    </span>
+                  )}
+                  <ShriviImage
+                    src={cat.image}
+                    alt={cat.name}
+                    className="w-full h-full object-cover rounded-xl group-hover:rotate-1 transition-transform duration-300"
+                  />
+                </div>
+                <span className="text-[11px] sm:text-xs font-medium text-on-surface text-center whitespace-nowrap group-hover:text-primary transition-colors">
+                  {cat.name}
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 2: CAMPAIGN HERO SLIDER (FULL-BLEED LUXURY BANNER)
+      ========================================================================= */}
+      <section className="relative overflow-hidden bg-surface-container-low border-b border-outline">
         <AnimatePresence mode="wait">
           <motion.div
             key={heroIndex}
-            initial={{ opacity: 0.4 }}
+            initial={{ opacity: 0.7 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0.4 }}
-            transition={{ duration: 0.35 }}
-            className="w-full grid grid-cols-1 lg:grid-cols-12 items-center lg:min-h-[600px] xl:min-h-[660px]"
+            exit={{ opacity: 0.7 }}
+            transition={{ duration: 0.4 }}
+            className="w-full grid grid-cols-1 lg:grid-cols-12 min-h-[460px] md:min-h-[520px] lg:min-h-[580px] items-center"
           >
+            {/* Left Campaign Typography & Offer Block */}
             <div
-              style={{ paddingInline: "clamp(16px, 3.5vw, 64px)" }}
-              className="order-2 lg:order-1 lg:col-span-5 py-lg md:py-2xl lg:py-3xl z-10 flex flex-col gap-sm md:gap-lg"
+              style={{ paddingInline: "clamp(20px, 4vw, 72px)" }}
+              className="order-2 lg:order-1 lg:col-span-6 py-8 md:py-12 z-10 flex flex-col gap-3 md:gap-4 justify-center"
             >
-              <span className="font-label text-label-sm md:text-label-md uppercase text-primary tracking-widest">
-                {activeSlide.eyebrow}
-              </span>
-              <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-                {activeSlide.title}
+              <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full w-fit">
+                <Sparkles className="w-3.5 h-3.5 text-primary" />
+                <span className="text-[11px] md:text-xs font-semibold uppercase tracking-widest text-primary">
+                  {activeSlide.tag}
+                </span>
+              </div>
+
+              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-primary font-bold tracking-tight leading-[1.1]">
+                {activeSlide.headline}
               </h1>
-              <p className="font-body text-body-md md:text-body-lg text-on-surface-variant max-w-prose text-pretty">
-                {activeSlide.description}
+
+              <div className="flex items-center gap-3">
+                <span className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-amber-700 bg-amber-50 px-3 py-1 rounded-md border border-amber-300/60 shadow-sm">
+                  {activeSlide.offer}
+                </span>
+              </div>
+
+              <p className="text-xs sm:text-sm md:text-base text-on-surface-variant max-w-lg leading-relaxed">
+                {activeSlide.subtext}
               </p>
-              <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-sm md:gap-md pt-xs md:pt-sm">
+
+              <div className="flex items-center gap-3 pt-2">
                 <Link
                   href={activeSlide.primaryCta.href}
-                  className="inline-flex items-center justify-center bg-primary text-on-primary hover:bg-primary-hover px-lg md:px-xl py-md rounded-sm uppercase tracking-widest transition-colors duration-state-change"
+                  className="bg-primary text-on-primary hover:bg-primary-hover px-5 sm:px-7 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-md active:scale-[0.98]"
                 >
-                  <span className="font-label text-label-lg">
-                    {activeSlide.primaryCta.label}
-                  </span>
+                  {activeSlide.primaryCta.label}
                 </Link>
                 <Link
                   href={activeSlide.secondaryCta.href}
-                  className="inline-flex items-center justify-center bg-transparent text-primary border border-primary hover:bg-primary hover:text-on-primary px-lg md:px-xl py-sm md:py-md rounded-sm uppercase tracking-widest transition-colors duration-state-change"
+                  className="bg-surface hover:bg-surface-container text-primary border border-primary px-4 sm:px-6 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-sm"
                 >
-                  <span className="font-label text-label-md md:text-label-lg">
-                    {activeSlide.secondaryCta.label}
-                  </span>
+                  {activeSlide.secondaryCta.label}
                 </Link>
               </div>
             </div>
 
-            <div className="order-1 lg:order-2 lg:col-span-7 aspect-[4/3] lg:aspect-auto lg:h-full lg:min-h-[600px] xl:min-h-[660px] relative overflow-hidden">
+            {/* Right Hero Image */}
+            <div className="order-1 lg:order-2 lg:col-span-6 h-[280px] sm:h-[360px] lg:h-full min-h-[300px] lg:min-h-[580px] relative overflow-hidden">
               <ShriviImage
                 src={activeSlide.image}
                 alt={activeSlide.alt}
                 className="w-full h-full object-cover object-center"
               />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent lg:hidden" />
             </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Hero Controls */}
-        <div className="shrivi-container py-sm bg-surface/90 border-t border-outline flex items-center justify-between">
-          <div className="flex items-center gap-xs">
-            {HERO_SLIDES.map((s, idx) => (
+        {/* Hero Slider Dots & Controls */}
+        <div className="shrivi-container py-2.5 bg-surface/90 border-t border-outline flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            {HERO_SLIDES.map((_, idx) => (
               <button
-                key={s.title}
+                key={idx}
                 type="button"
                 onClick={() => setHeroIndex(idx)}
-                aria-label={`View campaign slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all ${
-                  idx === heroIndex ? "w-8 bg-primary" : "w-2 bg-outline-strong/40"
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-2 rounded-full transition-all duration-300 ${
+                  idx === heroIndex ? "w-8 bg-primary" : "w-2 bg-outline-strong/40 hover:bg-outline-strong"
                 }`}
               />
             ))}
           </div>
-          <div className="flex items-center gap-xs">
+
+          <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() =>
-                setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)
-              }
+              onClick={() => setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+              className="p-1 rounded hover:bg-surface-container text-on-surface"
               aria-label="Previous slide"
-              className="p-xs border border-outline rounded-sm hover:border-primary text-on-surface"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
             <button
               type="button"
               onClick={() => setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length)}
+              className="p-1 rounded hover:bg-surface-container text-on-surface"
               aria-label="Next slide"
-              className="p-xs border border-outline rounded-sm hover:border-primary text-on-surface"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -184,538 +277,496 @@ export function HomepageClient() {
         </div>
       </section>
 
-      {/* 2. Shop by Category (Image-Led Full-Width Grid + Mobile Swipe) */}
-      <section id="categories" className="shrivi-container py-xl md:py-2xl">
-        <div className="flex items-end justify-between mb-lg gap-md">
-          <div>
-            <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-              Curated Essentials
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Shop by Category
-            </h2>
-          </div>
-          <Link
-            href="/collections"
-            className="font-label text-label-sm md:text-label-md uppercase text-primary hover:text-primary-hover border-b border-primary pb-xs whitespace-nowrap"
-          >
-            View All Categories
-          </Link>
-        </div>
-
-        <div className="flex md:grid md:grid-cols-4 lg:grid-cols-7 gap-md overflow-x-auto pb-sm md:pb-0">
-          {CATEGORIES.map((cat) => (
-            <Link
-              key={cat.slug}
-              href={`/collections?category=${cat.slug}`}
-              className="group min-w-[140px] md:min-w-0 bg-surface-container border border-outline hover:border-primary rounded-sm overflow-hidden transition-colors shrink-0"
-            >
-              <div className="aspect-square bg-surface-container-low overflow-hidden">
-                <ShriviImage
-                  src={cat.image}
-                  alt={cat.alt}
-                  className="w-full h-full object-cover transition-transform duration-image-zoom group-hover:scale-105"
-                />
-              </div>
-              <div className="p-sm text-center">
-                <h3 className="font-headline text-title-md md:text-title-lg text-on-surface group-hover:text-primary transition-colors">
-                  {cat.name}
-                </h3>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Promotional Campaign Banner (Wide Editorial) */}
-      <section className="bg-surface-container-low border-y border-outline">
-        <div className="shrivi-container py-xl md:py-2xl grid grid-cols-1 lg:grid-cols-12 gap-lg items-center">
-          <div className="lg:col-span-7 aspect-[16/9] lg:aspect-[21/9] overflow-hidden rounded-sm border border-outline">
-            <ShriviImage
-              src={STITCH_IMAGES.editorialCraft}
-              alt="SHRIVI 925 sterling silver collection showcase"
-              className="w-full h-full object-cover"
-            />
-          </div>
-          <div className="lg:col-span-5 flex flex-col gap-md">
-            <span className="font-label text-label-md uppercase text-primary tracking-widest">
-              SHRIVI Signature Craft
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
-              Fine 925 Sterling Silver, Styled for Modern India.
-            </h2>
-            <p className="font-body text-body-md text-on-surface-variant">
-              Thoughtfully proportioned rings, earrings, chains, and bracelets
-              designed to move effortlessly from morning meetings to evening
-              celebrations.
-            </p>
+      {/* =========================================================================
+          SECTION 3: INTERACTIVE INSTANT COUPON STRIP (HIGH CONVERSION)
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="bg-gradient-to-r from-[#430F22] via-[#5C142E] to-[#430F22] text-on-primary rounded-xl p-4 sm:p-5 shadow-lg flex flex-col md:flex-row items-center justify-between gap-4 border border-[#C6A66B]/30">
+          <div className="flex items-center gap-3 text-center md:text-left">
+            <div className="w-10 h-10 rounded-full bg-secondary/20 border border-secondary flex items-center justify-center flex-shrink-0">
+              <Gift className="w-5 h-5 text-secondary" />
+            </div>
             <div>
-              <Link
-                href="/collections"
-                className="inline-flex items-center gap-xs bg-primary text-on-primary hover:bg-primary-hover px-xl py-md rounded-sm font-label text-label-md uppercase tracking-widest transition-colors"
-              >
-                Explore All Silver <ArrowRight className="w-4 h-4" />
-              </Link>
+              <p className="font-display text-base sm:text-lg font-bold tracking-wide text-secondary">
+                GET FLAT ₹500 OFF ON YOUR FIRST LUXURY ORDER
+              </p>
+              <p className="text-xs text-on-primary/80">
+                Applicable on all 925 sterling silver orders above ₹2,999.
+              </p>
             </div>
           </div>
+
+          <div className="flex items-center gap-2">
+            <div className="bg-surface text-[#430F22] px-4 py-2 rounded-lg font-mono font-bold tracking-widest text-sm border-2 border-dashed border-secondary shadow-inner">
+              SHRIVI500
+            </div>
+            <button
+              type="button"
+              onClick={handleCopyCoupon}
+              className="bg-secondary hover:bg-secondary/90 text-[#430F22] px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow active:scale-95"
+            >
+              {copiedCode ? (
+                <>
+                  <Check className="w-4 h-4" />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="w-4 h-4" />
+                  <span>Copy Code</span>
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </section>
 
-      {/* 4. Shop by Price / Gifting */}
-      <section className="shrivi-container py-xl md:py-2xl">
-        <div className="flex items-end justify-between mb-lg gap-md">
-          <div>
-            <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-              Gifting Made Effortless
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Shop by Price &amp; Gifting
-            </h2>
-          </div>
-          <Link
-            href="/gifting"
-            className="font-label text-label-sm md:text-label-md uppercase text-primary border-b border-primary pb-xs whitespace-nowrap"
-          >
-            Gifting Guide
-          </Link>
+      {/* =========================================================================
+          SECTION 4: GIFTING MADE EASY / SHOP BY PRICE TILES
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="text-center mb-6">
+          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
+            BUDGET & OCCASIONS
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+            Gifting Made Easy
+          </h2>
+          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+            Handcrafted 925 sterling silver gifts curated for every celebration.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-md md:gap-lg">
-          {PRICE_TIERS.map((tier) => (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          {PRICE_TIERS_GIVA.map((tier) => (
             <Link
               key={tier.id}
               href={tier.href}
-              className={`group border rounded-sm p-lg md:p-xl flex flex-col justify-between gap-md transition-colors hover:border-primary ${tier.accent}`}
+              className={`rounded-xl p-6 sm:p-7 bg-gradient-to-br ${tier.bgClass} border ${tier.borderClass} shadow-md hover:shadow-xl transition-all duration-300 group flex flex-col justify-between min-h-[160px] relative overflow-hidden`}
             >
               <div>
-                <span className="font-label text-label-sm uppercase tracking-widest opacity-80 block mb-xs">
-                  925 Silver Edit
+                <span className="text-[11px] font-label uppercase tracking-widest opacity-80 block">
+                  {tier.tagline}
                 </span>
-                <h3 className="font-headline text-headline-sm md:text-headline-md">
+                <h3 className="font-display text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">
                   {tier.label}
                 </h3>
-                <p className="font-body text-body-sm opacity-80 mt-xs">
-                  {tier.sublabel}
-                </p>
               </div>
-              <span className="font-label text-label-sm uppercase tracking-wider inline-flex items-center gap-xs">
-                Shop Now <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+
+              <div className="flex items-center justify-between pt-4 mt-2 border-t border-current/15">
+                <span className="text-xs font-semibold uppercase tracking-wider">
+                  Explore Gifts
+                </span>
+                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
+              </div>
+            </Link>
+          ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 5: SHOP BY BOND (DUAL ARCH CARDS + PERSONA AVATARS)
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="text-center mb-6">
+          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
+            CHERISHED RELATIONSHIPS
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+            Shop by Bond
+          </h2>
+          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+            Celebrate every milestone with jewellery that endures as long as your memories.
+          </p>
+        </div>
+
+        {/* Dual Arched Cards (Him & Her) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8">
+          {SHOP_BY_BOND_ARCHES.map((arch) => (
+            <Link
+              key={arch.id}
+              href={arch.href}
+              className="group bg-surface border border-outline rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col"
+            >
+              {/* Arched Top Image */}
+              <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-surface-container-low">
+                <ShriviImage
+                  src={arch.image}
+                  alt={arch.title}
+                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-5">
+                  <div>
+                    <h3 className="font-display text-2xl sm:text-3xl text-white font-bold">
+                      {arch.title}
+                    </h3>
+                    <p className="text-xs text-white/90 mt-0.5">{arch.subtitle}</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 bg-surface flex items-center justify-between">
+                <span className="text-xs font-semibold text-primary uppercase tracking-wider">
+                  {arch.cta}
+                </span>
+                <ArrowRight className="w-4 h-4 text-primary group-hover:translate-x-1 transition-transform" />
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* Persona Circular Avatars */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
+          {SHOP_BY_BOND_AVATARS.map((avatar) => (
+            <Link
+              key={avatar.name}
+              href={avatar.href}
+              className="flex flex-col items-center gap-2 group focus:outline-none"
+            >
+              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-surface border-2 border-outline group-hover:border-primary shadow-sm transition-all duration-300 overflow-hidden">
+                <ShriviImage
+                  src={avatar.image}
+                  alt={avatar.name}
+                  className="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-300"
+                />
+              </div>
+              <span className="text-xs font-medium text-on-surface text-center group-hover:text-primary transition-colors">
+                {avatar.name}
               </span>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* 5. Curated Collections Carousel */}
-      <section className="bg-surface-container-low border-y border-outline py-xl md:py-2xl">
-        <div className="shrivi-container">
-          <div className="flex items-end justify-between mb-lg gap-md">
-            <div>
-              <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-                Curated Edits
-              </span>
-              <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-                Collections for Every Style
-              </h2>
-            </div>
-            <div className="hidden md:flex items-center gap-xs">
-              <button
-                type="button"
-                onClick={() => scrollCollections("left")}
-                aria-label="Scroll collections left"
-                className="p-sm bg-surface-container border border-outline hover:border-primary rounded-sm"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <button
-                type="button"
-                onClick={() => scrollCollections("right")}
-                aria-label="Scroll collections right"
-                className="p-sm bg-surface-container border border-outline hover:border-primary rounded-sm"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
-          </div>
-
-          <div
-            ref={carouselRef}
-            className="flex gap-md md:gap-lg overflow-x-auto pb-sm scroll-smooth"
-          >
-            {CURATED_COLLECTIONS.map((col) => (
-              <Link
-                key={col.title}
-                href={col.href}
-                className="group min-w-[230px] md:min-w-[280px] lg:min-w-[300px] bg-surface-container border border-outline hover:border-primary rounded-sm overflow-hidden flex flex-col justify-between shrink-0 transition-colors"
-              >
-                <div>
-                  <div className="aspect-[3/4] bg-surface-container-low overflow-hidden">
-                    <ShriviImage
-                      src={col.image}
-                      alt={col.title}
-                      className="w-full h-full object-cover transition-transform duration-image-zoom group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="p-md">
-                    <h3 className="font-headline text-headline-sm text-on-surface">
-                      {col.title}
-                    </h3>
-                    <p className="font-body text-body-sm text-on-surface-variant mt-xs">
-                      {col.subtitle}
-                    </p>
-                  </div>
-                </div>
-                <div className="px-md pb-md">
-                  <span className="font-label text-label-sm uppercase text-primary inline-flex items-center gap-xs">
-                    Explore <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 6. Featured Products — Bestsellers (4-5 cols desktop, 2 cols mobile) */}
-      <section id="bestsellers" className="shrivi-container py-xl md:py-2xl">
-        <div className="flex items-end justify-between mb-lg gap-md">
-          <div>
-            <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-              Most Loved
+      {/* =========================================================================
+          SECTION 6: PROMOTIONAL EDITORIAL CAMPAIGN BANNER
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#430F22] to-[#2B0815] text-white p-6 sm:p-10 lg:p-14 border border-[#C6A66B]/30 shadow-xl grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
+          <div className="lg:col-span-7 flex flex-col gap-3">
+            <span className="text-secondary font-label text-xs uppercase tracking-widest font-semibold">
+              SIGNATURE EDITORIAL COLLECTION
             </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Bestsellers
+            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+              Crafted to Shine Your Way
             </h2>
-          </div>
-          <Link
-            href="/collections?sort=bestsellers"
-            className="font-label text-label-sm md:text-label-md uppercase text-primary border-b border-primary pb-xs whitespace-nowrap"
-          >
-            Shop All Bestsellers
-          </Link>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-md md:gap-lg items-stretch">
-          {featuredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} />
-          ))}
-        </div>
-      </section>
-
-      {/* 7. Shop by Colour & Finish */}
-      <section className="bg-surface-container-low border-y border-outline py-xl md:py-2xl">
-        <div className="shrivi-container">
-          <div className="text-center max-w-xl mx-auto mb-lg md:mb-xl">
-            <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-              Finishes &amp; Tones
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Shop by Colour
-            </h2>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-md">
-            {SHOP_BY_COLOUR.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                className="group bg-surface-container border border-outline hover:border-primary rounded-sm overflow-hidden text-center transition-colors"
-              >
-                <div className="aspect-square overflow-hidden bg-surface-container-low">
-                  <ShriviImage
-                    src={item.image}
-                    alt={`${item.label} jewellery`}
-                    className="w-full h-full object-cover transition-transform duration-image-zoom group-hover:scale-105"
-                  />
-                </div>
-                <div className="p-sm">
-                  <span className="font-title text-body-md text-on-surface group-hover:text-primary">
-                    {item.label}
-                  </span>
-                </div>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* 8. Brand Editorial Story Banner (Deep Burgundy Accent) */}
-      <section className="relative bg-deep-burgundy text-on-primary overflow-hidden">
-        <div className="w-full grid grid-cols-1 lg:grid-cols-12 items-center">
-          <div
-            style={{ paddingInline: "clamp(16px, 3.5vw, 64px)" }}
-            className="lg:col-span-6 py-2xl md:py-3xl flex flex-col gap-md md:gap-lg"
-          >
-            <span className="font-label text-label-sm md:text-label-md uppercase text-secondary tracking-widest">
-              SHRIVI by Riddhi Jewellers
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-primary text-balance">
-              Made to Shine. Designed to Last.
-            </h2>
-            <p className="font-body text-body-md md:text-body-lg text-on-primary/85 max-w-prose text-pretty">
-              Celebrate your individuality with 925 sterling silver jewellery that
-              becomes part of your story—crafted with care and delivered in our
-              signature keepsake packaging.
+            <p className="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed">
+              Every curve, stone setting, and link in a SHRIVI creation is fashioned from genuine, hallmarked 925 sterling silver, dipped in protective rhodium for enduring brilliance.
             </p>
-            <div className="pt-sm">
+            <div className="flex items-center gap-4 pt-2">
+              <Link
+                href="/collections"
+                className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-6 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all shadow"
+              >
+                Shop All Collections
+              </Link>
               <Link
                 href="/about"
-                className="inline-flex items-center justify-center bg-surface text-primary hover:bg-surface-container-low px-xl py-md rounded-sm uppercase tracking-widest transition-colors duration-state-change"
+                className="border border-white/40 text-white hover:bg-white/10 px-5 py-2.5 rounded-md text-xs font-semibold uppercase tracking-wider transition-all"
               >
-                <span className="font-label text-label-lg">Discover Our Story</span>
+                Our Purity Standard
               </Link>
             </div>
           </div>
-          <div className="lg:col-span-6 h-[320px] md:h-[480px]">
+
+          <div className="lg:col-span-5 aspect-[16/10] rounded-xl overflow-hidden border border-white/20 shadow-lg">
             <ShriviImage
-              src={STITCH_IMAGES.heroPortrait}
-              alt="SHRIVI 925 sterling silver craftsmanship"
+              src={STITCH_IMAGES.bannerArtOfGifting}
+              alt="SHRIVI Jewellery Craftsmanship"
               className="w-full h-full object-cover"
             />
           </div>
         </div>
       </section>
 
-      {/* 9. Shop by Occasion */}
-      <section className="shrivi-container py-xl md:py-2xl">
-        <div className="flex items-end justify-between mb-lg gap-md">
-          <div>
-            <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-              Every Milestone
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              Shop by Occasion
-            </h2>
-          </div>
-          <Link
-            href="/collections"
-            className="font-label text-label-sm md:text-label-md uppercase text-primary border-b border-primary pb-xs whitespace-nowrap"
-          >
-            Explore All
-          </Link>
+      {/* =========================================================================
+          SECTION 7: THE WORLD OF SHRIVI (2x4 LUXURY MOODBOARD GRID)
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="text-center mb-6">
+          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
+            CURATED MOODBOARDS
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+            The World of SHRIVI
+          </h2>
+          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+            Distinct design narratives conceived for every dimension of modern life.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-md">
-          {SHOP_BY_OCCASION.map((occ) => (
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
+          {THE_WORLD_OF_SHRIVI.map((tile) => (
             <Link
-              key={occ.label}
-              href={occ.href}
-              className="group relative aspect-[3/4] rounded-sm overflow-hidden border border-outline bg-surface-container-low"
+              key={tile.title}
+              href={tile.href}
+              className="group bg-surface-container rounded-xl overflow-hidden border border-outline hover:border-primary/50 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
             >
-              <ShriviImage
-                src={occ.image}
-                alt={occ.label}
-                className="w-full h-full object-cover transition-transform duration-image-zoom group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-charcoal/80 via-charcoal/20 to-transparent flex flex-col justify-end p-md">
-                <h3 className="font-headline text-headline-sm text-on-primary">
-                  {occ.label}
-                </h3>
-                <p className="font-body text-label-sm text-on-primary/80">
-                  {occ.subtitle}
-                </p>
+              <div className="relative aspect-square overflow-hidden bg-surface-container-low">
+                <ShriviImage
+                  src={tile.image}
+                  alt={tile.title}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3 sm:p-4">
+                  <div className="text-white">
+                    <h3 className="font-display text-sm sm:text-base font-bold leading-tight">
+                      {tile.title}
+                    </h3>
+                    <p className="text-[10px] sm:text-[11px] text-white/80 line-clamp-1 mt-0.5">
+                      {tile.subtitle}
+                    </p>
+                  </div>
+                </div>
               </div>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* 10. More Editorial Campaigns — Dual Gifting Banners */}
-      <section className="bg-surface-container-low border-y border-outline py-xl md:py-2xl">
-        <div className="shrivi-container grid grid-cols-1 md:grid-cols-2 gap-lg">
-          <Link
-            href="/collections?occasion=Gifts+for+Her"
-            className="group grid grid-cols-12 bg-surface-container border border-outline hover:border-primary rounded-sm overflow-hidden transition-colors"
-          >
-            <div className="col-span-6 p-lg md:p-xl flex flex-col justify-center gap-sm">
-              <span className="font-label text-label-sm uppercase text-primary tracking-widest">
-                Curated for Her
-              </span>
-              <h3 className="font-headline text-headline-sm md:text-headline-md text-on-surface">
-                Gifts for Her
-              </h3>
-              <p className="font-body text-body-sm text-on-surface-variant">
-                Floral studs, heart pendants &amp; refined bracelets.
-              </p>
-              <span className="font-label text-label-sm uppercase text-primary inline-flex items-center gap-xs pt-xs">
-                Shop Her Edit <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="col-span-6 aspect-square overflow-hidden">
-              <ShriviImage
-                src={STITCH_IMAGES.heartPendant}
-                alt="Gifts for Her"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-image-zoom"
-              />
-            </div>
-          </Link>
+      {/* =========================================================================
+          SECTION 8: SHOP BY COLOUR / METAL PURITY
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="text-center mb-6">
+          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
+            FINISHES & TONES
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+            Shop by Colour
+          </h2>
+          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+            Choose your signature metal tone, from radiant silver to warm rose and gold.
+          </p>
+        </div>
 
-          <Link
-            href="/collections?category=men"
-            className="group grid grid-cols-12 bg-surface-container border border-outline hover:border-primary rounded-sm overflow-hidden transition-colors"
-          >
-            <div className="col-span-6 p-lg md:p-xl flex flex-col justify-center gap-sm">
-              <span className="font-label text-label-sm uppercase text-primary tracking-widest">
-                Curated for Him
-              </span>
-              <h3 className="font-headline text-headline-sm md:text-headline-md text-on-surface">
-                Gifts for Him
-              </h3>
-              <p className="font-body text-body-sm text-on-surface-variant">
-                Architectural 925 silver bands &amp; wristwear.
-              </p>
-              <span className="font-label text-label-sm uppercase text-primary inline-flex items-center gap-xs pt-xs">
-                Shop His Edit <ArrowRight className="w-3.5 h-3.5" />
-              </span>
-            </div>
-            <div className="col-span-6 aspect-square overflow-hidden">
-              <ShriviImage
-                src={STITCH_IMAGES.mensJewellery}
-                alt="Gifts for Him"
-                className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-image-zoom"
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+          {SHOP_BY_COLOUR.map((tone) => (
+            <Link
+              key={tone.label}
+              href={tone.href}
+              className="bg-surface rounded-xl p-4 border border-outline hover:border-primary shadow-sm hover:shadow-md transition-all group flex items-center gap-3"
+            >
+              <div
+                className="w-10 h-10 rounded-full border border-black/10 shadow-inner flex-shrink-0"
+                style={{ backgroundColor: tone.colorHex }}
               />
-            </div>
-          </Link>
+              <div>
+                <h3 className="text-xs sm:text-sm font-semibold text-on-surface group-hover:text-primary transition-colors leading-tight">
+                  {tone.label}
+                </h3>
+                <span className="text-[11px] text-on-surface-variant block mt-0.5">
+                  {tone.subtitle}
+                </span>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
-      {/* 11. New Arrivals Discovery Grid */}
-      <section className="shrivi-container py-xl md:py-2xl">
-        <div className="flex items-end justify-between mb-lg gap-md">
-          <div>
-            <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-              Fresh in 925 Silver
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              New Arrivals
-            </h2>
-          </div>
-          <Link
-            href="/collections?sort=newest"
-            className="font-label text-label-sm md:text-label-md uppercase text-primary border-b border-primary pb-xs whitespace-nowrap"
-          >
-            View All New
-          </Link>
+      {/* =========================================================================
+          SECTION 9: EXPLORE NOW (FLAGSHIP MERCHANDISING PRODUCT SHOWCASE)
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="text-center mb-6">
+          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
+            FLAGSHIP CATALOGUE
+          </span>
+          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+            Explore Now
+          </h2>
+          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+            Discover our complete 925 sterling silver lineup with real-time offers and coupon discounts.
+          </p>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-md md:gap-lg items-stretch">
-          {newArrivals.map((product) => (
+        {/* Category Tabs Filter */}
+        <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pb-2 mb-6">
+          {EXPLORE_TABS.map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all uppercase tracking-wider ${
+                activeTab === tab.id
+                  ? "bg-primary text-on-primary shadow-sm"
+                  : "bg-surface-container hover:bg-surface-container-high text-on-surface-variant border border-outline/70"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {/* Dense 4-5 Column Responsive Product Grid (Matches GIVA) */}
+        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
+          {filteredProducts.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
-      </section>
 
-      {/* 12. Brand Promise Strip */}
-      <section className="bg-surface-container-low border-y border-outline py-xl md:py-2xl">
-        <div className="shrivi-container grid grid-cols-2 lg:grid-cols-4 gap-lg md:gap-xl">
-          <div className="flex flex-col items-center text-center gap-sm">
-            <Gem className="w-7 h-7 text-primary" strokeWidth={1.5} aria-hidden="true" />
-            <h3 className="font-title text-title-md text-on-surface">
-              925 Sterling Silver
-            </h3>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              Crafted in genuine 925 sterling silver
-            </p>
-          </div>
-          <div className="flex flex-col items-center text-center gap-sm">
-            <Gift className="w-7 h-7 text-primary" strokeWidth={1.5} aria-hidden="true" />
-            <h3 className="font-title text-title-md text-on-surface">
-              Signature Gift Box
-            </h3>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              Complimentary burgundy keepsake box
-            </p>
-          </div>
-          <div className="flex flex-col items-center text-center gap-sm">
-            <Lock className="w-7 h-7 text-primary" strokeWidth={1.5} aria-hidden="true" />
-            <h3 className="font-title text-title-md text-on-surface">
-              COD &amp; Secure Shopping
-            </h3>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              Cash on Delivery &amp; secure online checkout
-            </p>
-          </div>
-          <div className="flex flex-col items-center text-center gap-sm">
-            <Globe className="w-7 h-7 text-primary" strokeWidth={1.5} aria-hidden="true" />
-            <h3 className="font-title text-title-md text-on-surface">
-              Worldwide Delivery
-            </h3>
-            <p className="font-body text-body-sm text-on-surface-variant">
-              Thoughtfully packaged and shipped globally
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* 13. Instagram Showcase */}
-      <section className="shrivi-container py-xl md:py-2xl">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-lg gap-md">
-          <div>
-            <span className="font-label text-label-sm md:text-label-md uppercase text-primary block mb-xs">
-              @shrivi.jeweller
-            </span>
-            <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-              FOLLOW THE SHINE
-            </h2>
-            <p className="font-body text-body-md text-on-surface-variant mt-xs">
-              Discover how our community styles SHRIVI 925 silver every day.
-            </p>
-          </div>
+        {/* View All Products CTA */}
+        <div className="text-center mt-8">
           <Link
             href="/collections"
-            className="font-label text-label-sm md:text-label-md uppercase text-primary hover:text-primary-hover border-b border-primary pb-xs self-start sm:self-auto"
+            className="inline-flex items-center gap-2 bg-surface hover:bg-surface-container text-primary border-2 border-primary px-8 py-3 rounded-md text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
           >
-            Follow on Instagram
+            <span>View All 150+ Designs</span>
+            <ArrowRight className="w-4 h-4" />
           </Link>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-md">
-          {INSTAGRAM_POSTS.map((post) => (
-            <div
-              key={post.alt}
-              className="aspect-square overflow-hidden rounded-sm border border-outline bg-surface-container"
-            >
-              <ShriviImage
-                src={post.src}
-                alt={post.alt}
-                className="w-full h-full object-cover hover:scale-105 transition-transform duration-image-zoom"
-              />
-            </div>
-          ))}
         </div>
       </section>
 
-      {/* 14. Newsletter */}
-      <section className="bg-surface-container-low border-t border-outline py-xl md:py-2xl">
-        <div className="max-w-2xl mx-auto px-md md:px-2xl text-center flex flex-col gap-md">
-          <span className="font-label text-label-sm md:text-label-md uppercase text-primary tracking-widest">
-            Stay Connected
+      {/* =========================================================================
+          SECTION 10: CUSTOMER TESTIMONIALS & REVIEWS (SOCIAL PROOF)
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="bg-surface-container-low rounded-2xl p-6 sm:p-10 border border-outline">
+          <div className="text-center mb-8">
+            <div className="flex items-center justify-center gap-1 text-amber-500 mb-1">
+              {[...Array(5)].map((_, i) => (
+                <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
+              ))}
+            </div>
+            <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold">
+              Loved by 1,00,000+ Patrons
+            </h2>
+            <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+              Read real verified experiences from jewellery lovers across India.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+            {CUSTOMER_REVIEWS.map((rev) => (
+              <div
+                key={rev.id}
+                className="bg-surface rounded-xl p-5 border border-outline shadow-sm flex flex-col justify-between"
+              >
+                <div>
+                  <div className="flex items-center gap-1 text-amber-500 mb-2">
+                    {[...Array(rev.rating)].map((_, i) => (
+                      <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
+                    ))}
+                  </div>
+                  <h3 className="font-body text-sm font-bold text-on-surface mb-1">
+                    &ldquo;{rev.title}&rdquo;
+                  </h3>
+                  <p className="text-xs text-on-surface-variant leading-relaxed">
+                    {rev.text}
+                  </p>
+                </div>
+
+                <div className="pt-4 mt-3 border-t border-outline flex items-center justify-between text-xs">
+                  <div>
+                    <p className="font-semibold text-primary">{rev.name}</p>
+                    <p className="text-[11px] text-on-surface-variant">{rev.city}</p>
+                  </div>
+                  <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                    ✓ Verified Buyer
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 11: PURITY & TRUST PILLARS BAR
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 p-6 sm:p-8 bg-surface rounded-2xl border border-outline shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-on-surface">
+                100% Certified 925 Silver
+              </h3>
+              <p className="text-[11px] text-on-surface-variant mt-0.5">
+                Every piece stamped with official BIS Hallmark purity assurance.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
+              <RotateCcw className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-on-surface">
+                Easy 30-Day Returns
+              </h3>
+              <p className="text-[11px] text-on-surface-variant mt-0.5">
+                Hassle-free doorstep pickup and instant refund or exchange.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
+              <RefreshCw className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-on-surface">
+                6 Months Plating Warranty
+              </h3>
+              <p className="text-[11px] text-on-surface-variant mt-0.5">
+                Complimentary re-polishing and anti-tarnish protective care.
+              </p>
+            </div>
+          </div>
+
+          <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-3">
+            <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 text-primary">
+              <Truck className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs sm:text-sm font-bold text-on-surface">
+                Free Express Delivery
+              </h3>
+              <p className="text-[11px] text-on-surface-variant mt-0.5">
+                Insured courier shipping with Cash on Delivery across 25,000+ pincodes.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          SECTION 12: NEWSLETTER SUBSCRIPTION STRIP
+      ========================================================================= */}
+      <section className="shrivi-container">
+        <div className="bg-[#430F22] text-on-primary rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center gap-3 border border-[#C6A66B]/30 shadow-lg">
+          <span className="font-label text-xs uppercase tracking-widest text-secondary font-semibold">
+            STAY CONNECTED
           </span>
-          <h2 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
-            A Little More Shine in Your Inbox.
+          <h2 className="font-display text-2xl sm:text-3xl font-bold">
+            Join the SHRIVI Circle
           </h2>
-          <form
-            onSubmit={handleNewsletter}
-            className="flex flex-col sm:flex-row items-stretch gap-sm mt-sm max-w-xl mx-auto w-full"
-          >
+          <p className="text-xs sm:text-sm text-on-primary/80 max-w-md">
+            Be the first to preview festive releases, secret flash sales, and complimentary jewellery styling guides.
+          </p>
+
+          <form onSubmit={handleNewsletter} className="flex flex-col sm:flex-row gap-2 w-full max-w-md mt-2">
             <input
               type="email"
-              required
               value={newsletterEmail}
               onChange={(e) => setNewsletterEmail(e.target.value)}
               placeholder="Enter your email address"
-              aria-label="Email address"
-              className="flex-1 bg-surface-container border border-outline rounded-sm px-md py-md text-body-md text-on-surface placeholder:text-muted-grey focus:border-primary focus:ring-1 focus:ring-primary focus:outline-none"
+              className="flex-1 px-4 py-2.5 rounded-md text-xs sm:text-sm bg-white text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary"
+              required
             />
             <button
               type="submit"
-              className="bg-primary text-on-primary hover:bg-primary-hover px-xl py-md rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors duration-state-change"
+              className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-6 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all"
             >
-              {subscribed ? "Subscribed" : "Subscribe"}
+              Subscribe
             </button>
           </form>
         </div>
       </section>
-    </>
+    </div>
   );
 }

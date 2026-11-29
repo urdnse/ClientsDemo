@@ -21,8 +21,15 @@ export interface Product {
   collection: CollectionSlug;
   badge?: string;
   priceDisplay: string;
+  originalPriceDisplay?: string;
   illustrativeAmount: number;
+  originalAmount?: number;
+  discountPercent?: number;
+  couponPrice?: number;
+  rating?: number;
+  reviewCount?: number;
   image: string;
+  secondaryImage?: string;
   gallery: string[];
   description: string;
   finishOptions: string[];
