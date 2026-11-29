@@ -167,17 +167,17 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
         </nav>
 
         {/* Main PDP Grid: Left Gallery + Right Purchase Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-          {/* Left Column: High-Res Image Gallery */}
-          <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-4 sticky top-24">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-12 items-start">
+          {/* Left Column: High-Res Image Gallery (Static on mobile, sticky only on desktop) */}
+          <div className="lg:col-span-7 flex flex-col-reverse md:flex-row gap-3 sm:gap-4 relative lg:sticky lg:top-24">
             {/* Thumbnails Strip */}
-            <div className="flex md:flex-col gap-3 overflow-x-auto md:overflow-y-auto no-scrollbar md:w-20 shrink-0">
+            <div className="flex md:flex-col gap-2.5 sm:gap-3 overflow-x-auto md:overflow-y-auto scrollbar-none md:w-20 shrink-0 pb-1">
               {product.gallery.map((img, idx) => (
                 <button
                   key={`${img}-${idx}`}
                   type="button"
                   onClick={() => setSelectedImage(img)}
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden border-2 transition-all shrink-0 bg-white ${selectedImage === img
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-md sm:rounded-lg overflow-hidden border-2 transition-all shrink-0 bg-white ${selectedImage === img
                     ? "border-[#430F22] shadow-sm"
                     : "border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100"
                     }`}
@@ -192,7 +192,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
 
             {/* Main Primary Viewport */}
-            <div className="flex-1 relative aspect-square sm:aspect-[4/5] bg-white rounded-lg border border-neutral-200/90 overflow-hidden shadow-sm">
+            <div className="flex-1 relative aspect-square sm:aspect-[4/5] bg-white rounded-lg sm:rounded-xl border border-neutral-200/90 overflow-hidden shadow-sm">
               <ShriviImage
                 src={selectedImage}
                 alt={product.name}

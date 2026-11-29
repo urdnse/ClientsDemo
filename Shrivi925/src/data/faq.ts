@@ -33,14 +33,14 @@ export const FAQ_GROUPS: FaqGroup[] = [
     title: "Orders & Payments",
     items: [
       {
-        question: "What payment options will be supported?",
+        question: "What payment options are accepted?",
         answer:
-          "SHRIVI supports Razorpay (UPI, Cards, Netbanking) as well as Cash on Delivery (COD) for eligible pin codes. Note: Live payment processing is disabled in this design preview.",
+          "SHRIVI accepts all major UPI apps, credit and debit cards, Netbanking via Razorpay, as well as Cash on Delivery (COD) for eligible pincodes across India.",
       },
       {
-        question: "Can I preview Cash on Delivery during checkout?",
+        question: "Is Cash on Delivery available?",
         answer:
-          "Yes, you can select Cash on Delivery or Online Payment in the Checkout Preview to review the complete customer flow.",
+          "Yes, Cash on Delivery is available across most serviceable pin codes in India with zero convenience fees.",
       },
     ],
   },

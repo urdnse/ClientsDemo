@@ -38,7 +38,7 @@ export function AccountShell({
       <div className="border-b border-outline pb-lg mb-xl flex flex-col md:flex-row md:items-end justify-between gap-sm">
         <div>
           <span className="font-label text-label-sm md:text-label-md uppercase text-primary tracking-widest block mb-xs">
-            Customer Account · Illustrative Preview
+            Customer Account
           </span>
           <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
             {title}
@@ -54,7 +54,7 @@ export function AccountShell({
           onClick={signOutDemo}
           className="inline-flex items-center gap-xs font-label text-label-sm uppercase text-on-surface-variant hover:text-primary self-start md:self-auto"
         >
-          <LogOut className="w-4 h-4" /> Sign Out (Preview)
+          <LogOut className="w-4 h-4" /> Sign Out
         </Link>
       </div>
 

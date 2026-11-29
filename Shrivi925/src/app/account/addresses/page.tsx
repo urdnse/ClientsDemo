@@ -42,7 +42,7 @@ export default function SavedAddressesPage() {
   return (
     <AccountShell
       title="Saved Addresses"
-      subtitle="Manage delivery addresses for checkout preview."
+      subtitle="Manage your saved delivery addresses."
     >
       <div className="flex flex-col gap-lg">
         <div className="flex justify-end">
@@ -129,7 +129,7 @@ export default function SavedAddressesPage() {
                 type="submit"
                 className="bg-primary text-on-primary px-xl py-sm rounded-sm font-label text-label-md uppercase tracking-widest"
               >
-                Save Address (Preview)
+                Save Address
               </button>
             </div>
           </form>

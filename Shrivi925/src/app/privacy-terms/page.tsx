@@ -24,10 +24,11 @@ export default function PrivacyTermsPage() {
             1. Privacy Policy
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            SHRIVI by Riddhi Jewellers respects your privacy. In this design
-            confirmation preview, no personal customer data is transmitted to a
-            backend server or stored permanently. Final production privacy policies
-            will be published before launch.
+            SHRIVI by Riddhi Jewellers respects your privacy. We are committed to
+            safeguarding your personal data, order details, and browsing
+            preferences. Information gathered during your shopping experience is used
+            exclusively for order fulfillment, customer support, and tailored jewellery
+            recommendations in compliance with applicable data protection laws.
           </p>
         </section>
 
@@ -36,9 +37,10 @@ export default function PrivacyTermsPage() {
             2. Terms &amp; Conditions
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            All product imagery, prices (`₹X,XXX (Illustrative)`), and order flows
-            shown on this preview website are for client design confirmation only and
-            do not constitute an offer for sale.
+            Welcome to SHRIVI. By browsing or purchasing through our store, you
+            agree to our terms of service. All silver jewellery is crafted in authenticated
+            925 sterling silver with official BIS hallmarking. Product pricing,
+            availability, and promotional offers are subject to regular updates.
           </p>
         </section>
 
@@ -47,8 +49,8 @@ export default function PrivacyTermsPage() {
             3. Contact for Legal Inquiries
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            SHRIVI by Riddhi Jewellers · WhatsApp: +91 9315369925 · Instagram:
-            @shrivi.jeweller
+            SHRIVI by Riddhi Jewellers · WhatsApp: +91 9315369925 · Email: care@shrivi.com ·
+            Instagram: @shrivi.jeweller
           </p>
         </section>
       </div>

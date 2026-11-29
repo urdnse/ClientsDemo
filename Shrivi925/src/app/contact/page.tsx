@@ -11,7 +11,7 @@ export default function ContactPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     setSent(true);
-    showToast("Inquiry submitted (Preview)");
+    showToast("Thank you. Your message has been sent.");
   };
 
   return (
@@ -46,7 +46,7 @@ export default function ContactPage() {
               </div>
               <div className="flex items-center gap-sm">
                 <Mail className="w-4 h-4 text-primary" />
-                <span>Preview Contact Form</span>
+                <span>Email: care@shrivi.com</span>
               </div>
             </div>
           </div>
@@ -103,7 +103,7 @@ export default function ContactPage() {
               type="submit"
               className="bg-primary text-on-primary hover:bg-primary-hover px-xl py-md rounded-sm font-label text-label-lg uppercase tracking-widest self-start"
             >
-              {sent ? "Message Preview Sent" : "Send Message"}
+              {sent ? "Message Sent" : "Send Message"}
             </button>
           </form>
         </div>

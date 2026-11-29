@@ -13,11 +13,11 @@ export default function MyProfilePage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
-    showToast("Profile updated in preview");
+    showToast("Profile updated successfully");
   };
 
   return (
-    <AccountShell title="My Profile" subtitle="Manage your illustrative customer details.">
+    <AccountShell title="My Profile" subtitle="Manage your personal information and contact preferences.">
       <div className="bg-surface-container border border-outline rounded-sm p-lg md:p-xl">
         <form onSubmit={handleSave} className="flex flex-col gap-md max-w-xl">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
@@ -78,7 +78,7 @@ export default function MyProfilePage() {
               type="submit"
               className="bg-primary text-on-primary hover:bg-primary-hover px-xl py-md rounded-sm font-label text-label-md uppercase tracking-widest"
             >
-              Save Changes (Preview)
+              Save Changes
             </button>
           </div>
         </form>

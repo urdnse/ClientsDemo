@@ -17,7 +17,7 @@ export default function LoginPage() {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.includes("@") || password.length < 4) {
-      setError("Please enter a valid email and password for this preview.");
+      setError("Please enter a valid email and password.");
       return;
     }
     setError("");
@@ -32,13 +32,13 @@ export default function LoginPage() {
       headline="Elegance That Speaks Without Words."
     >
       <span className="font-label text-label-sm uppercase text-primary tracking-widest mb-xs">
-        Welcome Back · Demo Preview
+        Welcome Back
       </span>
       <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-sm">
         Sign In to SHRIVI
       </h1>
       <p className="font-body text-body-sm text-on-surface-variant mb-lg">
-        Access your wishlist, saved addresses, and order history preview.
+        Access your wishlist, saved addresses, and order history.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-md">

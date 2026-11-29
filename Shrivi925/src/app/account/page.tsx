@@ -17,7 +17,7 @@ export default function AccountDashboardPage() {
   return (
     <AccountShell
       title={`Hello, ${demoUser.firstName}`}
-      subtitle="Welcome to your SHRIVI account dashboard preview."
+      subtitle="Welcome to your SHRIVI account dashboard."
     >
       <div className="flex flex-col gap-lg">
         {/* Recent Order */}
@@ -52,12 +52,12 @@ export default function AccountDashboardPage() {
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
-          {/* Wishlist Preview */}
+          {/* Saved Wishlist */}
           <section className="bg-surface-container border border-outline rounded-sm p-lg flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between pb-md mb-md border-b border-outline">
                 <h2 className="font-headline text-headline-sm text-on-surface">
-                  Wishlist Preview
+                  Saved Wishlist
                 </h2>
                 <Link
                   href="/wishlist"

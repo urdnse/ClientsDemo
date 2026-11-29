@@ -6,7 +6,7 @@ export const DEMO_CUSTOMER = {
   lastName: "Sharma",
   email: "ananya.sharma@example.com",
   phone: "+91 98XXX XXXXX",
-  memberSince: "2026 (Illustrative Preview)",
+  memberSince: "2026",
 };
 
 export const DEMO_ADDRESSES: DemoAddress[] = [
@@ -42,9 +42,9 @@ export const DEMO_ORDERS: DemoOrder[] = [
   {
     id: "SHR-2026-1042",
     date: "18 November 2026",
-    status: "Confirmed (Preview)",
-    paymentMethod: "Cash on Delivery (Preview)",
-    totalDisplay: "₹X,XXX (Illustrative)",
+    status: "Confirmed",
+    paymentMethod: "Cash on Delivery",
+    totalDisplay: "₹2,798",
     items: [
       {
         productSlug: "silver-floral-stud-earrings",
@@ -52,7 +52,7 @@ export const DEMO_ORDERS: DemoOrder[] = [
         image: STITCH_IMAGES.floralStudEarrings,
         variant: "925 Sterling Silver",
         quantity: 1,
-        priceDisplay: "₹X,XXX (Illustrative)",
+        priceDisplay: "₹1,299",
       },
       {
         productSlug: "elegant-heart-pendant",
@@ -60,12 +60,12 @@ export const DEMO_ORDERS: DemoOrder[] = [
         image: STITCH_IMAGES.heartPendant,
         variant: "925 Sterling Silver · 18 in",
         quantity: 1,
-        priceDisplay: "₹X,XXX (Illustrative)",
+        priceDisplay: "₹1,499",
       },
     ],
     shippingAddress: DEMO_ADDRESSES[0],
     timeline: [
-      { label: "Order Placed (Preview)", date: "18 Nov 2026", completed: true },
+      { label: "Order Placed", date: "18 Nov 2026", completed: true },
       { label: "Hallmark Quality Check", date: "19 Nov 2026", completed: true },
       { label: "Signature Packaging", date: "Pending Dispatch", completed: false },
       { label: "Delivered", date: "Estimated 3–5 Days", completed: false },
@@ -74,9 +74,9 @@ export const DEMO_ORDERS: DemoOrder[] = [
   {
     id: "SHR-2026-0987",
     date: "04 October 2026",
-    status: "Delivered (Preview)",
-    paymentMethod: "UPI / Razorpay (Preview)",
-    totalDisplay: "₹X,XXX (Illustrative)",
+    status: "Delivered",
+    paymentMethod: "UPI / Razorpay",
+    totalDisplay: "₹1,499",
     items: [
       {
         productSlug: "classic-solitaire-silver-ring",
@@ -84,12 +84,12 @@ export const DEMO_ORDERS: DemoOrder[] = [
         image: STITCH_IMAGES.solitaireRing,
         variant: "925 Sterling Silver · Size 7",
         quantity: 1,
-        priceDisplay: "₹X,XXX (Illustrative)",
+        priceDisplay: "₹1,499",
       },
     ],
     shippingAddress: DEMO_ADDRESSES[0],
     timeline: [
-      { label: "Order Placed (Preview)", date: "04 Oct 2026", completed: true },
+      { label: "Order Placed", date: "04 Oct 2026", completed: true },
       { label: "Hallmark Quality Check", date: "05 Oct 2026", completed: true },
       { label: "Dispatched", date: "06 Oct 2026", completed: true },
       { label: "Delivered", date: "09 Oct 2026", completed: true },

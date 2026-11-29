@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -10,7 +10,6 @@ import {
   RefreshCw,
   RotateCcw,
   ShieldCheck,
-  Sparkles,
   Star,
   Truck,
 } from "lucide-react";
@@ -31,34 +30,64 @@ import { WorldOfShriviSection } from "./WorldOfShriviSection";
 
 const HERO_SLIDES = [
   {
-    tag: "FESTIVE & WEDDING EDIT",
-    headline: "Grand Festive Sale",
-    offer: "FLAT 30% OFF",
-    subtext: "On all 925 Sterling Silver Jewellery · Use code SHRIVI30",
-    primaryCta: { label: "Shop Festive Edit", href: "/collections?occasion=Festive" },
-    secondaryCta: { label: "Explore Bestsellers", href: "/collections?sort=bestsellers" },
-    image: STITCH_IMAGES.bannerFestive,
-    alt: "SHRIVI Festive Silver Jewellery Campaign",
+    id: "love-for-silver",
+    tag: "LIMITED EDITION",
+    headline: "Love for Silver",
+    offer: "UPTO 20% OFF",
+    subtext: "On all premium 925 silver jewellery · Limited festive pricing",
+    primaryCta: { label: "Shop Now", href: "/collections?sort=bestsellers" },
+    secondaryCta: { label: "Explore Collection", href: "/collections" },
+    image: STITCH_IMAGES.heroLoveForSilver,
+    alt: "Love for Silver - UPTO 20% OFF on Silver Jewellery",
+    isFullBanner: true,
   },
   {
-    tag: "PURE 925 STERLING SILVER",
-    headline: "Elegance That Speaks",
-    offer: "STARTING AT ₹999",
-    subtext: "Crafted with AAA+ brilliant-cut zircon and rhodium anti-tarnish polish.",
-    primaryCta: { label: "Shop New Arrivals", href: "/collections?sort=newest" },
-    secondaryCta: { label: "Under ₹1,999", href: "/collections?price=under-1999" },
-    image: STITCH_IMAGES.bannerSilverShine,
-    alt: "SHRIVI 925 Sterling Silver Masterpieces",
+    id: "pendant-edit",
+    tag: "NEW LAUNCH",
+    headline: "The New Pendant Edit",
+    offer: "TIMELESS ELEGANCE",
+    subtext: "Small details, timeless elegance · Discover our latest pendant collection",
+    primaryCta: { label: "Explore Collection", href: "/collections/necklaces" },
+    secondaryCta: { label: "View Pendants", href: "/collections/necklaces" },
+    image: STITCH_IMAGES.heroPendantEdit,
+    alt: "The New Pendant Edit - Small Details. Timeless Elegance.",
+    isFullBanner: true,
   },
   {
-    tag: "CURATED KEEPSAKE BOXES",
-    headline: "The Art of Gifting",
-    offer: "FREE VELVET GIFT BOX",
-    subtext: "Signature burgundy keepsake box with personal gift message on every order.",
-    primaryCta: { label: "Explore Gifting", href: "/gifting" },
-    secondaryCta: { label: "Gifts for Her", href: "/collections?occasion=Gifts+for+Her" },
-    image: STITCH_IMAGES.bannerArtOfGifting,
-    alt: "SHRIVI Luxury Gifting Keepsakes",
+    id: "heart-collection",
+    tag: "SIGNATURE EDIT",
+    headline: "The Heart Collection",
+    offer: "A HEART THAT SPEAKS",
+    subtext: "Discover the beauty of our new heart-shaped pendants in pure silver",
+    primaryCta: { label: "Discover Now", href: "/collections/necklaces?theme=Heart" },
+    secondaryCta: { label: "Shop All", href: "/collections" },
+    image: STITCH_IMAGES.heroHeartCollection,
+    alt: "The Heart Collection - A Heart That Speaks",
+    isFullBanner: true,
+  },
+  {
+    id: "art-of-red",
+    tag: "RUBY & ZIRCON",
+    headline: "The Art of Red",
+    offer: "ELEGANCE IN EVERY SPARKLE",
+    subtext: "Discover our new earrings collection with ruby red gemstones and brilliant zircon",
+    primaryCta: { label: "Explore Collection", href: "/collections/earrings" },
+    secondaryCta: { label: "Shop Earrings", href: "/collections/earrings" },
+    image: STITCH_IMAGES.heroArtOfRed,
+    alt: "SHRIVI Presents The Art of Red - Elegance in Every Sparkle",
+    isFullBanner: true,
+  },
+  {
+    id: "complete-look",
+    tag: "CURATED SETS",
+    headline: "The Complete Look",
+    offer: "FOUR BEAUTIFUL WAYS",
+    subtext: "Every detail tells a story · Four beautiful ways to express your style",
+    primaryCta: { label: "Explore Collection", href: "/collections" },
+    secondaryCta: { label: "View All", href: "/collections" },
+    image: STITCH_IMAGES.heroCompleteLook,
+    alt: "SHRIVI Presents The Complete Look - Every Detail Tells a Story",
+    isFullBanner: true,
   },
 ];
 
@@ -76,11 +105,21 @@ const EXPLORE_TABS = [
 export function HomepageClient() {
   const { showToast } = useStore();
   const [heroIndex, setHeroIndex] = useState(0);
+  const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const categoryScrollRef = useRef<HTMLDivElement>(null);
 
-  const activeSlide = HERO_SLIDES[heroIndex];
+  // Auto-play hero slider every 4.5 seconds like giva.co
+  useEffect(() => {
+    if (isHeroPaused) return;
+    const timer = setInterval(() => {
+      setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [isHeroPaused, heroIndex]);
+
+  const activeSlide = HERO_SLIDES[heroIndex] || HERO_SLIDES[0];
 
   // Filter products for "Explore Now" tabbed showcase
   const filteredProducts = PRODUCTS.filter((p) => {
@@ -164,111 +203,62 @@ export function HomepageClient() {
       </section>
 
       {/* =========================================================================
-          SECTION 2: CAMPAIGN HERO SLIDER (COMPACT ON MOBILE, LUXURY ON DESKTOP)
+          SECTION 2: CAMPAIGN HERO SLIDER (AUTO-CHANGING GIVA STYLE CAROUSEL)
       ========================================================================= */}
-      <section className="relative overflow-hidden bg-surface-container-low border-b border-outline">
+      <section
+        onMouseEnter={() => setIsHeroPaused(true)}
+        onMouseLeave={() => setIsHeroPaused(false)}
+        onTouchStart={() => setIsHeroPaused(true)}
+        onTouchEnd={() => setIsHeroPaused(false)}
+        className="relative overflow-hidden bg-surface-container-low border-b border-outline group"
+      >
         <AnimatePresence mode="wait">
           <motion.div
             key={heroIndex}
-            initial={{ opacity: 0.8 }}
+            initial={{ opacity: 0.85 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0.8 }}
-            transition={{ duration: 0.3 }}
+            exit={{ opacity: 0.85 }}
+            transition={{ duration: 0.35, ease: "easeInOut" }}
             className="w-full"
           >
-            {/* Mobile Hero: Integrated Compact Luxury Banner (Under 240px Height) */}
-            <div className="lg:hidden relative w-full h-[220px] sm:h-[280px] overflow-hidden bg-[#240612]">
+            {/* Designed Graphic Banners (5 GIVA-Style 3:1 Landscape Hero Banners) */}
+            <Link
+              href={activeSlide.primaryCta.href}
+              prefetch={true}
+              className="block relative w-full aspect-[1024/341] overflow-hidden bg-[#240612] group/banner focus:outline-none"
+            >
+              <span className="sr-only">
+                {activeSlide.headline} — {activeSlide.alt}
+              </span>
               <ShriviImage
                 src={activeSlide.image}
                 alt={activeSlide.alt}
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-cover object-center group-hover/banner:scale-[1.01] transition-transform duration-700"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-transparent flex flex-col justify-center px-4 sm:px-6 py-3 text-white">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C6A66B] mb-0.5">
-                  {activeSlide.tag}
-                </span>
-                <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight max-w-[220px] drop-shadow-xs">
-                  {activeSlide.headline}
-                </h1>
-                <div className="my-1.5">
-                  <span className="bg-[#C6A66B] text-[#430F22] text-[11px] sm:text-xs font-black px-2 py-0.5 rounded shadow-xs inline-block">
-                    {activeSlide.offer}
-                  </span>
-                </div>
-                <p className="text-[10px] sm:text-xs text-white/85 line-clamp-1 max-w-[240px] mb-2">
-                  {activeSlide.subtext}
-                </p>
-                <div className="flex items-center gap-2">
-                  <Link
-                    href={activeSlide.primaryCta.href}
-                    prefetch={true}
-                    className="bg-[#C6A66B] hover:bg-[#C6A66B]/90 text-[#430F22] px-3.5 py-1.5 rounded text-[11px] font-bold uppercase tracking-wider w-fit shadow-xs active:scale-95 transition-all"
-                  >
-                    Shop Now →
-                  </Link>
-                </div>
-              </div>
-            </div>
-
-            {/* Desktop Hero: Expansive Split Layout */}
-            <div className="hidden lg:grid grid-cols-12 min-h-[520px] lg:min-h-[560px] items-center">
-              {/* Left Campaign Typography & Offer Block */}
-              <div
-                style={{ paddingInline: "clamp(24px, 4vw, 72px)" }}
-                className="col-span-6 py-12 z-10 flex flex-col gap-4 justify-center"
-              >
-                <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full w-fit">
-                  <Sparkles className="w-3.5 h-3.5 text-primary" />
-                  <span className="text-xs font-semibold uppercase tracking-widest text-primary">
-                    {activeSlide.tag}
-                  </span>
-                </div>
-
-                <h1 className="font-display text-4xl lg:text-5xl xl:text-6xl text-primary font-bold tracking-tight leading-[1.1]">
-                  {activeSlide.headline}
-                </h1>
-
-                <div className="flex items-center gap-3">
-                  <span className="font-display text-3xl lg:text-4xl font-extrabold text-amber-700 bg-amber-50 px-3 py-1 rounded-md border border-amber-300/60 shadow-sm">
-                    {activeSlide.offer}
-                  </span>
-                </div>
-
-                <p className="text-sm md:text-base text-on-surface-variant max-w-lg leading-relaxed">
-                  {activeSlide.subtext}
-                </p>
-
-                <div className="flex items-center gap-3 pt-2">
-                  <Link
-                    href={activeSlide.primaryCta.href}
-                    prefetch={true}
-                    className="bg-primary text-on-primary hover:bg-primary-hover px-7 py-3 rounded-md text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-md active:scale-[0.98]"
-                  >
-                    {activeSlide.primaryCta.label}
-                  </Link>
-                  <Link
-                    href={activeSlide.secondaryCta.href}
-                    prefetch={true}
-                    className="bg-surface hover:bg-surface-container text-primary border border-primary px-6 py-3 rounded-md text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-sm"
-                  >
-                    {activeSlide.secondaryCta.label}
-                  </Link>
-                </div>
-              </div>
-
-              {/* Right Hero Image */}
-              <div className="col-span-6 h-full min-h-[560px] relative overflow-hidden">
-                <ShriviImage
-                  src={activeSlide.image}
-                  alt={activeSlide.alt}
-                  className="w-full h-full object-cover object-center"
-                />
-              </div>
-            </div>
+            </Link>
           </motion.div>
         </AnimatePresence>
 
-        {/* Hero Slider Dots & Controls (Compact on Mobile) */}
+        {/* Floating Side Navigation Arrows on Desktop (GIVA style) */}
+        <button
+          type="button"
+          onClick={() => setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
+          className="hidden md:flex absolute left-3 lg:left-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-white/85 hover:bg-white text-[#430F22] shadow-md border border-[#EAE2D5] items-center justify-center transition-all hover:scale-110 active:scale-95"
+          aria-label="Previous slide"
+        >
+          <ChevronLeft className="w-5 h-5 lg:w-6 lg:h-6" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => setHeroIndex((prev) => (prev + 1) % HERO_SLIDES.length)}
+          className="hidden md:flex absolute right-3 lg:right-6 top-1/2 -translate-y-1/2 z-20 w-9 h-9 lg:w-11 lg:h-11 rounded-full bg-white/85 hover:bg-white text-[#430F22] shadow-md border border-[#EAE2D5] items-center justify-center transition-all hover:scale-110 active:scale-95"
+          aria-label="Next slide"
+        >
+          <ChevronRight className="w-5 h-5 lg:w-6 lg:h-6" />
+        </button>
+
+        {/* Hero Slider Dots & Controls (GIVA style) */}
         <div className="shrivi-container py-1.5 sm:py-2.5 bg-surface/90 border-t border-outline flex items-center justify-between">
           <div className="flex items-center gap-1.5 sm:gap-2">
             {HERO_SLIDES.map((_, idx) => (
@@ -433,7 +423,7 @@ export function HomepageClient() {
             Explore Now
           </h2>
           <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-            Discover our complete 925 sterling silver lineup with real-time offers and coupon discounts.
+            Discover authentic 925 sterling silver pieces crafted for every day.
           </p>
         </div>
 
@@ -604,7 +594,7 @@ export function HomepageClient() {
             Join the SHRIVI Circle
           </h2>
           <p className="text-xs sm:text-sm text-on-primary/80 max-w-md">
-            Be the first to preview festive releases, secret flash sales, and complimentary jewellery styling guides.
+            Receive exclusive festive offers, new collection launches, and styling guides.
           </p>
 
           <form onSubmit={handleNewsletter} className="flex flex-col sm:flex-row gap-2 w-full max-w-md mt-2">

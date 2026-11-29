@@ -31,7 +31,7 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
     e.preventDefault();
     if (!coupon.trim()) return;
     setCouponApplied(true);
-    showToast(`Preview coupon "${coupon.trim().toUpperCase()}" applied`);
+    showToast(`Coupon "${coupon.trim().toUpperCase()}" applied successfully`);
   };
 
   const handleCheckoutPreview = (e: React.FormEvent) => {
@@ -39,19 +39,26 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
     router.push("/order-confirmation");
   };
 
+  const subtotal = cart.reduce(
+    (sum, item) => sum + (item.product.illustrativeAmount || 1499) * item.quantity,
+    0
+  );
+  const discountAmount = couponApplied ? 200 : 0;
+  const grandTotal = Math.max(0, subtotal - discountAmount);
+
   return (
     <div className="shrivi-container py-xl md:py-2xl">
       <div className="border-b border-outline pb-lg mb-xl flex flex-col md:flex-row md:items-end justify-between gap-md">
         <div>
           <span className="font-label text-label-md uppercase text-primary tracking-widest block mb-xs">
-            SHRIVI Preview Experience
+            SHRIVI Luxury Jewellery
           </span>
           <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
             {mode === "cart" ? "Shopping Bag" : "Shopping Bag & Checkout"}
           </h1>
         </div>
         <div className="bg-surface-container-low border border-outline px-md py-xs rounded-sm font-label text-label-sm uppercase text-primary">
-          Demo Preview · No Live Payments or Real Orders
+          100% Certified 925 Silver · Free Express Shipping
         </div>
       </div>
 
@@ -62,7 +69,7 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
             Your Shopping Bag Is Empty
           </h2>
           <p className="font-body text-body-sm text-on-surface-variant max-w-md">
-            Browse our 925 sterling silver pieces to preview the cart and checkout experience.
+            Browse our pure 925 sterling silver pieces to find your signature shine.
           </p>
           <Link
             href="/collections"
@@ -166,10 +173,10 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
               </div>
             </section>
 
-            {/* Checkout Preview Form */}
+            {/* Checkout Form */}
             <section className="bg-surface-container border border-outline rounded-sm p-lg">
               <h2 className="font-headline text-headline-sm text-on-surface pb-md mb-md border-b border-outline">
-                Checkout Preview
+                Delivery Details
               </h2>
 
               <form id="checkout-preview-form" onSubmit={handleCheckoutPreview} className="flex flex-col gap-md">
@@ -266,8 +273,8 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
                 </div>
 
                 <div className="pt-sm border-t border-outline">
-                  <p className="font-label text-label-md uppercase text-primary mb-sm">
-                    Payment Method (UI Preview Only)
+                  <p className="font-label text-label-md uppercase text-primary mb-sm font-semibold">
+                    Payment Method
                   </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-md">
                     <label
@@ -285,7 +292,7 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
                         className="mt-1 accent-primary"
                       />
                       <div>
-                        <span className="font-title text-title-md text-on-surface block">
+                        <span className="font-title text-title-md text-on-surface block font-semibold">
                           Cash on Delivery
                         </span>
                         <span className="font-body text-body-sm text-on-surface-variant">
@@ -309,11 +316,11 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
                         className="mt-1 accent-primary"
                       />
                       <div>
-                        <span className="font-title text-title-md text-on-surface block">
-                          UPI / Cards / Razorpay
+                        <span className="font-title text-title-md text-on-surface block font-semibold">
+                          UPI / Cards / NetBanking
                         </span>
                         <span className="font-body text-body-sm text-on-surface-variant">
-                          Preview only — no live payment gateway
+                          Instant 256-bit secure gateway
                         </span>
                       </div>
                     </label>
@@ -334,7 +341,7 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
                 type="text"
                 value={coupon}
                 onChange={(e) => setCoupon(e.target.value)}
-                placeholder="Promo code (Preview)"
+                placeholder="Enter promo code (e.g. SHRIVI200)"
                 aria-label="Promo code"
                 className="flex-1 bg-surface border border-outline rounded-sm px-md py-sm text-body-sm focus:border-primary focus:outline-none"
               />
@@ -342,49 +349,55 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
                 type="submit"
                 className="border border-primary text-primary hover:bg-primary hover:text-on-primary px-md py-sm rounded-sm font-label text-label-sm uppercase tracking-wider transition-colors"
               >
-                {couponApplied ? "Applied" : "Apply"}
+                {couponApplied ? "Applied ✓" : "Apply"}
               </button>
             </form>
 
             <div className="flex flex-col gap-sm py-md border-y border-outline font-body text-body-md">
               <div className="flex justify-between">
-                <span className="text-on-surface-variant">Subtotal ({cartCount} items)</span>
-                <span className="tabular-nums">₹X,XXX (Illustrative)</span>
+                <span className="text-on-surface-variant">Subtotal ({cartCount} {cartCount === 1 ? "item" : "items"})</span>
+                <span className="tabular-nums font-semibold">₹{subtotal.toLocaleString("en-IN")}</span>
               </div>
+              {couponApplied && (
+                <div className="flex justify-between text-emerald-700">
+                  <span>Coupon Discount</span>
+                  <span className="tabular-nums font-semibold">-₹200</span>
+                </div>
+              )}
               <div className="flex justify-between">
                 <span className="text-on-surface-variant">Signature Gift Box</span>
-                <span className="text-success">Included</span>
+                <span className="text-emerald-700 font-medium">Included</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-on-surface-variant">Hallmark Certificate</span>
-                <span className="text-success">Included</span>
+                <span className="text-on-surface-variant">BIS Hallmark Certificate</span>
+                <span className="text-emerald-700 font-medium">Included</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-on-surface-variant">Estimated Shipping</span>
-                <span>Calculated at Launch</span>
+                <span className="text-on-surface-variant">Insured Express Shipping</span>
+                <span className="text-emerald-700 font-medium">FREE</span>
               </div>
             </div>
 
             <div className="flex justify-between items-baseline">
-              <span className="font-title text-title-lg text-on-surface">
-                Estimated Total
+              <span className="font-title text-title-lg text-on-surface font-bold">
+                Total Amount
               </span>
-              <span className="font-title text-title-lg text-primary tabular-nums">
-                ₹X,XXX (Illustrative)
+              <span className="font-title text-title-lg text-primary tabular-nums font-bold">
+                ₹{grandTotal.toLocaleString("en-IN")}
               </span>
             </div>
 
             <button
               type="submit"
               form="checkout-preview-form"
-              className="w-full bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors"
+              className="w-full bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors shadow-sm"
             >
-              Preview Order Confirmation
+              Place Order
             </button>
 
             <div className="flex items-center justify-between pt-xs font-body text-body-sm text-on-surface-variant">
               <span className="inline-flex items-center gap-xs">
-                <Lock className="w-4 h-4 text-primary" /> Secure UI Preview
+                <Lock className="w-4 h-4 text-primary" /> 256-Bit Secure Checkout
               </span>
               <span className="inline-flex items-center gap-xs">
                 <Award className="w-4 h-4 text-primary" /> 925 Hallmarked

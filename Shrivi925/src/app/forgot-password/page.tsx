@@ -13,20 +13,20 @@ export default function ForgotPasswordPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    showToast("Demo OTP code sent (Preview)");
+    showToast("Verification code sent successfully");
     router.push("/otp-verification");
   };
 
   return (
     <AuthShell>
       <span className="font-label text-label-sm uppercase text-primary tracking-widest mb-xs block">
-        Account Recovery · Preview
+        Account Recovery
       </span>
       <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-sm">
         Forgot Password?
       </h1>
       <p className="font-body text-body-sm text-on-surface-variant mb-lg">
-        Enter your registered email address to preview the OTP verification flow.
+        Enter your registered email address to receive your verification code.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-md">

@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     template: "%s | SHRIVI",
   },
   description:
-    "SHRIVI by Riddhi Jewellers — Premium 925 sterling silver jewellery with Hallmark Certificate included, Cash on Delivery, and Worldwide Delivery. Design Confirmation Preview.",
+    "SHRIVI by Riddhi Jewellers — Certified 925 pure sterling silver jewellery, thoughtful gifting, and BIS Hallmarked authenticity.",
 };
 
 export default function RootLayout({

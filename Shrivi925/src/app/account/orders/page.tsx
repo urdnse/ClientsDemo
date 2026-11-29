@@ -6,14 +6,14 @@ import { DEMO_ORDERS } from "@/data/account";
 
 export const metadata: Metadata = {
   title: "My Orders",
-  description: "Illustrative order history for SHRIVI design preview.",
+  description: "View and track your SHRIVI jewellery orders.",
 };
 
 export default function MyOrdersPage() {
   return (
     <AccountShell
       title="My Orders"
-      subtitle="Illustrative order history for design approval."
+      subtitle="View and track your recent SHRIVI jewellery orders."
     >
       <div className="flex flex-col gap-md">
         {DEMO_ORDERS.map((order) => (

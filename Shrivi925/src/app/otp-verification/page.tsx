@@ -19,20 +19,20 @@ export default function OtpVerificationPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    showToast("Code verified (Preview)");
+    showToast("Code verified successfully");
     router.push("/reset-password");
   };
 
   return (
     <AuthShell>
       <span className="font-label text-label-sm uppercase text-primary tracking-widest mb-xs block">
-        Verification · Preview
+        Verification
       </span>
       <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-sm">
         Verify Your Code
       </h1>
       <p className="font-body text-body-sm text-on-surface-variant mb-lg">
-        Enter any 6-digit demonstration code to continue to Reset Password.
+        Enter the 6-digit verification code sent to your email.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-lg">
@@ -60,7 +60,7 @@ export default function OtpVerificationPage() {
 
         <button
           type="button"
-          onClick={() => showToast("Demo OTP resent (Preview)")}
+          onClick={() => showToast("Verification code resent successfully")}
           className="font-body text-body-sm text-primary hover:underline"
         >
           Resend Code

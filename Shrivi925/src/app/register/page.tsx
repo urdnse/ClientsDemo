@@ -28,13 +28,13 @@ export default function RegisterPage() {
       headline="Thoughtfully Crafted 925 Sterling Silver."
     >
       <span className="font-label text-label-sm uppercase text-primary tracking-widest mb-xs">
-        Join SHRIVI · Demo Preview
+        Join SHRIVI
       </span>
       <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-sm">
         Create Account
       </h1>
       <p className="font-body text-body-sm text-on-surface-variant mb-lg">
-        Preview registration flow — no personal credentials are stored.
+        Create your SHRIVI account for exclusive member benefits and order tracking.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-md">

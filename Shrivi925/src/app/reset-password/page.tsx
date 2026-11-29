@@ -19,20 +19,20 @@ export default function ResetPasswordPage() {
       return;
     }
     setError("");
-    showToast("Password updated (Preview)");
+    showToast("Password updated successfully");
     router.push("/login");
   };
 
   return (
     <AuthShell>
       <span className="font-label text-label-sm uppercase text-primary tracking-widest mb-xs block">
-        Account Security · Preview
+        Account Security
       </span>
       <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-sm">
         Reset Password
       </h1>
       <p className="font-body text-body-sm text-on-surface-variant mb-lg">
-        Choose a new password for your SHRIVI preview account.
+        Choose a new secure password for your SHRIVI account.
       </p>
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-md">

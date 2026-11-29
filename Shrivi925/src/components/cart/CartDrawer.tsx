@@ -16,6 +16,11 @@ export function CartDrawer() {
     cartCount,
   } = useStore();
 
+  const cartSubtotal = cart.reduce(
+    (sum, item) => sum + (item.product.illustrativeAmount || 1499) * item.quantity,
+    0
+  );
+
   return (
     <AnimatePresence>
       {isCartOpen && (
@@ -156,12 +161,12 @@ export function CartDrawer() {
                   <span className="font-body text-body-md text-on-surface-variant">
                     Estimated Subtotal
                   </span>
-                  <span className="font-title text-title-md text-on-surface tabular-nums">
-                    ₹X,XXX (Illustrative)
+                  <span className="font-title text-title-md text-on-surface tabular-nums font-bold">
+                    ₹{cartSubtotal.toLocaleString("en-IN")}
                   </span>
                 </div>
                 <p className="font-body text-body-sm text-on-surface-variant">
-                  Hallmark Certificate &amp; signature gift box included. Preview mode only.
+                  BIS Hallmark Certificate &amp; signature gift box included.
                 </p>
                 <div className="grid grid-cols-2 gap-sm">
                   <Link

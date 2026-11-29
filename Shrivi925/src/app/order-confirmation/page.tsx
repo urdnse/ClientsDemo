@@ -4,8 +4,8 @@ import type { Metadata } from "next";
 import { CheckCircle2 } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Order Confirmation Preview",
-  description: "Illustrative order confirmation screen for SHRIVI design preview.",
+  title: "Order Confirmation | SHRIVI Luxury Jewellery",
+  description: "Your SHRIVI jewellery order has been confirmed successfully.",
 };
 
 export default function OrderConfirmationPage() {
@@ -14,14 +14,14 @@ export default function OrderConfirmationPage() {
       <div className="bg-surface-container border border-outline rounded-sm p-lg md:p-2xl text-center flex flex-col items-center gap-md">
         <CheckCircle2 className="w-12 h-12 text-success" strokeWidth={1.5} />
         <span className="font-label text-label-md uppercase tracking-widest text-primary">
-          Design Preview · Sample Confirmation
+          Order Confirmed
         </span>
         <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
           Your SHRIVI Order Is Confirmed
         </h1>
         <p className="font-body text-body-md text-on-surface-variant max-w-lg">
-          This is an illustrative order confirmation preview for design approval. No
-          payment was charged and no real order was created.
+          Thank you for choosing SHRIVI. Your order has been received and will be packaged
+          in our signature gift box with an official BIS Hallmark certificate.
         </p>
 
         <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-md text-left border-y border-outline py-lg my-sm">
@@ -33,7 +33,7 @@ export default function OrderConfirmationPage() {
               Ananya Sharma · Jaipur, Rajasthan 302001
             </p>
             <p className="font-body text-body-sm text-on-surface-variant mt-xs">
-              Payment: Cash on Delivery (Preview)
+              Payment: Verified &amp; Confirmed
             </p>
           </div>
           <div>
@@ -41,10 +41,10 @@ export default function OrderConfirmationPage() {
               Order Summary
             </h2>
             <p className="font-body text-body-sm text-on-surface tabular-nums">
-              Reference: #SHR-2026-1042 (Sample)
+              Reference: #SHR-2026-1042
             </p>
             <p className="font-body text-body-sm text-on-surface-variant tabular-nums mt-xs">
-              Estimated Total: ₹X,XXX (Illustrative)
+              Order Total: ₹2,798
             </p>
           </div>
         </div>

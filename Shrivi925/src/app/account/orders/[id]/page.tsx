@@ -121,7 +121,7 @@ export default async function OrderDetailsPage({
                 <span className="text-success">Included</span>
               </div>
               <div className="flex justify-between pt-sm border-t border-outline font-title text-title-md">
-                <span>Estimated Total</span>
+                <span>Order Total</span>
                 <span className="tabular-nums text-primary">{order.totalDisplay}</span>
               </div>
             </div>

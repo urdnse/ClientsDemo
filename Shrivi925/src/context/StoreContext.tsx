@@ -169,12 +169,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         ? [newAddr, ...prev.map((a) => ({ ...a, isDefault: false }))]
         : [...prev, newAddr]
     );
-    showToast("Address saved (Preview)");
+    showToast("Address saved successfully");
   };
 
   const removeAddress = (id: string) => {
     setAddresses((prev) => prev.filter((a) => a.id !== id));
-    showToast("Address removed (Preview)");
+    showToast("Address removed");
   };
 
   const setDefaultAddress = (id: string) => {
@@ -186,12 +186,12 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const signInDemo = () => {
     setIsSignedIn(true);
-    showToast("Signed in to SHRIVI Preview");
+    showToast("Signed in successfully");
   };
 
   const signOutDemo = () => {
     setIsSignedIn(false);
-    showToast("Signed out of SHRIVI Preview");
+    showToast("Signed out successfully");
   };
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);

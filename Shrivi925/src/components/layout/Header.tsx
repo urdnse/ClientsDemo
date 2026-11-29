@@ -2,10 +2,12 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ChevronDown,
   Heart,
+  Home,
   MapPin,
   Menu,
   Search,
@@ -38,6 +40,7 @@ const SEARCH_SUGGESTIONS = [
 ];
 
 export function Header() {
+  const pathname = usePathname();
   const { cartCount, wishlist, setCartOpen, setSearchOpen } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [announcementIndex, setAnnouncementIndex] = useState(0);
@@ -529,6 +532,21 @@ export function Header() {
                 </div>
 
                 <nav className="mt-6 flex flex-col gap-1">
+                  {/* Home Navigation Item (Top of Menu) */}
+                  <Link
+                    href="/"
+                    prefetch={true}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`flex items-center gap-2.5 py-2 px-3 rounded-md text-sm font-medium transition-colors ${
+                      pathname === "/"
+                        ? "bg-primary text-on-primary font-semibold shadow-xs"
+                        : "text-on-surface hover:bg-surface-container"
+                    }`}
+                  >
+                    <Home className="w-4 h-4 shrink-0" />
+                    <span>Home</span>
+                  </Link>
+
                   {PRIMARY_NAV.map((item) => (
                     <Link
                       key={item.label}

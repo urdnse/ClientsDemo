@@ -89,7 +89,7 @@ export interface DemoOrderItem {
 export interface DemoOrder {
   id: string;
   date: string;
-  status: "Confirmed (Preview)" | "Processing (Preview)" | "Delivered (Preview)";
+  status: "Confirmed" | "Processing" | "Delivered" | "Confirmed (Preview)" | "Processing (Preview)" | "Delivered (Preview)";
   paymentMethod: string;
   totalDisplay: string;
   items: DemoOrderItem[];

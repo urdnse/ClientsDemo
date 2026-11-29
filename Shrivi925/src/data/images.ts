@@ -59,10 +59,15 @@ export const STITCH_IMAGES = {
   colorRoseGold: "/images/campaigns/color-rose-gold.jpg",
   colorOxidisedSilver: "/images/campaigns/color-oxidised-silver.jpg",
 
-  // Promotional Banners
+  // Promotional Banners & Hero Campaign Banners
   bannerFestive: "/images/demo/banner-festive.jpg",
   bannerArtOfGifting: "/images/demo/banner-art-of-gifting.jpg",
   bannerSilverShine: "/images/demo/banner-silver-shine.jpg",
+  heroLoveForSilver: "/images/hero/hero-banner-love-for-silver.jpg",
+  heroPendantEdit: "/images/hero/hero-banner-pendant-edit.jpg",
+  heroHeartCollection: "/images/hero/hero-banner-heart-collection.jpg",
+  heroArtOfRed: "/images/hero/hero-banner-art-of-red.jpg",
+  heroCompleteLook: "/images/hero/hero-banner-complete-look.jpg",
 
   // Secondary Product Hover Lifestyle Images
   prodHoverRing1: "/images/demo/prod-hover-ring1.jpg",
