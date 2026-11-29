@@ -4,7 +4,6 @@
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     background-color: #F8F5EF;
     color: #292522;
   }

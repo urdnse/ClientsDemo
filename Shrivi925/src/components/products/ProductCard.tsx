@@ -68,7 +68,7 @@ export function ProductCard({ product }: ProductCardProps) {
         </button>
 
         {/* Image with Secondary Hover Crossfade */}
-        <Link href={`/products/${product.slug}`} className="block w-full h-full relative">
+        <Link href={`/products/${product.slug}`} prefetch={true} className="block w-full h-full relative">
           <ShriviImage
             src={product.image}
             alt={product.name}
@@ -100,7 +100,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
 
           {/* Product Title */}
-          <Link href={`/products/${product.slug}`} className="block mt-1">
+          <Link href={`/products/${product.slug}`} prefetch={true} className="block mt-1">
             <h3 className="font-body text-xs sm:text-sm font-medium text-on-surface line-clamp-2 min-h-[2rem] sm:min-h-[2.5rem] group-hover:text-primary transition-colors leading-snug">
               {product.name}
             </h3>

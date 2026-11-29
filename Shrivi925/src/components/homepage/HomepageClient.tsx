@@ -149,6 +149,7 @@ export function HomepageClient() {
               <Link
                 key={cat.id}
                 href={cat.href}
+                prefetch={true}
                 className="flex flex-col items-center gap-1.5 flex-shrink-0 group focus:outline-none"
               >
                 {/* Squircle Card Container */}
@@ -215,12 +216,14 @@ export function HomepageClient() {
               <div className="flex items-center gap-3 pt-2">
                 <Link
                   href={activeSlide.primaryCta.href}
+                  prefetch={true}
                   className="bg-primary text-on-primary hover:bg-primary-hover px-5 sm:px-7 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-md active:scale-[0.98]"
                 >
                   {activeSlide.primaryCta.label}
                 </Link>
                 <Link
                   href={activeSlide.secondaryCta.href}
+                  prefetch={true}
                   className="bg-surface hover:bg-surface-container text-primary border border-primary px-4 sm:px-6 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-sm"
                 >
                   {activeSlide.secondaryCta.label}
@@ -342,6 +345,7 @@ export function HomepageClient() {
             <Link
               key={tier.id}
               href={tier.href}
+              prefetch={true}
               className={`rounded-xl p-6 sm:p-7 bg-gradient-to-br ${tier.bgClass} border ${tier.borderClass} shadow-md hover:shadow-xl transition-all duration-300 group flex flex-col justify-between min-h-[160px] relative overflow-hidden`}
             >
               <div>
@@ -386,6 +390,7 @@ export function HomepageClient() {
             <Link
               key={arch.id}
               href={arch.href}
+              prefetch={true}
               className="group bg-surface border border-outline rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col"
             >
               {/* Arched Top Image */}
@@ -421,6 +426,7 @@ export function HomepageClient() {
             <Link
               key={avatar.name}
               href={avatar.href}
+              prefetch={true}
               className="flex flex-col items-center gap-2 group focus:outline-none"
             >
               <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-surface border-2 border-outline group-hover:border-primary shadow-sm transition-all duration-300 overflow-hidden">
@@ -456,12 +462,14 @@ export function HomepageClient() {
             <div className="flex items-center gap-4 pt-2">
               <Link
                 href="/collections"
+                prefetch={true}
                 className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-6 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all shadow"
               >
                 Shop All Collections
               </Link>
               <Link
                 href="/about"
+                prefetch={true}
                 className="border border-white/40 text-white hover:bg-white/10 px-5 py-2.5 rounded-md text-xs font-semibold uppercase tracking-wider transition-all"
               >
                 Our Purity Standard
@@ -500,6 +508,7 @@ export function HomepageClient() {
             <Link
               key={tile.title}
               href={tile.href}
+              prefetch={true}
               className="group bg-surface-container rounded-xl overflow-hidden border border-outline hover:border-primary/50 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
             >
               <div className="relative aspect-square overflow-hidden bg-surface-container-low">
@@ -545,6 +554,7 @@ export function HomepageClient() {
             <Link
               key={tone.label}
               href={tone.href}
+              prefetch={true}
               className="bg-surface rounded-xl p-4 border border-outline hover:border-primary shadow-sm hover:shadow-md transition-all group flex items-center gap-3"
             >
               <div
@@ -609,6 +619,7 @@ export function HomepageClient() {
         <div className="text-center mt-8">
           <Link
             href="/collections"
+            prefetch={true}
             className="inline-flex items-center gap-2 bg-surface hover:bg-surface-container text-primary border-2 border-primary px-8 py-3 rounded-md text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
           >
             <span>View All 150+ Designs</span>

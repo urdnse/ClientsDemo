@@ -17,6 +17,7 @@ export function MobileBottomNav() {
     >
       <Link
         href="/"
+        prefetch={true}
         className={`flex flex-col items-center gap-0.5 py-xs ${
           pathname === "/" ? "text-primary" : "text-on-surface-variant hover:text-primary"
         }`}
@@ -26,6 +27,7 @@ export function MobileBottomNav() {
       </Link>
       <Link
         href="/collections"
+        prefetch={true}
         className={`flex flex-col items-center gap-0.5 py-xs ${
           pathname.startsWith("/collections")
             ? "text-primary"
@@ -37,6 +39,7 @@ export function MobileBottomNav() {
       </Link>
       <Link
         href="/wishlist"
+        prefetch={true}
         className={`flex flex-col items-center gap-0.5 py-xs ${
           pathname.startsWith("/wishlist")
             ? "text-primary"

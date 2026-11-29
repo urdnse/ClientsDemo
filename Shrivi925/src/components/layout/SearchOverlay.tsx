@@ -44,17 +44,17 @@ export function SearchOverlay() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.12 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setSearchOpen(false);
           }}
           className="fixed inset-0 z-50 bg-charcoal/50 flex items-start justify-center pt-xl md:pt-3xl px-md"
         >
           <motion.div
-            initial={{ opacity: 0, y: -12 }}
+            initial={{ opacity: 0, y: -8 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -12 }}
-            transition={{ duration: 0.25, ease: [0.2, 0, 0, 1] }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.15, ease: "easeOut" }}
             className="w-full max-w-3xl bg-surface-container border border-outline rounded-sm p-lg md:p-xl"
           >
             <div className="flex items-center justify-between pb-md border-b border-outline">

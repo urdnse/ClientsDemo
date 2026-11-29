@@ -23,7 +23,7 @@ export function CartDrawer() {
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
+          transition={{ duration: 0.15 }}
           onClick={(e) => {
             if (e.target === e.currentTarget) setCartOpen(false);
           }}
@@ -33,7 +33,7 @@ export function CartDrawer() {
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
-            transition={{ duration: 0.3, ease: [0.2, 0, 0, 1] }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
             aria-label="Shopping Bag"
             className="w-full max-w-md bg-surface-container h-full flex flex-col border-l border-outline"
           >

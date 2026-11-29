@@ -94,11 +94,11 @@ export function Header() {
           </div>
 
           <div className="hidden lg:flex items-center gap-3 text-[11px] tracking-wider text-on-primary/80">
-            <Link href="/contact" className="hover:text-secondary transition-colors">
+            <Link href="/contact" prefetch={true} className="hover:text-secondary transition-colors">
               Store Locator
             </Link>
             <span>•</span>
-            <Link href="/faq" className="hover:text-secondary transition-colors">
+            <Link href="/faq" prefetch={true} className="hover:text-secondary transition-colors">
               Track Order
             </Link>
           </div>
@@ -112,7 +112,7 @@ export function Header() {
           <div className="flex items-center justify-between gap-6">
             {/* Left: SHRIVI Brand Logo */}
             <div className="flex-shrink-0">
-              <Link href="/" className="flex flex-col items-start focus-visible:outline-none">
+              <Link href="/" prefetch={true} className="flex flex-col items-start focus-visible:outline-none">
                 <span className="font-display text-2xl lg:text-3xl tracking-[0.22em] text-primary font-bold leading-none">
                   SHRIVI
                 </span>
@@ -155,6 +155,7 @@ export function Header() {
             <div className="flex items-center gap-5 lg:gap-6 flex-shrink-0">
               <Link
                 href="/contact"
+                prefetch={true}
                 className="hidden lg:flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
                 title="Find Stores"
               >
@@ -166,6 +167,7 @@ export function Header() {
 
               <Link
                 href="/account"
+                prefetch={true}
                 className="flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
                 title="Account"
               >
@@ -177,6 +179,7 @@ export function Header() {
 
               <Link
                 href="/wishlist"
+                prefetch={true}
                 className="relative flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
                 title="Wishlist"
               >
@@ -219,30 +222,35 @@ export function Header() {
             <div className="flex items-center gap-6">
               <Link
                 href="/collections"
+                prefetch={true}
                 className="py-2 text-primary font-semibold border-b-2 border-primary tracking-wider uppercase text-[11px]"
               >
                 Silver Jewellery
               </Link>
               <Link
                 href="/collections?collection=timeless-classics"
+                prefetch={true}
                 className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
               >
                 Gold Plated
               </Link>
               <Link
                 href="/collections?collection=statement-silver"
+                prefetch={true}
                 className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
               >
                 Demifine & Diamonds
               </Link>
               <Link
                 href="/collections?category=men"
+                prefetch={true}
                 className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
               >
                 Men In Silver
               </Link>
               <Link
                 href="/gifting"
+                prefetch={true}
                 className="py-2 text-on-surface-variant hover:text-primary transition-colors tracking-wider uppercase text-[11px]"
               >
                 Gifting Store
@@ -269,6 +277,7 @@ export function Header() {
                   <li key={item.label} className="relative group">
                     <Link
                       href={item.href}
+                      prefetch={true}
                       className="font-body text-xs lg:text-sm text-on-surface hover:text-primary transition-colors py-1 inline-flex items-center gap-1 font-medium"
                     >
                       <span>{item.label}</span>
@@ -325,6 +334,7 @@ export function Header() {
                   <li key={item.label}>
                     <Link
                       href={item.href}
+                      prefetch={true}
                       className={`font-body text-xs lg:text-sm transition-colors py-1 inline-block font-medium ${
                         item.highlight
                           ? "text-primary font-semibold"
