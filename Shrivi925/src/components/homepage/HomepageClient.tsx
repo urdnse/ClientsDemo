@@ -5,11 +5,8 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
-  Check,
   ChevronLeft,
   ChevronRight,
-  Copy,
-  Gift,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
@@ -80,7 +77,6 @@ const EXPLORE_TABS = [
 export function HomepageClient() {
   const { showToast } = useStore();
   const [heroIndex, setHeroIndex] = useState(0);
-  const [copiedCode, setCopiedCode] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
   const [newsletterEmail, setNewsletterEmail] = useState("");
   const categoryScrollRef = useRef<HTMLDivElement>(null);
@@ -97,15 +93,8 @@ export function HomepageClient() {
 
   const scrollCategories = (direction: "left" | "right") => {
     if (!categoryScrollRef.current) return;
-    const offset = direction === "left" ? -280 : 280;
+    const offset = direction === "left" ? -440 : 440;
     categoryScrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
-  };
-
-  const handleCopyCoupon = () => {
-    navigator.clipboard.writeText("SHRIVI500");
-    setCopiedCode(true);
-    showToast("Coupon 'SHRIVI500' copied! Applied at checkout.");
-    setTimeout(() => setCopiedCode(false), 2500);
   };
 
   const handleNewsletter = (e: React.FormEvent) => {
@@ -118,33 +107,33 @@ export function HomepageClient() {
   return (
     <div className="w-full flex flex-col gap-5 sm:gap-8 md:gap-14 pb-12 sm:pb-16">
       {/* =========================================================================
-          SECTION 1: SQUIRCLE CATEGORY STORIES BAR (GIVA ICONIC HERO ENTRY)
+          SECTION 1: SQUIRCLE CATEGORY STORIES BAR (ENLARGED LUXURY BROWSING)
       ========================================================================= */}
-      <section className="bg-surface border-b border-outline/70 pt-2.5 pb-2.5 sm:pt-3 sm:pb-3 relative">
+      <section className="bg-[#FCFAF7] border-b border-[#EAE2D5]/80 py-2.5 sm:py-3.5 md:py-6 lg:py-8 relative">
         <div className="shrivi-container relative">
           {/* Scroll Buttons for Desktop */}
           <button
             type="button"
             onClick={() => scrollCategories("left")}
             aria-label="Scroll categories left"
-            className="hidden md:flex absolute -left-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-surface shadow-md border border-outline items-center justify-center text-on-surface hover:text-primary transition-all hover:scale-110"
+            className="hidden md:flex absolute -left-3 lg:-left-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-white shadow-lg border border-[#EAE2D5] items-center justify-center text-[#430F22] hover:bg-[#430F22] hover:text-[#F8F5EF] transition-all hover:scale-110 active:scale-95"
           >
-            <ChevronLeft className="w-4 h-4" />
+            <ChevronLeft className="w-5 h-5 lg:w-6 lg:h-6" />
           </button>
 
           <button
             type="button"
             onClick={() => scrollCategories("right")}
             aria-label="Scroll categories right"
-            className="hidden md:flex absolute -right-2 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-surface shadow-md border border-outline items-center justify-center text-on-surface hover:text-primary transition-all hover:scale-110"
+            className="hidden md:flex absolute -right-3 lg:-right-5 top-1/2 -translate-y-1/2 z-20 w-10 h-10 lg:w-12 lg:h-12 rounded-full bg-white shadow-lg border border-[#EAE2D5] items-center justify-center text-[#430F22] hover:bg-[#430F22] hover:text-[#F8F5EF] transition-all hover:scale-110 active:scale-95"
           >
-            <ChevronRight className="w-4 h-4" />
+            <ChevronRight className="w-5 h-5 lg:w-6 lg:h-6" />
           </button>
 
           {/* Horizontal Scrolling Squircle Bar */}
           <div
             ref={categoryScrollRef}
-            className="flex items-center gap-2.5 sm:gap-5 overflow-x-auto scrollbar-none py-1 scroll-smooth"
+            className="flex items-center gap-2.5 sm:gap-4 md:gap-6 lg:gap-7 xl:gap-8 overflow-x-auto scrollbar-none py-1.5 scroll-smooth"
           >
             {CATEGORY_STORIES.map((cat) => (
               <Link
@@ -154,19 +143,19 @@ export function HomepageClient() {
                 className="flex flex-col items-center gap-1 sm:gap-1.5 flex-shrink-0 group focus:outline-none"
               >
                 {/* Squircle Card Container */}
-                <div className="relative w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#430F22] to-[#240612] p-0.5 sm:p-1 shadow-xs border border-[#5C142E] group-hover:scale-105 group-hover:shadow-md transition-all duration-300 flex items-center justify-center overflow-hidden">
+                <div className="relative w-14 h-14 sm:w-16 sm:h-16 md:w-24 md:h-24 lg:w-28 lg:h-28 xl:w-32 xl:h-32 rounded-xl sm:rounded-2xl md:rounded-3xl bg-[#FAF7F2] p-0.5 sm:p-1 md:p-1.5 shadow-xs border border-[#C6A66B]/50 group-hover:border-[#430F22] group-hover:shadow-lg group-hover:-translate-y-1 transition-all duration-300 flex items-center justify-center overflow-hidden">
                   {cat.badge && (
-                    <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 z-10 bg-amber-400 text-[#430F22] text-[8px] sm:text-[9px] font-extrabold px-1 py-0.2 rounded-full uppercase tracking-tighter shadow-xs">
+                    <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 md:top-1.5 md:right-1.5 z-10 bg-amber-400 text-[#430F22] text-[8px] sm:text-[9px] md:text-[10px] font-extrabold px-1.5 py-0.2 md:px-2 md:py-0.5 rounded-full uppercase tracking-tighter shadow-xs">
                       {cat.badge}
                     </span>
                   )}
                   <ShriviImage
                     src={cat.image}
                     alt={cat.name}
-                    className="w-full h-full object-cover rounded-lg sm:rounded-xl group-hover:rotate-1 transition-transform duration-300"
+                    className="w-full h-full object-cover rounded-lg sm:rounded-xl md:rounded-2xl group-hover:scale-105 transition-transform duration-300"
                   />
                 </div>
-                <span className="text-[10px] sm:text-xs font-medium text-on-surface text-center whitespace-nowrap group-hover:text-primary transition-colors">
+                <span className="text-[10px] sm:text-xs md:text-sm lg:text-[15px] font-semibold text-neutral-800 text-center whitespace-nowrap group-hover:text-[#430F22] transition-colors mt-0.5 sm:mt-1 md:mt-1.5">
                   {cat.name}
                 </span>
               </Link>
@@ -324,91 +313,89 @@ export function HomepageClient() {
       <MobileWeddingCampaign />
 
       {/* =========================================================================
-          SECTION 3: INTERACTIVE INSTANT COUPON STRIP (COMPACT SLIM BAR)
+          SECTION: GIFTING MADE EASY (PREMIUM DARK BURGUNDY EDITORIAL CAMPAIGN)
       ========================================================================= */}
       <section className="shrivi-container">
-        <div className="bg-gradient-to-r from-[#430F22] via-[#5C142E] to-[#430F22] text-on-primary rounded-xl p-2.5 sm:p-4 lg:p-5 shadow-xs sm:shadow-lg flex items-center justify-between gap-2.5 sm:gap-4 border border-[#C6A66B]/30">
-          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-secondary/20 border border-secondary flex items-center justify-center shrink-0">
-              <Gift className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-secondary" />
+        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-[#350819] via-[#430F22] to-[#240612] border-2 border-[#C6A66B]/30 shadow-xl px-3 py-6 sm:px-6 sm:py-10 md:px-8 md:py-12 lg:px-12 lg:py-16">
+          {/* Subtle luxury glow accents */}
+          <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#C6A66B]/15 to-transparent rounded-full blur-3xl pointer-events-none" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-[#601732]/25 to-transparent rounded-full blur-2xl pointer-events-none" />
+
+          {/* Section Heading & Subtitle */}
+          <div className="relative text-center mb-4 sm:mb-8 md:mb-10 lg:mb-12">
+            <div className="inline-flex items-center gap-1.5 bg-[#C6A66B]/15 border border-[#C6A66B]/35 px-3 py-0.5 sm:px-4 sm:py-1 rounded-full mb-1.5 sm:mb-2">
+              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C6A66B]" />
+              <span className="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-[#C6A66B]">
+                CURATED FOR CELEBRATIONS
+              </span>
             </div>
-            <div className="min-w-0">
-              <p className="font-display text-xs sm:text-base lg:text-lg font-bold tracking-wide text-secondary truncate">
-                GET FLAT ₹500 OFF ON FIRST ORDER
-              </p>
-              <p className="text-[10px] sm:text-xs text-on-primary/80 truncate">
-                Orders above ₹2,999 · Code: <strong className="text-white font-mono">SHRIVI500</strong>
-              </p>
-            </div>
+            <h2 className="font-display text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-[#F8F5EF] tracking-tight">
+              Gifting Made Easy
+            </h2>
+            <p className="text-[11px] sm:text-sm md:text-base text-[#F8F5EF]/85 mt-1 sm:mt-2 max-w-xl mx-auto leading-relaxed">
+              Handcrafted 925 sterling silver gifts curated for every celebration.
+            </p>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            <div className="hidden sm:block bg-surface text-[#430F22] px-3 py-1.5 rounded font-mono font-bold text-xs border border-dashed border-secondary">
-              SHRIVI500
-            </div>
-            <button
-              type="button"
-              onClick={handleCopyCoupon}
-              className="bg-secondary hover:bg-secondary/90 text-[#430F22] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-all shadow-xs active:scale-95 whitespace-nowrap"
-            >
-              {copiedCode ? (
-                <>
-                  <Check className="w-3.5 h-3.5" />
-                  <span>Copied</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5" />
-                  <span>Copy</span>
-                </>
-              )}
-            </button>
+          {/* 3 Prominent Large Gift Cards */}
+          <div className="relative grid grid-cols-3 gap-2 sm:gap-5 md:gap-6 lg:gap-8">
+            {PRICE_TIERS_GIVA.map((tier) => (
+              <Link
+                key={tier.id}
+                href={tier.href}
+                prefetch={true}
+                className={`group relative rounded-xl sm:rounded-2xl p-2.5 sm:p-5 md:p-7 lg:p-9 bg-gradient-to-b ${tier.cardBg} border ${tier.borderColor} shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[95px] sm:min-h-[200px] md:min-h-[250px] lg:min-h-[290px]`}
+              >
+                {/* Badge if present */}
+                {tier.badge && (
+                  <div className="absolute top-2 right-2 sm:top-3.5 sm:right-3.5 z-10">
+                    <span
+                      className={`text-[8px] sm:text-[10px] font-extrabold px-1.5 py-0.5 sm:px-2.5 sm:py-0.5 rounded-full uppercase tracking-wider shadow-xs ${
+                        tier.id === "premium-gifts"
+                          ? "bg-[#430F22] text-[#F8F5EF]"
+                          : "bg-[#C6A66B] text-[#430F22]"
+                      }`}
+                    >
+                      {tier.badge}
+                    </span>
+                  </div>
+                )}
+
+                <div>
+                  <span
+                    className={`text-[8px] sm:text-xs md:text-sm font-semibold tracking-wider uppercase block truncate ${tier.taglineColor}`}
+                  >
+                    {tier.tagline}
+                  </span>
+                  <h3
+                    className={`font-display text-xs sm:text-2xl md:text-3xl lg:text-4xl xl:text-5xl font-extrabold mt-1 sm:mt-2 tracking-tight leading-tight ${tier.textColor}`}
+                  >
+                    {tier.label}
+                  </h3>
+                  {tier.subtitle && (
+                    <p
+                      className={`text-xs sm:text-sm mt-2 hidden sm:block leading-relaxed ${tier.textColor} opacity-80`}
+                    >
+                      {tier.subtitle}
+                    </p>
+                  )}
+                </div>
+
+                <div className="hidden sm:flex items-center justify-between pt-3 md:pt-4 mt-2 sm:mt-3 border-t border-current/15">
+                  <span
+                    className={`text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors ${tier.btnClass}`}
+                  >
+                    {tier.cta}
+                  </span>
+                  <div
+                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${tier.btnCircle}`}
+                  >
+                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-0.5 transition-transform" />
+                  </div>
+                </div>
+              </Link>
+            ))}
           </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          SECTION 4: GIFTING MADE EASY / SHOP BY PRICE TILES (3 SIDE-BY-SIDE)
-      ========================================================================= */}
-      <section className="shrivi-container">
-        <div className="text-center mb-3 sm:mb-6">
-          <span className="font-label text-[10px] sm:text-xs uppercase tracking-widest text-primary font-semibold">
-            BUDGET &amp; OCCASIONS
-          </span>
-          <h2 className="font-display text-xl sm:text-2xl lg:text-3xl text-on-surface font-bold mt-0.5">
-            Gifting Made Easy
-          </h2>
-          <p className="text-[11px] sm:text-sm text-on-surface-variant mt-0.5 hidden sm:block">
-            Handcrafted 925 sterling silver gifts curated for every celebration.
-          </p>
-        </div>
-
-        {/* 3 Side-by-Side Cards on Both Mobile & Desktop (Exact GIVA Merchandising) */}
-        <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-6">
-          {PRICE_TIERS_GIVA.map((tier) => (
-            <Link
-              key={tier.id}
-              href={tier.href}
-              prefetch={true}
-              className={`rounded-lg sm:rounded-xl p-2 sm:p-5 lg:p-7 bg-gradient-to-br ${tier.bgClass} border ${tier.borderClass} shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between min-h-[72px] sm:min-h-[120px] lg:min-h-[150px] relative overflow-hidden`}
-            >
-              <div>
-                <span className="text-[8px] sm:text-[11px] font-label uppercase tracking-wider opacity-80 block truncate">
-                  {tier.tagline}
-                </span>
-                <h3 className="font-display text-[11px] sm:text-xl lg:text-3xl font-extrabold mt-0.5 tracking-tight leading-tight">
-                  {tier.label}
-                </h3>
-              </div>
-
-              <div className="hidden sm:flex items-center justify-between pt-2 mt-2 border-t border-current/15">
-                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider">
-                  Explore Gifts
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform" />
-              </div>
-            </Link>
-          ))}
         </div>
       </section>
 
