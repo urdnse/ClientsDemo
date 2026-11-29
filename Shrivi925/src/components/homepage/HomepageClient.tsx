@@ -312,96 +312,33 @@ export function HomepageClient() {
       <MobileWeddingCampaign />
 
       {/* =========================================================================
-          SECTION: GIFTING MADE EASY (PREMIUM DARK BURGUNDY EDITORIAL CAMPAIGN)
+          SECTION: GIFTING MADE EASY (CLEAN GIVA-STYLE 3-BUTTON SECTION)
       ========================================================================= */}
-      <section className="shrivi-container">
-        <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-gradient-to-br from-[#350819] via-[#430F22] to-[#240612] border-2 border-[#C6A66B]/30 shadow-xl px-3 py-6 sm:px-6 sm:py-10 md:px-8 md:py-12 lg:px-12 lg:py-16">
-          {/* Subtle luxury glow accents */}
-          <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-[#C6A66B]/15 to-transparent rounded-full blur-3xl pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-80 h-80 bg-gradient-to-tr from-[#601732]/25 to-transparent rounded-full blur-2xl pointer-events-none" />
+      <section className="shrivi-container py-3 sm:py-5 md:py-6">
+        {/* Section Heading */}
+        <div className="text-center mb-3 sm:mb-4 md:mb-5">
+          <h2 className="font-display text-base sm:text-xl md:text-2xl font-semibold text-neutral-800 tracking-tight">
+            Gifting Made Easy
+          </h2>
+        </div>
 
-          {/* Section Heading & Subtitle */}
-          <div className="relative text-center mb-4 sm:mb-8 md:mb-10 lg:mb-12">
-            <div className="inline-flex items-center gap-1.5 bg-[#C6A66B]/15 border border-[#C6A66B]/35 px-3 py-0.5 sm:px-4 sm:py-1 rounded-full mb-1.5 sm:mb-2">
-              <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#C6A66B]" />
-              <span className="text-[9px] sm:text-xs font-bold uppercase tracking-widest text-[#C6A66B]">
-                CURATED FOR CELEBRATIONS
-              </span>
-            </div>
-            <h2 className="font-display text-xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-[#F8F5EF] tracking-tight">
-              Gifting Made Easy
-            </h2>
-            <p className="text-[11px] sm:text-sm md:text-base text-[#F8F5EF]/85 mt-1 sm:mt-2 max-w-xl mx-auto leading-relaxed">
-              Handcrafted 925 sterling silver gifts curated for every celebration.
-            </p>
-          </div>
-
-          {/* 3 Prominent Large Gift Cards (Stacked on Mobile for Full Legibility, 3-Col Horizontal on Desktop) */}
-          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-3.5 sm:gap-5 md:gap-6 lg:gap-8">
-            {PRICE_TIERS_GIVA.map((tier) => (
-              <Link
-                key={tier.id}
-                href={tier.href}
-                prefetch={true}
-                className={`group relative rounded-xl sm:rounded-2xl p-4 sm:p-6 md:p-7 lg:p-9 bg-gradient-to-b ${tier.cardBg} border ${tier.borderColor} shadow-md hover:shadow-2xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col justify-between min-h-[130px] sm:min-h-[180px] md:min-h-[250px] lg:min-h-[290px]`}
-              >
-                <div>
-                  {/* Top Bar with Tagline & Badge (Flex layout prevents overlapping on all screen widths) */}
-                  <div className="flex items-center justify-between gap-2 mb-2 sm:mb-3">
-                    <span
-                      className={`text-[11px] sm:text-xs md:text-sm font-bold tracking-wider uppercase truncate ${tier.taglineColor}`}
-                    >
-                      {tier.tagline}
-                    </span>
-                    {tier.badge && (
-                      <span
-                        className={`text-[9px] sm:text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 shadow-xs ${
-                          tier.id === "premium-gifts"
-                            ? "bg-[#430F22] text-[#F8F5EF] border border-[#C6A66B]/50"
-                            : "bg-[#C6A66B] text-[#430F22]"
-                        }`}
-                      >
-                        {tier.badge}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Price / Label Heading - Replaced normal text with custom high-res campaign graphics */}
-                  <h3 className="sr-only">{tier.label}</h3>
-                  <div className="relative w-full aspect-[1024/478] rounded-xl sm:rounded-2xl overflow-hidden my-2 sm:my-3 shadow-md border border-white/10 group-hover:border-[#C6A66B]/50 transition-all">
-                    <ShriviImage
-                      src={tier.image}
-                      alt={tier.label}
-                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
-                    />
-                  </div>
-
-                  {/* Supporting subtitle */}
-                  {tier.subtitle && (
-                    <p
-                      className={`text-xs sm:text-sm mt-1.5 sm:mt-2.5 leading-relaxed ${tier.textColor} opacity-80`}
-                    >
-                      {tier.subtitle}
-                    </p>
-                  )}
-                </div>
-
-                {/* Touch-Friendly CTA Button */}
-                <div className="flex items-center justify-between pt-3 sm:pt-4 mt-3 sm:mt-4 border-t border-current/15">
-                  <span
-                    className={`text-xs sm:text-sm font-bold uppercase tracking-wider transition-colors ${tier.btnClass}`}
-                  >
-                    {tier.cta}
-                  </span>
-                  <div
-                    className={`w-7 h-7 sm:w-8 sm:h-8 rounded-full flex items-center justify-center transition-all ${tier.btnCircle}`}
-                  >
-                    <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-0.5 transition-transform" />
-                  </div>
-                </div>
-              </Link>
-            ))}
-          </div>
+        {/* 3 Simple Image Buttons (Under 1499, Under 1999, Premium Gifts) */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-3.5 md:gap-5 lg:gap-6">
+          {PRICE_TIERS_GIVA.map((tier) => (
+            <Link
+              key={tier.id}
+              href={tier.href}
+              prefetch={true}
+              className="group block relative rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-lg hover:-translate-y-1 transition-all duration-300"
+            >
+              <span className="sr-only">{tier.label}</span>
+              <ShriviImage
+                src={tier.image}
+                alt={tier.label}
+                className="w-full h-auto object-cover rounded-xl sm:rounded-2xl group-hover:scale-[1.02] transition-transform duration-300"
+              />
+            </Link>
+          ))}
         </div>
       </section>
 
