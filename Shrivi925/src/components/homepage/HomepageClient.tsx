@@ -401,25 +401,20 @@ export function HomepageClient() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 md:gap-6">
           {SHOP_BY_COLOUR.map((tone) => (
             <Link
               key={tone.label}
               href={tone.href}
               prefetch={true}
-              className="bg-surface rounded-xl p-4 border border-outline hover:border-primary shadow-sm hover:shadow-md transition-all group flex items-center gap-3"
+              className="group relative block overflow-hidden rounded-2xl bg-white border border-neutral-200/70 hover:border-[#430F22]/40 shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
             >
-              <div
-                className="w-10 h-10 rounded-full border border-black/10 shadow-inner flex-shrink-0"
-                style={{ backgroundColor: tone.colorHex }}
-              />
-              <div>
-                <h3 className="text-xs sm:text-sm font-semibold text-on-surface group-hover:text-primary transition-colors leading-tight">
-                  {tone.label}
-                </h3>
-                <span className="text-[11px] text-on-surface-variant block mt-0.5">
-                  {tone.subtitle}
-                </span>
+              <div className="relative w-full aspect-[500/461] overflow-hidden bg-white">
+                <ShriviImage
+                  src={tone.image}
+                  alt={`Shop ${tone.label} Jewellery`}
+                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                />
               </div>
             </Link>
           ))}

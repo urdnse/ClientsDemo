@@ -53,6 +53,12 @@ export const STITCH_IMAGES = {
   giftTierUnder1999: "/images/campaigns/gift-under-1999.jpg",
   giftTierPremium: "/images/campaigns/gift-premium.jpg",
 
+  // Shop by Colour / Finish Graphics
+  colorPureSilver: "/images/campaigns/color-pure-silver.jpg",
+  colorGoldPlated: "/images/campaigns/color-gold-plated.jpg",
+  colorRoseGold: "/images/campaigns/color-rose-gold.jpg",
+  colorOxidisedSilver: "/images/campaigns/color-oxidised-silver.jpg",
+
   // Promotional Banners
   bannerFestive: "/images/demo/banner-festive.jpg",
   bannerArtOfGifting: "/images/demo/banner-art-of-gifting.jpg",

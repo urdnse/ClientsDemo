@@ -424,30 +424,30 @@ export const PRICE_TIERS = [
 // Metal Purity Swatches (Inspired by GIVA's "Shop by Colour")
 export const SHOP_BY_COLOUR = [
   {
-    label: "925 Sterling Silver",
+    label: "Pure 925 Silver",
     subtitle: "Luminous classic finish",
-    image: STITCH_IMAGES.catRings,
+    image: STITCH_IMAGES.colorPureSilver,
     href: "/collections?colour=Silver",
     colorHex: "#E5E7EB",
   },
   {
-    label: "18K Rose Gold Plated",
-    subtitle: "Warm blush romantic sheen",
-    image: STITCH_IMAGES.heartPendant,
-    href: "/collections?colour=Rose+Gold",
-    colorHex: "#F3C5BA",
-  },
-  {
-    label: "18K Gold Plated",
+    label: "Gold Plated",
     subtitle: "Regal warm golden glow",
-    image: STITCH_IMAGES.anniversaryGifts,
+    image: STITCH_IMAGES.colorGoldPlated,
     href: "/collections?colour=Gold+Plated",
     colorHex: "#E8C872",
   },
   {
+    label: "Rose Gold Plated",
+    subtitle: "Warm blush romantic sheen",
+    image: STITCH_IMAGES.colorRoseGold,
+    href: "/collections?colour=Rose+Gold",
+    colorHex: "#F3C5BA",
+  },
+  {
     label: "Oxidised Silver",
     subtitle: "Artisanal bohemian depth",
-    image: STITCH_IMAGES.catAnklets,
+    image: STITCH_IMAGES.colorOxidisedSilver,
     href: "/collections?colour=Minimal",
     colorHex: "#6B7280",
   },
