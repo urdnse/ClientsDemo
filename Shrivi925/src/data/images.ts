@@ -60,4 +60,13 @@ export const STITCH_IMAGES = {
   prodHoverModel1: "/images/demo/prod-hover-model1.jpg",
   prodHoverModel2: "/images/demo/prod-hover-model2.jpg",
   prodHoverModel3: "/images/demo/prod-hover-model3.jpg",
+
+  // Wedding Season Campaign (Mobile-Exclusive Edit)
+  weddingPoster: "/images/campaigns/wedding-season-poster.jpg",
+  weddingHaldi: "/images/campaigns/portrait-haldi.jpg",
+  weddingSangeet: "/images/campaigns/portrait-sangeet.jpg",
+  weddingMehndi: "/images/campaigns/portrait-mehndi.jpg",
+  weddingBride: "/images/campaigns/portrait-gifts-for-bride.jpg",
+  weddingGroom: "/images/campaigns/portrait-gifts-for-groom.jpg",
+  weddingCouple: "/images/campaigns/portrait-couple-gifts.jpg",
 } as const;

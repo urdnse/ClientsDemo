@@ -31,6 +31,7 @@ import { STITCH_IMAGES } from "@/data/images";
 import { ProductCard } from "@/components/products/ProductCard";
 import { ShriviImage } from "@/components/ui/ShriviImage";
 import { useStore } from "@/context/StoreContext";
+import { MobileWeddingCampaign } from "./MobileWeddingCampaign";
 
 const HERO_SLIDES = [
   {
@@ -315,6 +316,12 @@ export function HomepageClient() {
           </div>
         </div>
       </section>
+
+      {/* =========================================================================
+          MOBILE-EXCLUSIVE: THE SHRIVI WEDDING SEASON EDIT (PHASE 1-6)
+          Strictly hidden on tablet & desktop (md:hidden)
+      ========================================================================= */}
+      <MobileWeddingCampaign />
 
       {/* =========================================================================
           SECTION 3: INTERACTIVE INSTANT COUPON STRIP (COMPACT SLIM BAR)

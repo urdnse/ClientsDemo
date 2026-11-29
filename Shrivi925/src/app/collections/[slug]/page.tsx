@@ -17,6 +17,8 @@ export async function generateStaticParams() {
     { slug: "anklets" },
     { slug: "men" },
     { slug: "kids" },
+    { slug: "gifts-for-her" },
+    { slug: "gifts-for-him" },
     { slug: "all" },
   ];
 }
@@ -45,6 +47,8 @@ export default async function DynamicCollectionPage({
     "anklets",
     "men",
     "kids",
+    "gifts-for-her",
+    "gifts-for-him",
     "all",
   ];
 

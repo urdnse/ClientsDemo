@@ -30,6 +30,9 @@ type SortOption =
 
 interface CollectionClientProps {
   categorySlug?: string;
+  weddingOccasion?: string;
+  customTitle?: string;
+  customDescription?: string;
 }
 
 // Quick filter chips for specific collections (Inspired by GIVA)
@@ -47,6 +50,52 @@ const QUICK_CHIPS_RINGS = [
   { label: "Under ₹1,999", filterKey: "price", value: "under-1999" },
 ];
 
+const QUICK_CHIPS_HALDI = [
+  { label: "All Haldi Jewellery", filterKey: "type", value: "all" },
+  { label: "18K Gold Plated", filterKey: "colour", value: "Gold Plated" },
+  { label: "Floral & Lotus", filterKey: "type", value: "floral" },
+  { label: "Solitaire Sparkle", filterKey: "type", value: "solitaire" },
+  { label: "Under ₹1,499", filterKey: "price", value: "under-1499" },
+  { label: "Under ₹1,999", filterKey: "price", value: "under-1999" },
+];
+
+const QUICK_CHIPS_SANGEET = [
+  { label: "All Sangeet Jewellery", filterKey: "type", value: "all" },
+  { label: "Rose Gold Glamour", filterKey: "colour", value: "Rose Gold" },
+  { label: "Cocktail Rings", filterKey: "type", value: "solitaire" },
+  { label: "Under ₹1,999", filterKey: "price", value: "under-1999" },
+  { label: "Bestsellers", filterKey: "special", value: "bestsellers" },
+];
+
+const QUICK_CHIPS_MEHNDI = [
+  { label: "All Mehndi Jewellery", filterKey: "type", value: "all" },
+  { label: "Floral Studs", filterKey: "type", value: "floral" },
+  { label: "Adjustable Bands", filterKey: "type", value: "adjustable" },
+  { label: "Under ₹1,499", filterKey: "price", value: "under-1499" },
+  { label: "Pure 925 Silver", filterKey: "colour", value: "Silver" },
+];
+
+const QUICK_CHIPS_BRIDE = [
+  { label: "All Bridal Gifts", filterKey: "type", value: "all" },
+  { label: "Solitaire Rings", filterKey: "type", value: "solitaire" },
+  { label: "Rose Gold Heirlooms", filterKey: "colour", value: "Rose Gold" },
+  { label: "Under ₹2,499", filterKey: "price", value: "2000-2999" },
+];
+
+const QUICK_CHIPS_GROOM = [
+  { label: "All Groom Gifts", filterKey: "type", value: "all" },
+  { label: "Silver Bands", filterKey: "type", value: "band" },
+  { label: "Signet Rings", filterKey: "type", value: "signet" },
+  { label: "Under ₹2,999", filterKey: "price", value: "2000-2999" },
+];
+
+const QUICK_CHIPS_COUPLE = [
+  { label: "All Couple Gifts", filterKey: "type", value: "all" },
+  { label: "Matching Bands (Pair)", filterKey: "type", value: "couple" },
+  { label: "Adjustable Size", filterKey: "type", value: "adjustable" },
+  { label: "Under ₹2,999", filterKey: "price", value: "2000-2999" },
+];
+
 const QUICK_CHIPS_DEFAULT = [
   { label: "All Jewellery", filterKey: "type", value: "all" },
   { label: "Bestsellers", filterKey: "special", value: "bestsellers" },
@@ -60,7 +109,12 @@ const QUICK_CHIPS_DEFAULT = [
   { label: "Party Wear", filterKey: "occasion", value: "Party" },
 ];
 
-export function CollectionClient({ categorySlug }: CollectionClientProps) {
+export function CollectionClient({
+  categorySlug,
+  weddingOccasion,
+  customTitle,
+  customDescription,
+}: CollectionClientProps) {
   const searchParams = useSearchParams();
 
   const urlCategory = categorySlug || searchParams.get("category") || "all";
@@ -93,14 +147,62 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
   };
 
   const currentCategoryObj = CATEGORIES.find((c) => c.slug === selectedCategory);
-  const categoryTitle =
-    selectedCategory === "all"
-      ? "All 925 Silver Jewellery"
-      : currentCategoryObj?.name || selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1);
+
+  // Dynamic Header Title & Breadcrumb Details
+  let categoryTitle = customTitle || "All 925 Silver Jewellery";
+  let breadcrumbCategory = "Jewellery";
+  let breadcrumbHref = "/collections";
+  let breadcrumbSubCategory: string | null = null;
+  let categorySubtitle =
+    customDescription ||
+    "Authentic 925 Sterling Silver · BIS Hallmark Certified · Free Insured Shipping";
+
+  if (weddingOccasion) {
+    breadcrumbCategory = "Wedding Edit";
+    breadcrumbHref = "/#wedding-season";
+    if (weddingOccasion === "haldi") {
+      categoryTitle = "Haldi Wedding Jewellery";
+      breadcrumbSubCategory = "Haldi";
+      categorySubtitle = "Luminous gold-plated & solitaire accents to celebrate auspicious beginnings.";
+    } else if (weddingOccasion === "sangeet") {
+      categoryTitle = "Sangeet Wedding Jewellery";
+      breadcrumbSubCategory = "Sangeet";
+      categorySubtitle = "High-sparkle cocktail rings, statement hoops, and evening celebration sets.";
+    } else if (weddingOccasion === "mehndi") {
+      categoryTitle = "Mehndi Wedding Jewellery";
+      breadcrumbSubCategory = "Mehndi";
+      categorySubtitle = "Delicate floral studs, lotus motifs, and payal anklets complementing henna hands.";
+    } else if (weddingOccasion === "gifts-for-bride") {
+      categoryTitle = "Wedding Gifts for Bride";
+      breadcrumbSubCategory = "Gifts for Bride";
+      categorySubtitle = "Pure 925 sterling silver bridal necklaces, sparkling solitaires, and keepsake sets.";
+    } else if (weddingOccasion === "gifts-for-groom") {
+      categoryTitle = "Wedding Gifts for Groom";
+      breadcrumbSubCategory = "Gifts for Groom";
+      categorySubtitle = "Solid silver signet rings, bold Cuban link chains, and modern architectural bands.";
+    } else if (weddingOccasion === "couple-gifts") {
+      categoryTitle = "Wedding Couple Gifts";
+      breadcrumbSubCategory = "Couple Gifts";
+      categorySubtitle = "Matching his-and-hers couple bands and coordinated wedding celebration keepsakes.";
+    }
+  } else if (categorySlug === "gifts-for-her") {
+    categoryTitle = "Wedding Gifts for Her";
+    breadcrumbSubCategory = "Gifts for Her";
+    categorySubtitle = "Handcrafted solitaires, pendants, and drops presented in luxury gift packaging.";
+  } else if (categorySlug === "gifts-for-him") {
+    categoryTitle = "Wedding Gifts for Him";
+    breadcrumbSubCategory = "Gifts for Him";
+    categorySubtitle = "Masculine 925 silver chains, signet crest rings, and textured cuffs for the groom.";
+  } else if (selectedCategory !== "all") {
+    categoryTitle =
+      currentCategoryObj?.name ||
+      selectedCategory.charAt(0).toUpperCase() + selectedCategory.slice(1);
+    breadcrumbSubCategory = categoryTitle;
+  }
 
   // Active filter count calculation
   const activeFiltersCount = [
-    selectedCategory !== "all" && !categorySlug ? 1 : 0,
+    selectedCategory !== "all" && !categorySlug && !weddingOccasion ? 1 : 0,
     selectedType !== "all" ? 1 : 0,
     selectedOccasion !== "all" ? 1 : 0,
     selectedColour !== "all" ? 1 : 0,
@@ -109,7 +211,7 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
   ].reduce((a, b) => a + b, 0);
 
   const resetAllFilters = () => {
-    if (!categorySlug) setSelectedCategory("all");
+    if (!categorySlug && !weddingOccasion) setSelectedCategory("all");
     setSelectedType("all");
     setSelectedOccasion("all");
     setSelectedColour("all");
@@ -140,8 +242,73 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
   const filteredProducts = useMemo(() => {
     let list = [...PRODUCTS];
 
-    // Filter by Category
-    if (selectedCategory !== "all") {
+    // Wedding Occasion filtering
+    if (weddingOccasion) {
+      if (weddingOccasion === "haldi") {
+        list = list.filter(
+          (p) =>
+            p.colourTags?.includes("Gold Plated") ||
+            p.occasions?.includes("Festive") ||
+            p.occasions?.includes("Wedding") ||
+            p.name.toLowerCase().includes("gold") ||
+            p.name.toLowerCase().includes("lotus")
+        );
+      } else if (weddingOccasion === "sangeet") {
+        list = list.filter(
+          (p) =>
+            p.occasions?.includes("Party") ||
+            p.occasions?.includes("Festive") ||
+            p.colourTags?.includes("Statement") ||
+            p.name.toLowerCase().includes("hoops") ||
+            p.name.toLowerCase().includes("halo") ||
+            p.name.toLowerCase().includes("vanki")
+        );
+      } else if (weddingOccasion === "mehndi") {
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes("floral") ||
+            p.name.toLowerCase().includes("lotus") ||
+            p.category === "anklets" ||
+            p.category === "bracelets"
+        );
+      } else if (weddingOccasion === "gifts-for-bride") {
+        list = list.filter(
+          (p) =>
+            p.occasions?.includes("Gifts for Her") ||
+            p.occasions?.includes("Wedding") ||
+            p.category === "necklaces" ||
+            p.name.toLowerCase().includes("solitaire")
+        );
+      } else if (weddingOccasion === "gifts-for-groom") {
+        list = list.filter(
+          (p) =>
+            p.category === "men" ||
+            p.occasions?.includes("Gifts for Him") ||
+            p.name.toLowerCase().includes("men")
+        );
+      } else if (weddingOccasion === "couple-gifts") {
+        list = list.filter(
+          (p) =>
+            p.name.toLowerCase().includes("couple") ||
+            (p.name.toLowerCase().includes("ring") && p.occasions?.includes("Wedding")) ||
+            p.occasions?.includes("Wedding")
+        );
+      }
+    } else if (categorySlug === "gifts-for-her") {
+      list = list.filter(
+        (p) =>
+          p.occasions?.includes("Gifts for Her") ||
+          p.occasions?.includes("Wedding") ||
+          p.category !== "men"
+      );
+    } else if (categorySlug === "gifts-for-him") {
+      list = list.filter(
+        (p) =>
+          p.category === "men" ||
+          p.occasions?.includes("Gifts for Him") ||
+          p.name.toLowerCase().includes("men")
+      );
+    } else if (selectedCategory !== "all") {
       list = list.filter((p) => p.category === selectedCategory);
     }
 
@@ -179,6 +346,8 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
             p.name.toLowerCase().includes("couple") ||
             p.badge?.toLowerCase().includes("couple")
         );
+      } else if (selectedType === "signet") {
+        list = list.filter((p) => p.name.toLowerCase().includes("signet"));
       }
     }
 
@@ -244,6 +413,8 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
 
     return list;
   }, [
+    weddingOccasion,
+    categorySlug,
     selectedCategory,
     selectedType,
     selectedColour,
@@ -253,8 +424,14 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
     sortBy,
   ]);
 
-  const quickChips =
-    selectedCategory === "rings" ? QUICK_CHIPS_RINGS : QUICK_CHIPS_DEFAULT;
+  let quickChips = QUICK_CHIPS_DEFAULT;
+  if (weddingOccasion === "haldi") quickChips = QUICK_CHIPS_HALDI;
+  else if (weddingOccasion === "sangeet") quickChips = QUICK_CHIPS_SANGEET;
+  else if (weddingOccasion === "mehndi") quickChips = QUICK_CHIPS_MEHNDI;
+  else if (weddingOccasion === "gifts-for-bride") quickChips = QUICK_CHIPS_BRIDE;
+  else if (weddingOccasion === "gifts-for-groom") quickChips = QUICK_CHIPS_GROOM;
+  else if (weddingOccasion === "couple-gifts") quickChips = QUICK_CHIPS_COUPLE;
+  else if (selectedCategory === "rings") quickChips = QUICK_CHIPS_RINGS;
 
   return (
     <div className="bg-[#FAF8F5] min-h-screen text-[#292522]">
@@ -277,29 +454,34 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
             Home
           </Link>
           <ChevronRight className="w-3 h-3 text-neutral-400" />
-          <Link href="/collections" className="hover:text-[#430F22] transition-colors">
-            Jewellery
+          <Link href={breadcrumbHref} className="hover:text-[#430F22] transition-colors">
+            {breadcrumbCategory}
           </Link>
-          <ChevronRight className="w-3 h-3 text-neutral-400" />
-          <span className="text-[#292522] font-medium capitalize">
-            {categoryTitle}
-          </span>
+          {breadcrumbSubCategory && (
+            <>
+              <ChevronRight className="w-3 h-3 text-neutral-400" />
+              <span className="text-[#292522] font-medium capitalize">
+                {breadcrumbSubCategory}
+              </span>
+            </>
+          )}
         </nav>
 
         {/* 3. Collection Header Title & Total Designs Count */}
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-neutral-200/80">
-          <div className="flex items-baseline gap-2.5">
-            <h1 className="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-[#430F22] tracking-tight">
-              {categoryTitle}
-            </h1>
-            <span className="text-xs sm:text-sm text-neutral-500 font-medium">
-              ({filteredProducts.length} {filteredProducts.length === 1 ? "design" : "designs"})
-            </span>
+          <div className="flex flex-col gap-1">
+            <div className="flex items-baseline gap-2.5">
+              <h1 className="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-[#430F22] tracking-tight">
+                {categoryTitle}
+              </h1>
+              <span className="text-xs sm:text-sm text-neutral-500 font-medium">
+                ({filteredProducts.length} {filteredProducts.length === 1 ? "design" : "designs"})
+              </span>
+            </div>
+            <p className="text-xs text-neutral-600">
+              {categorySubtitle}
+            </p>
           </div>
-
-          <p className="text-xs text-neutral-600 hidden md:block">
-            Authentic 925 Sterling Silver · BIS Hallmark Certified · Free Insured Shipping
-          </p>
         </div>
 
         {/* 4. Horizontal Quick Filter Chips (Pill Buttons - Exact GIVA feature) */}

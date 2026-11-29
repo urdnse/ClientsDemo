@@ -488,3 +488,86 @@ export const CUSTOMER_REVIEWS = [
     date: "23 Nov 2026",
   },
 ];
+
+// SHRIVI Wedding Season Campaign Categories (Mobile-Exclusive Edit)
+export const WEDDING_CATEGORIES = [
+  {
+    id: "haldi",
+    title: "Haldi",
+    subtitle: "Golden Glow",
+    href: "/collections/wedding/haldi",
+    image: STITCH_IMAGES.weddingHaldi,
+    description: "Luminous gold-plated & solitaire accents to celebrate auspicious beginnings.",
+  },
+  {
+    id: "sangeet",
+    title: "Sangeet",
+    subtitle: "Glitter & Shine",
+    href: "/collections/wedding/sangeet",
+    image: STITCH_IMAGES.weddingSangeet,
+    description: "High-sparkle cocktail rings, hoops, and statement pieces for dancing the night away.",
+  },
+  {
+    id: "mehndi",
+    title: "Mehndi",
+    subtitle: "Floral Grace",
+    href: "/collections/wedding/mehndi",
+    image: STITCH_IMAGES.weddingMehndi,
+    description: "Delicate floral studs, lotus motifs, and payal anklets complementing henna hands.",
+  },
+  {
+    id: "gifts-for-bride",
+    title: "Gifts for Bride",
+    subtitle: "Bridal Heirlooms",
+    href: "/collections/wedding/gifts-for-bride",
+    image: STITCH_IMAGES.weddingBride,
+    description: "Pure 925 sterling silver bridal necklaces, sparkling solitaires, and keepsake sets.",
+  },
+  {
+    id: "gifts-for-groom",
+    title: "Gifts for Groom",
+    subtitle: "Regal Distinction",
+    href: "/collections/wedding/gifts-for-groom",
+    image: STITCH_IMAGES.weddingGroom,
+    description: "Solid silver signet rings, bold Cuban link chains, and modern architectural cuffs.",
+  },
+  {
+    id: "couple-gifts",
+    title: "Couple Gifts",
+    subtitle: "Forever Bond",
+    href: "/collections/wedding/couple-gifts",
+    image: STITCH_IMAGES.weddingCouple,
+    description: "Matching his-and-hers couple bands and coordinated wedding celebration keepsakes.",
+  },
+];
+
+// Wedding Gifts Promotional Cards (Phase 6)
+export const WEDDING_GIFTS_COLLECTION = [
+  {
+    id: "gifts-for-her",
+    title: "Gifts for Her",
+    tagline: "Solitaires, Drops & Chains",
+    href: "/collections/gifts-for-her",
+    image: STITCH_IMAGES.weddingBride,
+    cta: "Shop for Her",
+    bgGradient: "from-[#430F22] to-[#601732]",
+  },
+  {
+    id: "gifts-for-him",
+    title: "Gifts for Him",
+    tagline: "Chains, Cuffs & Signets",
+    href: "/collections/gifts-for-him",
+    image: STITCH_IMAGES.weddingGroom,
+    cta: "Shop for Him",
+    bgGradient: "from-[#292522] to-[#430F22]",
+  },
+  {
+    id: "couple-gifts",
+    title: "Couple Gifts",
+    tagline: "Matching Sets & Keepsakes",
+    href: "/collections/wedding/couple-gifts",
+    image: STITCH_IMAGES.weddingCouple,
+    cta: "Shop Couple",
+    bgGradient: "from-[#430F22] via-[#5C142E] to-[#2B0815]",
+  },
+];
