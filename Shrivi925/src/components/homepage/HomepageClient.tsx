@@ -366,12 +366,15 @@ export function HomepageClient() {
                     )}
                   </div>
 
-                  {/* Price / Label Heading */}
-                  <h3
-                    className={`font-display text-2xl sm:text-3xl md:text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight leading-tight ${tier.textColor}`}
-                  >
-                    {tier.label}
-                  </h3>
+                  {/* Price / Label Heading - Replaced normal text with custom high-res campaign graphics */}
+                  <h3 className="sr-only">{tier.label}</h3>
+                  <div className="relative w-full aspect-[1024/478] rounded-xl sm:rounded-2xl overflow-hidden my-2 sm:my-3 shadow-md border border-white/10 group-hover:border-[#C6A66B]/50 transition-all">
+                    <ShriviImage
+                      src={tier.image}
+                      alt={tier.label}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                    />
+                  </div>
 
                   {/* Supporting subtitle */}
                   {tier.subtitle && (

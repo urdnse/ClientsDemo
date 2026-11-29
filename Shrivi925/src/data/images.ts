@@ -48,6 +48,11 @@ export const STITCH_IMAGES = {
   bondHusband: "/images/demo/bond-husband.jpg",
   bondBrother: "/images/demo/bond-brother.jpg",
 
+  // Gifting Price Tier Banners
+  giftTierUnder1499: "/images/campaigns/gift-under-1499.jpg",
+  giftTierUnder1999: "/images/campaigns/gift-under-1999.jpg",
+  giftTierPremium: "/images/campaigns/gift-premium.jpg",
+
   // Promotional Banners
   bannerFestive: "/images/demo/banner-festive.jpg",
   bannerArtOfGifting: "/images/demo/banner-art-of-gifting.jpg",
