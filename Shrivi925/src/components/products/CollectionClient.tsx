@@ -289,7 +289,7 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
         {/* 3. Collection Header Title & Total Designs Count */}
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-3 border-b border-neutral-200/80">
           <div className="flex items-baseline gap-2.5">
-            <h1 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#430F22] tracking-tight">
+            <h1 className="font-headline text-2xl sm:text-3xl lg:text-4xl font-bold text-[#430F22] tracking-tight">
               {categoryTitle}
             </h1>
             <span className="text-xs sm:text-sm text-neutral-500 font-medium">
@@ -319,11 +319,10 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                   key={`${chip.label}-${idx}`}
                   type="button"
                   onClick={() => handleChipClick(chip)}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all duration-200 whitespace-nowrap border ${
-                    isActive
-                      ? "bg-[#430F22] text-[#F8F5EF] border-[#430F22] shadow-sm"
-                      : "bg-white text-neutral-700 border-neutral-300 hover:border-[#430F22] hover:text-[#430F22]"
-                  }`}
+                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium tracking-wide transition-all duration-200 whitespace-nowrap border ${isActive
+                    ? "bg-[#430F22] text-[#F8F5EF] border-[#430F22] shadow-sm"
+                    : "bg-white text-neutral-700 border-neutral-300 hover:border-[#430F22] hover:text-[#430F22]"
+                    }`}
                 >
                   {chip.label}
                 </button>
@@ -422,9 +421,8 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                 >
                   <span>Category</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      openSections.category ? "rotate-180" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${openSections.category ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
                 {openSections.category && (
@@ -432,11 +430,10 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                     <button
                       type="button"
                       onClick={() => setSelectedCategory("all")}
-                      className={`block w-full text-left py-1 px-2 rounded transition-colors ${
-                        selectedCategory === "all"
-                          ? "bg-[#430F22] text-white font-medium"
-                          : "text-neutral-700 hover:bg-neutral-100"
-                      }`}
+                      className={`block w-full text-left py-1 px-2 rounded transition-colors ${selectedCategory === "all"
+                        ? "bg-[#430F22] text-white font-medium"
+                        : "text-neutral-700 hover:bg-neutral-100"
+                        }`}
                     >
                       All Categories
                     </button>
@@ -445,11 +442,10 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                         key={cat.slug}
                         type="button"
                         onClick={() => setSelectedCategory(cat.slug)}
-                        className={`block w-full text-left py-1 px-2 rounded transition-colors ${
-                          selectedCategory === cat.slug
-                            ? "bg-[#430F22] text-white font-medium"
-                            : "text-neutral-700 hover:bg-neutral-100"
-                        }`}
+                        className={`block w-full text-left py-1 px-2 rounded transition-colors ${selectedCategory === cat.slug
+                          ? "bg-[#430F22] text-white font-medium"
+                          : "text-neutral-700 hover:bg-neutral-100"
+                          }`}
                       >
                         {cat.name}
                       </button>
@@ -467,9 +463,8 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                 >
                   <span>Price Range</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      openSections.price ? "rotate-180" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${openSections.price ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
                 {openSections.price && (
@@ -508,9 +503,8 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                 >
                   <span>Metal &amp; Tone</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      openSections.metal ? "rotate-180" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${openSections.metal ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
                 {openSections.metal && (
@@ -548,9 +542,8 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                 >
                   <span>Occasion</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      openSections.occasion ? "rotate-180" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${openSections.occasion ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
                 {openSections.occasion && (
@@ -590,9 +583,8 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                 >
                   <span>Gender</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                      openSections.gender ? "rotate-180" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${openSections.gender ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
                 {openSections.gender && (
@@ -627,7 +619,7 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
             {filteredProducts.length === 0 ? (
               <div className="bg-white rounded-lg border border-neutral-200 p-12 text-center my-6">
                 <Tag className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
-                <h3 className="text-lg font-serif text-[#430F22]">
+                <h3 className="text-lg font-headline font-bold text-[#430F22]">
                   No matching jewellery designs found
                 </h3>
                 <p className="text-xs text-neutral-500 mt-1 max-w-sm mx-auto">
@@ -728,11 +720,10 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                   <button
                     type="button"
                     onClick={() => setSelectedCategory("all")}
-                    className={`block w-full text-left py-1.5 px-2 rounded ${
-                      selectedCategory === "all"
-                        ? "bg-[#430F22] text-white font-medium"
-                        : "text-neutral-700"
-                    }`}
+                    className={`block w-full text-left py-1.5 px-2 rounded ${selectedCategory === "all"
+                      ? "bg-[#430F22] text-white font-medium"
+                      : "text-neutral-700"
+                      }`}
                   >
                     All Categories
                   </button>
@@ -741,11 +732,10 @@ export function CollectionClient({ categorySlug }: CollectionClientProps) {
                       key={c.slug}
                       type="button"
                       onClick={() => setSelectedCategory(c.slug)}
-                      className={`block w-full text-left py-1.5 px-2 rounded ${
-                        selectedCategory === c.slug
-                          ? "bg-[#430F22] text-white font-medium"
-                          : "text-neutral-700"
-                      }`}
+                      className={`block w-full text-left py-1.5 px-2 rounded ${selectedCategory === c.slug
+                        ? "bg-[#430F22] text-white font-medium"
+                        : "text-neutral-700"
+                        }`}
                     >
                       {c.name}
                     </button>

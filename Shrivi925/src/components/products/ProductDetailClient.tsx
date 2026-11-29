@@ -177,11 +177,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   key={`${img}-${idx}`}
                   type="button"
                   onClick={() => setSelectedImage(img)}
-                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden border-2 transition-all shrink-0 bg-white ${
-                    selectedImage === img
-                      ? "border-[#430F22] shadow-sm"
-                      : "border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100"
-                  }`}
+                  className={`w-16 h-16 sm:w-20 sm:h-20 rounded-md overflow-hidden border-2 transition-all shrink-0 bg-white ${selectedImage === img
+                    ? "border-[#430F22] shadow-sm"
+                    : "border-neutral-200 hover:border-neutral-400 opacity-75 hover:opacity-100"
+                    }`}
                 >
                   <ShriviImage
                     src={img}
@@ -210,11 +209,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <button
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
-                className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200 flex items-center justify-center transition-all shadow-sm ${
-                  wishlisted
-                    ? "text-[#430F22] bg-[#430F22]/10 border-[#430F22]"
-                    : "text-neutral-600 hover:text-[#430F22]"
-                }`}
+                className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200 flex items-center justify-center transition-all shadow-sm ${wishlisted
+                  ? "text-[#430F22] bg-[#430F22]/10 border-[#430F22]"
+                  : "text-neutral-600 hover:text-[#430F22]"
+                  }`}
               >
                 <Heart
                   className="w-4 h-4"
@@ -240,7 +238,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 )}
               </div>
 
-              <h1 className="font-serif text-2xl sm:text-3xl text-[#292522] font-normal leading-tight">
+              <h1 className="font-headline text-2xl sm:text-3xl text-[#292522] font-bold leading-tight">
                 {product.name}
               </h1>
 
@@ -328,11 +326,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                     key={finish}
                     type="button"
                     onClick={() => setSelectedFinish(finish)}
-                    className={`px-3 py-1.5 rounded border text-xs font-medium transition-all ${
-                      selectedFinish === finish
-                        ? "border-[#430F22] bg-[#430F22] text-white shadow-2xs"
-                        : "border-neutral-300 bg-white text-neutral-700 hover:border-[#430F22]"
-                    }`}
+                    className={`px-3 py-1.5 rounded border text-xs font-medium transition-all ${selectedFinish === finish
+                      ? "border-[#430F22] bg-[#430F22] text-white shadow-2xs"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-[#430F22]"
+                      }`}
                   >
                     {finish}
                   </button>
@@ -363,11 +360,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                       key={size}
                       type="button"
                       onClick={() => setSelectedSize(size)}
-                      className={`px-3.5 py-1.5 rounded border text-xs font-medium transition-all ${
-                        selectedSize === size
-                          ? "border-[#430F22] bg-[#430F22] text-white shadow-2xs"
-                          : "border-neutral-300 bg-white text-neutral-700 hover:border-[#430F22]"
-                      }`}
+                      className={`px-3.5 py-1.5 rounded border text-xs font-medium transition-all ${selectedSize === size
+                        ? "border-[#430F22] bg-[#430F22] text-white shadow-2xs"
+                        : "border-neutral-300 bg-white text-neutral-700 hover:border-[#430F22]"
+                        }`}
                     >
                       {size}
                     </button>
@@ -407,11 +403,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className={`w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider transition-all duration-200 border-2 ${
-                  justAdded
-                    ? "bg-emerald-700 border-emerald-700 text-white"
-                    : "border-[#430F22] bg-white text-[#430F22] hover:bg-[#430F22]/5"
-                }`}
+                className={`w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider transition-all duration-200 border-2 ${justAdded
+                  ? "bg-emerald-700 border-emerald-700 text-white"
+                  : "border-[#430F22] bg-white text-[#430F22] hover:bg-[#430F22]/5"
+                  }`}
               >
                 {justAdded ? "Added to Bag ✓" : "Add to Cart"}
               </button>
@@ -501,9 +496,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   >
                     <span>{acc.title}</span>
                     <ChevronDown
-                      className={`w-4 h-4 transition-transform duration-200 ${
-                        openAccordions[acc.id] ? "rotate-180" : ""
-                      }`}
+                      className={`w-4 h-4 transition-transform duration-200 ${openAccordions[acc.id] ? "rotate-180" : ""
+                        }`}
                     />
                   </button>
                   {openAccordions[acc.id] && (
@@ -522,7 +516,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           <div className="mt-16 pt-8 border-t border-neutral-200">
             <div className="flex items-baseline justify-between mb-6">
               <div>
-                <h2 className="font-serif text-2xl sm:text-3xl text-[#430F22]">
+                <h2 className="font-headline text-2xl sm:text-3xl font-bold text-[#430F22]">
                   Complete the Look
                 </h2>
                 <p className="text-xs text-neutral-500 mt-1">
@@ -557,7 +551,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             >
               <X className="w-5 h-5" />
             </button>
-            <h3 className="font-serif text-xl text-[#430F22] mb-2">
+            <h3 className="font-headline text-xl font-bold text-[#430F22] mb-2">
               Ring Sizing Guide
             </h3>
             <p className="text-xs text-neutral-600 mb-4 leading-relaxed">

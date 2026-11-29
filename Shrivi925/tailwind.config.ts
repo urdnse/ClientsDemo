@@ -56,11 +56,13 @@ const config: Config = {
         section: "80px",
       },
       fontFamily: {
-        display: ['"Cormorant Garamond"', "serif"],
-        headline: ['"Cormorant Garamond"', "serif"],
-        title: ['"DM Sans"', "sans-serif"],
-        body: ['"DM Sans"', "sans-serif"],
-        label: ['"DM Sans"', "sans-serif"],
+        sans: ['"Lato"', "sans-serif"],
+        display: ['"Lato"', "sans-serif"],
+        headline: ['"Lato"', "sans-serif"],
+        title: ['"Lato"', "sans-serif"],
+        body: ['"Lato"', "sans-serif"],
+        label: ['"Lato"', "sans-serif"],
+        serif: ['"Lato"', "sans-serif"],
       },
       fontSize: {
         "display-lg": ["56px", { lineHeight: "62px", letterSpacing: "-0.5px", fontWeight: "500" }],
