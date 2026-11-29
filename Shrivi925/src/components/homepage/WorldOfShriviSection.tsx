@@ -79,7 +79,7 @@ function CollectionCarouselRow({
       <div
         ref={scrollRef}
         onScroll={checkScroll}
-        className="flex gap-4 sm:gap-5 md:gap-6 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory px-4 sm:px-6 lg:px-12 py-3"
+        className="flex gap-4 sm:gap-5 md:gap-6 overflow-x-auto scrollbar-hide scroll-smooth snap-x snap-mandatory px-4 sm:px-6 lg:px-10 xl:px-12 py-3"
         style={{ scrollbarWidth: "none", msOverflowStyle: "none" }}
       >
         {collections.map((tile) => (
@@ -87,7 +87,7 @@ function CollectionCarouselRow({
             key={tile.title}
             href={tile.href}
             prefetch={true}
-            className="group/card relative flex-none w-[260px] sm:w-[290px] md:w-[320px] lg:w-[340px] h-[350px] sm:h-[390px] md:h-[420px] rounded-[28px] sm:rounded-[32px] overflow-hidden shadow-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 snap-start bg-[#2B0815] border border-white/10 hover:border-[#C6A66B]/60 block"
+            className="group/card relative flex-none w-[260px] sm:w-[290px] md:w-[320px] lg:w-[340px] xl:w-[355px] 2xl:w-[365px] h-[350px] sm:h-[390px] md:h-[420px] lg:h-[430px] rounded-[28px] sm:rounded-[32px] overflow-hidden shadow-xl hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 snap-start bg-[#2B0815] border border-white/10 hover:border-[#C6A66B]/60 block"
           >
             {/* Full-bleed Portrait Photograph */}
             <ShriviImage
@@ -113,9 +113,10 @@ function CollectionCarouselRow({
 }
 
 export function WorldOfShriviSection() {
-  // Split collections into two rows of 4 cards each
-  const row1 = THE_WORLD_OF_SHRIVI.slice(0, 4);
-  const row2 = THE_WORLD_OF_SHRIVI.slice(4, 8);
+  // Split collections into two balanced rows of 5 cards each (10 curated collection cards total)
+  const half = Math.ceil(THE_WORLD_OF_SHRIVI.length / 2);
+  const row1 = THE_WORLD_OF_SHRIVI.slice(0, half);
+  const row2 = THE_WORLD_OF_SHRIVI.slice(half);
 
   return (
     <section className="w-full bg-gradient-to-b from-[#350819] via-[#3E0A1E] to-[#250410] py-12 sm:py-16 md:py-20 lg:py-24 overflow-hidden border-y border-[#C6A66B]/20">

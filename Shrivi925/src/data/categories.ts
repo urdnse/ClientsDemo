@@ -284,8 +284,9 @@ export const FEATURED_COLLECTIONS: FeaturedCollection[] = [
   },
 ];
 
-// The World of SHRIVI (2x4 Curated Moodboard Grid)
+// The World of SHRIVI (2x5 Curated Moodboard Showcase - 10 Collections)
 export const THE_WORLD_OF_SHRIVI = [
+  // Row 1 (5 Cards)
   {
     title: "Minimalist Staples",
     subtitle: "Featherlight 925 silver for workdays",
@@ -311,6 +312,14 @@ export const THE_WORLD_OF_SHRIVI = [
     href: "/collections?category=anklets",
   },
   {
+    title: "Luxe Bracelets",
+    subtitle: "Precision-crafted tennis links and cuffs",
+    image: STITCH_IMAGES.silverBracelet,
+    href: "/collections?category=bracelets",
+  },
+
+  // Row 2 (5 Cards)
+  {
     title: "Modern Mangalsutras",
     subtitle: "Graceful sacred motifs for daily grace",
     image: STITCH_IMAGES.catMangalsutras,
@@ -333,6 +342,12 @@ export const THE_WORLD_OF_SHRIVI = [
     subtitle: "Signature deep burgundy velvet gift boxes",
     image: STITCH_IMAGES.giftingBox,
     href: "/gifting",
+  },
+  {
+    title: "Celestial Pendants",
+    subtitle: "Sculpted sterling medallions & gemstone drops",
+    image: STITCH_IMAGES.heartPendant,
+    href: "/collections?category=necklaces",
   },
 ];
 
