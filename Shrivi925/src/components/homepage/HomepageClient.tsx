@@ -115,11 +115,11 @@ export function HomepageClient() {
   };
 
   return (
-    <div className="w-full flex flex-col gap-8 md:gap-14 pb-16">
+    <div className="w-full flex flex-col gap-5 sm:gap-8 md:gap-14 pb-12 sm:pb-16">
       {/* =========================================================================
           SECTION 1: SQUIRCLE CATEGORY STORIES BAR (GIVA ICONIC HERO ENTRY)
       ========================================================================= */}
-      <section className="bg-surface border-b border-outline/70 pt-3 pb-3 relative">
+      <section className="bg-surface border-b border-outline/70 pt-2.5 pb-2.5 sm:pt-3 sm:pb-3 relative">
         <div className="shrivi-container relative">
           {/* Scroll Buttons for Desktop */}
           <button
@@ -143,29 +143,29 @@ export function HomepageClient() {
           {/* Horizontal Scrolling Squircle Bar */}
           <div
             ref={categoryScrollRef}
-            className="flex items-center gap-3 sm:gap-5 overflow-x-auto scrollbar-none py-1 scroll-smooth"
+            className="flex items-center gap-2.5 sm:gap-5 overflow-x-auto scrollbar-none py-1 scroll-smooth"
           >
             {CATEGORY_STORIES.map((cat) => (
               <Link
                 key={cat.id}
                 href={cat.href}
                 prefetch={true}
-                className="flex flex-col items-center gap-1.5 flex-shrink-0 group focus:outline-none"
+                className="flex flex-col items-center gap-1 sm:gap-1.5 flex-shrink-0 group focus:outline-none"
               >
                 {/* Squircle Card Container */}
-                <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-br from-[#430F22] to-[#240612] p-1 shadow-sm border border-[#5C142E] group-hover:scale-105 group-hover:shadow-md transition-all duration-300 flex items-center justify-center overflow-hidden">
+                <div className="relative w-14 h-14 sm:w-20 sm:h-20 rounded-xl sm:rounded-2xl bg-gradient-to-br from-[#430F22] to-[#240612] p-0.5 sm:p-1 shadow-xs border border-[#5C142E] group-hover:scale-105 group-hover:shadow-md transition-all duration-300 flex items-center justify-center overflow-hidden">
                   {cat.badge && (
-                    <span className="absolute top-1 right-1 z-10 bg-amber-400 text-[#430F22] text-[9px] font-extrabold px-1 py-0.2 rounded-full uppercase tracking-tighter shadow">
+                    <span className="absolute top-0.5 right-0.5 sm:top-1 sm:right-1 z-10 bg-amber-400 text-[#430F22] text-[8px] sm:text-[9px] font-extrabold px-1 py-0.2 rounded-full uppercase tracking-tighter shadow-xs">
                       {cat.badge}
                     </span>
                   )}
                   <ShriviImage
                     src={cat.image}
                     alt={cat.name}
-                    className="w-full h-full object-cover rounded-xl group-hover:rotate-1 transition-transform duration-300"
+                    className="w-full h-full object-cover rounded-lg sm:rounded-xl group-hover:rotate-1 transition-transform duration-300"
                   />
                 </div>
-                <span className="text-[11px] sm:text-xs font-medium text-on-surface text-center whitespace-nowrap group-hover:text-primary transition-colors">
+                <span className="text-[10px] sm:text-xs font-medium text-on-surface text-center whitespace-nowrap group-hover:text-primary transition-colors">
                   {cat.name}
                 </span>
               </Link>
@@ -175,98 +175,134 @@ export function HomepageClient() {
       </section>
 
       {/* =========================================================================
-          SECTION 2: CAMPAIGN HERO SLIDER (FULL-BLEED LUXURY BANNER)
+          SECTION 2: CAMPAIGN HERO SLIDER (COMPACT ON MOBILE, LUXURY ON DESKTOP)
       ========================================================================= */}
       <section className="relative overflow-hidden bg-surface-container-low border-b border-outline">
         <AnimatePresence mode="wait">
           <motion.div
             key={heroIndex}
-            initial={{ opacity: 0.7 }}
+            initial={{ opacity: 0.8 }}
             animate={{ opacity: 1 }}
-            exit={{ opacity: 0.7 }}
-            transition={{ duration: 0.4 }}
-            className="w-full grid grid-cols-1 lg:grid-cols-12 min-h-[460px] md:min-h-[520px] lg:min-h-[580px] items-center"
+            exit={{ opacity: 0.8 }}
+            transition={{ duration: 0.3 }}
+            className="w-full"
           >
-            {/* Left Campaign Typography & Offer Block */}
-            <div
-              style={{ paddingInline: "clamp(20px, 4vw, 72px)" }}
-              className="order-2 lg:order-1 lg:col-span-6 py-8 md:py-12 z-10 flex flex-col gap-3 md:gap-4 justify-center"
-            >
-              <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full w-fit">
-                <Sparkles className="w-3.5 h-3.5 text-primary" />
-                <span className="text-[11px] md:text-xs font-semibold uppercase tracking-widest text-primary">
-                  {activeSlide.tag}
-                </span>
-              </div>
-
-              <h1 className="font-display text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-primary font-bold tracking-tight leading-[1.1]">
-                {activeSlide.headline}
-              </h1>
-
-              <div className="flex items-center gap-3">
-                <span className="font-display text-2xl sm:text-3xl md:text-4xl font-extrabold text-amber-700 bg-amber-50 px-3 py-1 rounded-md border border-amber-300/60 shadow-sm">
-                  {activeSlide.offer}
-                </span>
-              </div>
-
-              <p className="text-xs sm:text-sm md:text-base text-on-surface-variant max-w-lg leading-relaxed">
-                {activeSlide.subtext}
-              </p>
-
-              <div className="flex items-center gap-3 pt-2">
-                <Link
-                  href={activeSlide.primaryCta.href}
-                  prefetch={true}
-                  className="bg-primary text-on-primary hover:bg-primary-hover px-5 sm:px-7 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-md active:scale-[0.98]"
-                >
-                  {activeSlide.primaryCta.label}
-                </Link>
-                <Link
-                  href={activeSlide.secondaryCta.href}
-                  prefetch={true}
-                  className="bg-surface hover:bg-surface-container text-primary border border-primary px-4 sm:px-6 py-2.5 sm:py-3 rounded-md text-xs sm:text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-sm"
-                >
-                  {activeSlide.secondaryCta.label}
-                </Link>
-              </div>
-            </div>
-
-            {/* Right Hero Image */}
-            <div className="order-1 lg:order-2 lg:col-span-6 h-[280px] sm:h-[360px] lg:h-full min-h-[300px] lg:min-h-[580px] relative overflow-hidden">
+            {/* Mobile Hero: Integrated Compact Luxury Banner (Under 240px Height) */}
+            <div className="lg:hidden relative w-full h-[220px] sm:h-[280px] overflow-hidden bg-[#240612]">
               <ShriviImage
                 src={activeSlide.image}
                 alt={activeSlide.alt}
                 className="w-full h-full object-cover object-center"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent lg:hidden" />
+              <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-transparent flex flex-col justify-center px-4 sm:px-6 py-3 text-white">
+                <span className="text-[10px] font-bold uppercase tracking-wider text-[#C6A66B] mb-0.5">
+                  {activeSlide.tag}
+                </span>
+                <h1 className="font-display text-2xl sm:text-3xl font-bold leading-tight max-w-[220px] drop-shadow-xs">
+                  {activeSlide.headline}
+                </h1>
+                <div className="my-1.5">
+                  <span className="bg-[#C6A66B] text-[#430F22] text-[11px] sm:text-xs font-black px-2 py-0.5 rounded shadow-xs inline-block">
+                    {activeSlide.offer}
+                  </span>
+                </div>
+                <p className="text-[10px] sm:text-xs text-white/85 line-clamp-1 max-w-[240px] mb-2">
+                  {activeSlide.subtext}
+                </p>
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={activeSlide.primaryCta.href}
+                    prefetch={true}
+                    className="bg-[#C6A66B] hover:bg-[#C6A66B]/90 text-[#430F22] px-3.5 py-1.5 rounded text-[11px] font-bold uppercase tracking-wider w-fit shadow-xs active:scale-95 transition-all"
+                  >
+                    Shop Now →
+                  </Link>
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop Hero: Expansive Split Layout */}
+            <div className="hidden lg:grid grid-cols-12 min-h-[520px] lg:min-h-[560px] items-center">
+              {/* Left Campaign Typography & Offer Block */}
+              <div
+                style={{ paddingInline: "clamp(24px, 4vw, 72px)" }}
+                className="col-span-6 py-12 z-10 flex flex-col gap-4 justify-center"
+              >
+                <div className="inline-flex items-center gap-2 bg-primary/10 border border-primary/20 px-3 py-1 rounded-full w-fit">
+                  <Sparkles className="w-3.5 h-3.5 text-primary" />
+                  <span className="text-xs font-semibold uppercase tracking-widest text-primary">
+                    {activeSlide.tag}
+                  </span>
+                </div>
+
+                <h1 className="font-display text-4xl lg:text-5xl xl:text-6xl text-primary font-bold tracking-tight leading-[1.1]">
+                  {activeSlide.headline}
+                </h1>
+
+                <div className="flex items-center gap-3">
+                  <span className="font-display text-3xl lg:text-4xl font-extrabold text-amber-700 bg-amber-50 px-3 py-1 rounded-md border border-amber-300/60 shadow-sm">
+                    {activeSlide.offer}
+                  </span>
+                </div>
+
+                <p className="text-sm md:text-base text-on-surface-variant max-w-lg leading-relaxed">
+                  {activeSlide.subtext}
+                </p>
+
+                <div className="flex items-center gap-3 pt-2">
+                  <Link
+                    href={activeSlide.primaryCta.href}
+                    prefetch={true}
+                    className="bg-primary text-on-primary hover:bg-primary-hover px-7 py-3 rounded-md text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-md active:scale-[0.98]"
+                  >
+                    {activeSlide.primaryCta.label}
+                  </Link>
+                  <Link
+                    href={activeSlide.secondaryCta.href}
+                    prefetch={true}
+                    className="bg-surface hover:bg-surface-container text-primary border border-primary px-6 py-3 rounded-md text-sm font-semibold uppercase tracking-wider transition-all duration-200 shadow-sm"
+                  >
+                    {activeSlide.secondaryCta.label}
+                  </Link>
+                </div>
+              </div>
+
+              {/* Right Hero Image */}
+              <div className="col-span-6 h-full min-h-[560px] relative overflow-hidden">
+                <ShriviImage
+                  src={activeSlide.image}
+                  alt={activeSlide.alt}
+                  className="w-full h-full object-cover object-center"
+                />
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>
 
-        {/* Hero Slider Dots & Controls */}
-        <div className="shrivi-container py-2.5 bg-surface/90 border-t border-outline flex items-center justify-between">
-          <div className="flex items-center gap-2">
+        {/* Hero Slider Dots & Controls (Compact on Mobile) */}
+        <div className="shrivi-container py-1.5 sm:py-2.5 bg-surface/90 border-t border-outline flex items-center justify-between">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             {HERO_SLIDES.map((_, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => setHeroIndex(idx)}
                 aria-label={`Slide ${idx + 1}`}
-                className={`h-2 rounded-full transition-all duration-300 ${
-                  idx === heroIndex ? "w-8 bg-primary" : "w-2 bg-outline-strong/40 hover:bg-outline-strong"
+                className={`h-1.5 sm:h-2 rounded-full transition-all duration-300 ${
+                  idx === heroIndex ? "w-6 sm:w-8 bg-primary" : "w-1.5 sm:w-2 bg-outline-strong/40 hover:bg-outline-strong"
                 }`}
               />
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1 sm:gap-2">
             <button
               type="button"
               onClick={() => setHeroIndex((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length)}
               className="p-1 rounded hover:bg-surface-container text-on-surface"
               aria-label="Previous slide"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <ChevronLeft className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
             <button
               type="button"
@@ -274,49 +310,49 @@ export function HomepageClient() {
               className="p-1 rounded hover:bg-surface-container text-on-surface"
               aria-label="Next slide"
             >
-              <ChevronRight className="w-4 h-4" />
+              <ChevronRight className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </button>
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          SECTION 3: INTERACTIVE INSTANT COUPON STRIP (HIGH CONVERSION)
+          SECTION 3: INTERACTIVE INSTANT COUPON STRIP (COMPACT SLIM BAR)
       ========================================================================= */}
       <section className="shrivi-container">
-        <div className="bg-gradient-to-r from-[#430F22] via-[#5C142E] to-[#430F22] text-on-primary rounded-xl p-4 sm:p-5 shadow-lg flex flex-col md:flex-row items-center justify-between gap-4 border border-[#C6A66B]/30">
-          <div className="flex items-center gap-3 text-center md:text-left">
-            <div className="w-10 h-10 rounded-full bg-secondary/20 border border-secondary flex items-center justify-center flex-shrink-0">
-              <Gift className="w-5 h-5 text-secondary" />
+        <div className="bg-gradient-to-r from-[#430F22] via-[#5C142E] to-[#430F22] text-on-primary rounded-xl p-2.5 sm:p-4 lg:p-5 shadow-xs sm:shadow-lg flex items-center justify-between gap-2.5 sm:gap-4 border border-[#C6A66B]/30">
+          <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+            <div className="w-7 h-7 sm:w-10 sm:h-10 rounded-full bg-secondary/20 border border-secondary flex items-center justify-center shrink-0">
+              <Gift className="w-3.5 h-3.5 sm:w-5 sm:h-5 text-secondary" />
             </div>
-            <div>
-              <p className="font-display text-base sm:text-lg font-bold tracking-wide text-secondary">
-                GET FLAT ₹500 OFF ON YOUR FIRST LUXURY ORDER
+            <div className="min-w-0">
+              <p className="font-display text-xs sm:text-base lg:text-lg font-bold tracking-wide text-secondary truncate">
+                GET FLAT ₹500 OFF ON FIRST ORDER
               </p>
-              <p className="text-xs text-on-primary/80">
-                Applicable on all 925 sterling silver orders above ₹2,999.
+              <p className="text-[10px] sm:text-xs text-on-primary/80 truncate">
+                Orders above ₹2,999 · Code: <strong className="text-white font-mono">SHRIVI500</strong>
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            <div className="bg-surface text-[#430F22] px-4 py-2 rounded-lg font-mono font-bold tracking-widest text-sm border-2 border-dashed border-secondary shadow-inner">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="hidden sm:block bg-surface text-[#430F22] px-3 py-1.5 rounded font-mono font-bold text-xs border border-dashed border-secondary">
               SHRIVI500
             </div>
             <button
               type="button"
               onClick={handleCopyCoupon}
-              className="bg-secondary hover:bg-secondary/90 text-[#430F22] px-4 py-2 rounded-lg text-xs font-bold uppercase tracking-wider flex items-center gap-1.5 transition-all shadow active:scale-95"
+              className="bg-secondary hover:bg-secondary/90 text-[#430F22] px-2.5 sm:px-4 py-1.5 sm:py-2 rounded text-[10px] sm:text-xs font-bold uppercase tracking-wider flex items-center gap-1 transition-all shadow-xs active:scale-95 whitespace-nowrap"
             >
               {copiedCode ? (
                 <>
-                  <Check className="w-4 h-4" />
-                  <span>Copied!</span>
+                  <Check className="w-3.5 h-3.5" />
+                  <span>Copied</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-4 h-4" />
-                  <span>Copy Code</span>
+                  <Copy className="w-3.5 h-3.5" />
+                  <span>Copy</span>
                 </>
               )}
             </button>
@@ -325,43 +361,44 @@ export function HomepageClient() {
       </section>
 
       {/* =========================================================================
-          SECTION 4: GIFTING MADE EASY / SHOP BY PRICE TILES
+          SECTION 4: GIFTING MADE EASY / SHOP BY PRICE TILES (3 SIDE-BY-SIDE)
       ========================================================================= */}
       <section className="shrivi-container">
-        <div className="text-center mb-6">
-          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
-            BUDGET & OCCASIONS
+        <div className="text-center mb-3 sm:mb-6">
+          <span className="font-label text-[10px] sm:text-xs uppercase tracking-widest text-primary font-semibold">
+            BUDGET &amp; OCCASIONS
           </span>
-          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+          <h2 className="font-display text-xl sm:text-2xl lg:text-3xl text-on-surface font-bold mt-0.5">
             Gifting Made Easy
           </h2>
-          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+          <p className="text-[11px] sm:text-sm text-on-surface-variant mt-0.5 hidden sm:block">
             Handcrafted 925 sterling silver gifts curated for every celebration.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+        {/* 3 Side-by-Side Cards on Both Mobile & Desktop (Exact GIVA Merchandising) */}
+        <div className="grid grid-cols-3 gap-2 sm:gap-4 lg:gap-6">
           {PRICE_TIERS_GIVA.map((tier) => (
             <Link
               key={tier.id}
               href={tier.href}
               prefetch={true}
-              className={`rounded-xl p-6 sm:p-7 bg-gradient-to-br ${tier.bgClass} border ${tier.borderClass} shadow-md hover:shadow-xl transition-all duration-300 group flex flex-col justify-between min-h-[160px] relative overflow-hidden`}
+              className={`rounded-lg sm:rounded-xl p-2 sm:p-5 lg:p-7 bg-gradient-to-br ${tier.bgClass} border ${tier.borderClass} shadow-xs hover:shadow-md transition-all duration-300 group flex flex-col justify-between min-h-[72px] sm:min-h-[120px] lg:min-h-[150px] relative overflow-hidden`}
             >
               <div>
-                <span className="text-[11px] font-label uppercase tracking-widest opacity-80 block">
+                <span className="text-[8px] sm:text-[11px] font-label uppercase tracking-wider opacity-80 block truncate">
                   {tier.tagline}
                 </span>
-                <h3 className="font-display text-2xl sm:text-3xl font-extrabold mt-1 tracking-tight">
+                <h3 className="font-display text-[11px] sm:text-xl lg:text-3xl font-extrabold mt-0.5 tracking-tight leading-tight">
                   {tier.label}
                 </h3>
               </div>
 
-              <div className="flex items-center justify-between pt-4 mt-2 border-t border-current/15">
-                <span className="text-xs font-semibold uppercase tracking-wider">
+              <div className="hidden sm:flex items-center justify-between pt-2 mt-2 border-t border-current/15">
+                <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider">
                   Explore Gifts
                 </span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1.5 transition-transform" />
               </div>
             </Link>
           ))}
@@ -372,71 +409,73 @@ export function HomepageClient() {
           SECTION 5: SHOP BY BOND (DUAL ARCH CARDS + PERSONA AVATARS)
       ========================================================================= */}
       <section className="shrivi-container">
-        <div className="text-center mb-6">
-          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
+        <div className="text-center mb-3 sm:mb-6">
+          <span className="font-label text-[10px] sm:text-xs uppercase tracking-widest text-primary font-semibold">
             CHERISHED RELATIONSHIPS
           </span>
-          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+          <h2 className="font-display text-xl sm:text-2xl lg:text-3xl text-on-surface font-bold mt-0.5">
             Shop by Bond
           </h2>
-          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
+          <p className="text-[11px] sm:text-sm text-on-surface-variant mt-0.5 hidden sm:block">
             Celebrate every milestone with jewellery that endures as long as your memories.
           </p>
         </div>
 
-        {/* Dual Arched Cards (Him & Her) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6 mb-8">
+        {/* Dual Arched Cards: 2 Columns Side-by-Side on Mobile (Gifts for Him & Her) */}
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:gap-6 mb-4 sm:mb-8">
           {SHOP_BY_BOND_ARCHES.map((arch) => (
             <Link
               key={arch.id}
               href={arch.href}
               prefetch={true}
-              className="group bg-surface border border-outline rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col"
+              className="group bg-surface border border-outline rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col"
             >
               {/* Arched Top Image */}
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] overflow-hidden bg-surface-container-low">
+              <div className="relative aspect-[4/5] sm:aspect-[16/10] overflow-hidden bg-surface-container-low">
                 <ShriviImage
                   src={arch.image}
                   alt={arch.title}
                   className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-5">
-                  <div>
-                    <h3 className="font-display text-2xl sm:text-3xl text-white font-bold">
+                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-2 sm:p-4">
+                  <div className="text-white">
+                    <h3 className="font-display text-xs sm:text-xl lg:text-2xl font-bold leading-tight">
                       {arch.title}
                     </h3>
-                    <p className="text-xs text-white/90 mt-0.5">{arch.subtitle}</p>
+                    <p className="text-[9px] sm:text-xs text-white/90 line-clamp-1 mt-0.5">
+                      {arch.subtitle}
+                    </p>
                   </div>
                 </div>
               </div>
 
-              <div className="p-4 bg-surface flex items-center justify-between">
-                <span className="text-xs font-semibold text-primary uppercase tracking-wider">
+              <div className="p-1.5 sm:p-3.5 bg-surface flex items-center justify-between">
+                <span className="text-[9px] sm:text-xs font-semibold text-primary uppercase tracking-wider truncate">
                   {arch.cta}
                 </span>
-                <ArrowRight className="w-4 h-4 text-primary group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 text-primary group-hover:translate-x-1 transition-transform shrink-0" />
               </div>
             </Link>
           ))}
         </div>
 
-        {/* Persona Circular Avatars */}
-        <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 sm:gap-4">
+        {/* Persona Circular Avatars (Compact & Clean on Mobile) */}
+        <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 sm:gap-4">
           {SHOP_BY_BOND_AVATARS.map((avatar) => (
             <Link
               key={avatar.name}
               href={avatar.href}
               prefetch={true}
-              className="flex flex-col items-center gap-2 group focus:outline-none"
+              className="flex flex-col items-center gap-1 sm:gap-2 group focus:outline-none"
             >
-              <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-full p-1 bg-surface border-2 border-outline group-hover:border-primary shadow-sm transition-all duration-300 overflow-hidden">
+              <div className="w-13 h-13 sm:w-18 sm:h-18 lg:w-20 lg:h-20 rounded-full p-0.5 bg-surface border-2 border-outline group-hover:border-primary shadow-xs transition-all duration-300 overflow-hidden">
                 <ShriviImage
                   src={avatar.image}
                   alt={avatar.name}
                   className="w-full h-full object-cover rounded-full group-hover:scale-110 transition-transform duration-300"
                 />
               </div>
-              <span className="text-xs font-medium text-on-surface text-center group-hover:text-primary transition-colors">
+              <span className="text-[10px] sm:text-xs font-medium text-on-surface text-center group-hover:text-primary transition-colors">
                 {avatar.name}
               </span>
             </Link>
@@ -448,36 +487,36 @@ export function HomepageClient() {
           SECTION 6: PROMOTIONAL EDITORIAL CAMPAIGN BANNER
       ========================================================================= */}
       <section className="shrivi-container">
-        <div className="relative rounded-2xl overflow-hidden bg-gradient-to-r from-[#430F22] to-[#2B0815] text-white p-6 sm:p-10 lg:p-14 border border-[#C6A66B]/30 shadow-xl grid grid-cols-1 lg:grid-cols-12 items-center gap-6">
-          <div className="lg:col-span-7 flex flex-col gap-3">
-            <span className="text-secondary font-label text-xs uppercase tracking-widest font-semibold">
+        <div className="relative rounded-xl sm:rounded-2xl overflow-hidden bg-gradient-to-r from-[#430F22] to-[#2B0815] text-white p-4 sm:p-8 lg:p-14 border border-[#C6A66B]/30 shadow-md grid grid-cols-1 lg:grid-cols-12 items-center gap-4 sm:gap-6">
+          <div className="lg:col-span-7 flex flex-col gap-2 sm:gap-3">
+            <span className="text-secondary font-label text-[10px] sm:text-xs uppercase tracking-widest font-semibold">
               SIGNATURE EDITORIAL COLLECTION
             </span>
-            <h2 className="font-display text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight">
+            <h2 className="font-display text-xl sm:text-3xl lg:text-5xl font-bold leading-tight">
               Crafted to Shine Your Way
             </h2>
-            <p className="text-xs sm:text-sm text-white/80 max-w-xl leading-relaxed">
+            <p className="text-[11px] sm:text-sm text-white/80 max-w-xl leading-relaxed">
               Every curve, stone setting, and link in a SHRIVI creation is fashioned from genuine, hallmarked 925 sterling silver, dipped in protective rhodium for enduring brilliance.
             </p>
-            <div className="flex items-center gap-4 pt-2">
+            <div className="flex items-center gap-2.5 sm:gap-4 pt-1 sm:pt-2">
               <Link
                 href="/collections"
                 prefetch={true}
-                className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-6 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all shadow"
+                className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-4 sm:px-6 py-2 sm:py-2.5 rounded-md text-[11px] sm:text-xs font-bold uppercase tracking-wider transition-all shadow-xs"
               >
-                Shop All Collections
+                Shop Collections
               </Link>
               <Link
                 href="/about"
                 prefetch={true}
-                className="border border-white/40 text-white hover:bg-white/10 px-5 py-2.5 rounded-md text-xs font-semibold uppercase tracking-wider transition-all"
+                className="border border-white/40 text-white hover:bg-white/10 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-md text-[11px] sm:text-xs font-semibold uppercase tracking-wider transition-all"
               >
-                Our Purity Standard
+                Our Purity
               </Link>
             </div>
           </div>
 
-          <div className="lg:col-span-5 aspect-[16/10] rounded-xl overflow-hidden border border-white/20 shadow-lg">
+          <div className="lg:col-span-5 aspect-[2/1] sm:aspect-[16/10] rounded-lg sm:rounded-xl overflow-hidden border border-white/20 shadow-sm">
             <ShriviImage
               src={STITCH_IMAGES.bannerArtOfGifting}
               alt="SHRIVI Jewellery Craftsmanship"
