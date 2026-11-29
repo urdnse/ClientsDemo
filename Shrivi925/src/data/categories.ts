@@ -143,14 +143,14 @@ export const CATEGORY_STORIES = [
   },
 ];
 
-// Dual Arches for "Shop by Bond"
+// Dual Banners for "Shop by Bond" (Gifts for Him & Gifts for Her)
 export const SHOP_BY_BOND_ARCHES = [
   {
     id: "him",
     title: "Gifts For Him",
     subtitle: "Chains, Cuffs & Rings in 925 Silver",
     image: STITCH_IMAGES.bondHimArch,
-    href: "/collections?category=men",
+    href: "/collections/gifts-for-him",
     cta: "Explore For Him",
   },
   {
@@ -158,7 +158,7 @@ export const SHOP_BY_BOND_ARCHES = [
     title: "Gifts For Her",
     subtitle: "Solitaires, Drops & Delicate Chains",
     image: STITCH_IMAGES.bondHerArch,
-    href: "/collections?occasion=Gifts+for+Her",
+    href: "/collections/gifts-for-her",
     cta: "Explore For Her",
   },
 ];

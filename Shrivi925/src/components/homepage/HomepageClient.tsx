@@ -428,39 +428,22 @@ export function HomepageClient() {
           </p>
         </div>
 
-        {/* Dual Arched Cards: 2 Columns Side-by-Side on Mobile (Gifts for Him & Her) */}
+        {/* Dual Promotional Banners: 2 Columns Side-by-Side (Gifts for Him & Her) */}
         <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:gap-6 mb-4 sm:mb-8">
           {SHOP_BY_BOND_ARCHES.map((arch) => (
             <Link
               key={arch.id}
               href={arch.href}
               prefetch={true}
-              className="group bg-surface border border-outline rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col"
+              aria-label={arch.title}
+              className="group relative rounded-xl sm:rounded-2xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 border border-outline hover:border-primary/40 block bg-[#F6EEED]"
             >
-              {/* Arched Top Image */}
-              <div className="relative aspect-[4/5] sm:aspect-[16/10] overflow-hidden bg-surface-container-low">
+              <div className="relative w-full aspect-[1024/341] overflow-hidden">
                 <ShriviImage
                   src={arch.image}
                   alt={arch.title}
-                  className="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                  className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
                 />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent flex items-end p-2 sm:p-4">
-                  <div className="text-white">
-                    <h3 className="font-display text-xs sm:text-xl lg:text-2xl font-bold leading-tight">
-                      {arch.title}
-                    </h3>
-                    <p className="text-[9px] sm:text-xs text-white/90 line-clamp-1 mt-0.5">
-                      {arch.subtitle}
-                    </p>
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-1.5 sm:p-3.5 bg-surface flex items-center justify-between">
-                <span className="text-[9px] sm:text-xs font-semibold text-primary uppercase tracking-wider truncate">
-                  {arch.cta}
-                </span>
-                <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4 text-primary group-hover:translate-x-1 transition-transform shrink-0" />
               </div>
             </Link>
           ))}
