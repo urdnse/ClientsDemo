@@ -20,7 +20,6 @@ import {
   PRICE_TIERS_GIVA,
   SHOP_BY_BOND_ARCHES,
   SHOP_BY_COLOUR,
-  THE_WORLD_OF_SHRIVI,
 } from "@/data/categories";
 import { PRODUCTS } from "@/data/products";
 import { STITCH_IMAGES } from "@/data/images";
@@ -28,6 +27,7 @@ import { ProductCard } from "@/components/products/ProductCard";
 import { ShriviImage } from "@/components/ui/ShriviImage";
 import { useStore } from "@/context/StoreContext";
 import { MobileWeddingCampaign } from "./MobileWeddingCampaign";
+import { WorldOfShriviSection } from "./WorldOfShriviSection";
 
 const HERO_SLIDES = [
   {
@@ -381,50 +381,9 @@ export function HomepageClient() {
       </section>
 
       {/* =========================================================================
-          SECTION 6: THE WORLD OF SHRIVI (2x4 LUXURY MOODBOARD GRID)
+          SECTION 6: THE WORLD OF SHRIVI (FULL-WIDTH EDITORIAL CAROUSEL)
       ========================================================================= */}
-      <section className="shrivi-container">
-        <div className="text-center mb-6">
-          <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
-            CURATED MOODBOARDS
-          </span>
-          <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
-            The World of SHRIVI
-          </h2>
-          <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-            Distinct design narratives conceived for every dimension of modern life.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4">
-          {THE_WORLD_OF_SHRIVI.map((tile) => (
-            <Link
-              key={tile.title}
-              href={tile.href}
-              prefetch={true}
-              className="group bg-surface-container rounded-xl overflow-hidden border border-outline hover:border-primary/50 shadow-sm hover:shadow-md transition-all duration-300 flex flex-col"
-            >
-              <div className="relative aspect-square overflow-hidden bg-surface-container-low">
-                <ShriviImage
-                  src={tile.image}
-                  alt={tile.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-3 sm:p-4">
-                  <div className="text-white">
-                    <h3 className="font-display text-sm sm:text-base font-bold leading-tight">
-                      {tile.title}
-                    </h3>
-                    <p className="text-[10px] sm:text-[11px] text-white/80 line-clamp-1 mt-0.5">
-                      {tile.subtitle}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </Link>
-          ))}
-        </div>
-      </section>
+      <WorldOfShriviSection />
 
       {/* =========================================================================
           SECTION 8: SHOP BY COLOUR / METAL PURITY
