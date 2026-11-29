@@ -1,0 +1,306 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Signature Silver Collection — SHRIVI (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-burgundy': '#430F22',
+        'deep-burgundy': '#430F22',
+        'champagne-gold': '#C6A66B',
+        'warm-ivory': '#F8F5EF',
+        'soft-cream': '#EAE2D5',
+        'pure-white': '#FFFFFF',
+        'charcoal': '#292522',
+        'muted-grey': '#7A736D',
+        'border-sand': '#EAE2D5',
+        'primary': '#430F22',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2E0916',
+        'primary-container': '#EAE2D5',
+        'on-primary-container': '#292522',
+        'secondary': '#C6A66B',
+        'on-secondary': '#292522',
+        'surface': '#F8F5EF',
+        'on-surface': '#292522',
+        'surface-container-low': '#EAE2D5',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#5C554F',
+        'outline': '#EAE2D5',
+        'outline-strong': '#7A736D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#244F2F',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '80px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '200ms',
+        'image-zoom': '500ms',
+        'drawer-slide': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+        'image-zoom': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex flex-col antialiased" data-stitch-vh="min-h-[884px]===min-h-screen">
+
+  <!-- Announcement Bar -->
+  <div class="bg-deep-burgundy text-on-primary py-xs px-md text-center">
+    <p class="font-label text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">
+      Discover timeless elegance in 925 Sterling Silver
+    </p>
+  </div>
+
+  <!-- Sticky Compact Mobile Header -->
+  <header class="sticky top-0 z-40 bg-surface border-b border-outline">
+    <div class="px-md py-sm flex items-center justify-between">
+      <div class="flex items-center gap-sm">
+        <button type="button" class="p-xs text-on-surface" aria-label="Open menu">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">menu</span>
+        </button>
+        <button type="button" class="p-xs text-on-surface" aria-label="Search">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+        </button>
+      </div>
+      <a href="#" class="text-center">
+        <span class="font-display text-headline-sm tracking-widest text-primary block leading-none" data-design-text-token="headline-sm">SHRIVI</span>
+      </a>
+      <div class="flex items-center gap-sm">
+        <button type="button" class="p-xs text-on-surface" aria-label="Wishlist">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">favorite</span>
+        </button>
+        <button type="button" class="relative p-xs text-on-surface" aria-label="Shopping Bag">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">shopping_bag</span>
+          <span class="absolute -top-0.5 -right-0.5 bg-primary text-on-primary font-label text-label-sm rounded-full w-4 h-4 flex items-center justify-center tabular-nums" data-design-text-token="label-sm">2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Sticky Filter & Sort Controls -->
+    <div class="border-t border-outline bg-surface-container-low px-md py-sm flex items-center justify-between gap-sm">
+      <button type="button" id="open-filter-drawer" class="flex-1 inline-flex items-center justify-center gap-xs bg-surface-container border border-outline py-xs px-md rounded-sm font-label text-label-md uppercase text-on-surface">
+        <span class="material-symbols-outlined text-[18px]" aria-hidden="true">tune</span>
+        <span data-design-text-token="label-md">Filters</span>
+      </button>
+      <div class="flex-1">
+        <select aria-label="Sort products" class="w-full bg-surface-container border border-outline py-xs px-md rounded-sm font-label text-label-md text-on-surface">
+          <option>Sort: Featured</option>
+          <option>Newest</option>
+          <option>Price: Low to High</option>
+        </select>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 px-md py-lg">
+    <div class="mb-lg">
+      <span class="font-label text-label-sm uppercase text-primary block mb-xs" data-design-text-token="label-sm">925 Sterling Silver</span>
+      <h1 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Signature Silver Collection</h1>
+      <p class="font-body text-body-sm text-on-surface-variant mt-xs" data-design-text-token="body-sm">6 Pieces (Illustrative)</p>
+    </div>
+
+    <!-- 2-Column Product Grid -->
+    <div class="grid grid-cols-2 gap-sm">
+      <article class="bg-surface-container border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+        <div class="relative aspect-[4/5] bg-surface-container-low">
+          <span class="absolute top-sm left-sm z-10 bg-surface-container/95 text-primary px-xs py-0.5 rounded-sm font-label text-label-sm uppercase border border-outline" data-design-text-token="label-sm">Bestseller</span>
+          <button type="button" aria-label="Wishlist" class="absolute top-sm right-sm z-10 w-8 h-8 rounded-full bg-surface-container/90 text-on-surface border border-outline flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">favorite</span></button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCcaR6Skp9k9sJ-yxOAnY_VXioiOw-WY7Q7g4etXOI0J3JQIV33O22ouJDcADMsn51ohA-OOmHbrQ_1GjkQ0VqF2IvWWP6webAfQWa9dOSBgsJ2I1DkVsjppYmLYrHCXn583p2cA6acqFrcfTXna2oQx8cLbcqwehm4zdlWPGYWUtXbA5e4i00fXLxnsQxj344rqHJnz60fdLk-3kfJ05ElPez_DLyLyBOG-29R5RHQCP_e1zZ9" alt="Silver Floral Stud Earrings" class="w-full h-full object-cover">
+        </div>
+        <div class="p-sm flex flex-col gap-xs flex-1 justify-between">
+          <div>
+            <h2 class="font-title text-body-md text-on-surface text-balance" data-design-text-token="body-md">Silver Floral Stud Earrings</h2>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums mt-xs" data-design-text-token="body-sm">₹X,XXX (Illustrative)</p>
+          </div>
+          <button type="button" class="mt-xs w-full py-sm border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-sm font-label text-label-sm uppercase transition-colors duration-state-change" data-design-text-token="label-sm">Add to Cart</button>
+        </div>
+      </article>
+
+      <article class="bg-surface-container border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+        <div class="relative aspect-[4/5] bg-surface-container-low">
+          <button type="button" aria-label="Wishlist" class="absolute top-sm right-sm z-10 w-8 h-8 rounded-full bg-surface-container/90 text-on-surface border border-outline flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">favorite</span></button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAN__iTRJeMoKlRXcLMwF46TPt7IGlQUKIKdBMPXHXgnscBEF5E6U-SUNo8yu7tb_rN8joTnnYhmar56rTIwve3CoEuSEQZd-bMAZ6TE2CCNzu7Un4QbVrwr3YntWrbQRebrZyvHAB1a3oM1gaEqQfNTxNUw1RIRtOvuGsdYmrODIOJnbIMWHG-JVEYEdOALCa9SA_tftYOgYEvvoEZBE7YLCuemCWBBMCowkNv40WXqp3WBg" alt="Classic Solitaire Silver Ring" class="w-full h-full object-cover">
+        </div>
+        <div class="p-sm flex flex-col gap-xs flex-1 justify-between">
+          <div>
+            <h2 class="font-title text-body-md text-on-surface text-balance" data-design-text-token="body-md">Classic Solitaire Silver Ring</h2>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums mt-xs" data-design-text-token="body-sm">₹X,XXX (Illustrative)</p>
+          </div>
+          <button type="button" class="mt-xs w-full py-sm border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-sm font-label text-label-sm uppercase transition-colors duration-state-change" data-design-text-token="label-sm">Add to Cart</button>
+        </div>
+      </article>
+
+      <article class="bg-surface-container border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+        <div class="relative aspect-[4/5] bg-surface-container-low">
+          <button type="button" aria-label="Wishlist" class="absolute top-sm right-sm z-10 w-8 h-8 rounded-full bg-surface-container/90 text-on-surface border border-outline flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">favorite</span></button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrC3FOL-1RTSKylV73oZw0FpA5bFdzn8scSWV_u_DYu6wRdVet7IAz2ChOqgO-sY9rb9KK1acj9Ou9dyQW0CTZGTlDFctqgDh27ijwnsN1IDUMLlDl2fl41qGXkieVOlkgRuZPLi6BJqkGdBkk92Z-Ez131QPwR6gmZtPUcOqOnF-nxuO46kJbZ2PLl92GKi-sIklTrtmYhnjvaAISzbT0_pTOkCXIRKMOHFIM1x8TemP6SWVLMI6-Hv" alt="Elegant Heart Pendant" class="w-full h-full object-cover">
+        </div>
+        <div class="p-sm flex flex-col gap-xs flex-1 justify-between">
+          <div>
+            <h2 class="font-title text-body-md text-on-surface text-balance" data-design-text-token="body-md">Elegant Heart Pendant</h2>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums mt-xs" data-design-text-token="body-sm">₹X,XXX (Illustrative)</p>
+          </div>
+          <button type="button" class="mt-xs w-full py-sm border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-sm font-label text-label-sm uppercase transition-colors duration-state-change" data-design-text-token="label-sm">Add to Cart</button>
+        </div>
+      </article>
+
+      <article class="bg-surface-container border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+        <div class="relative aspect-[4/5] bg-surface-container-low">
+          <button type="button" aria-label="Wishlist" class="absolute top-sm right-sm z-10 w-8 h-8 rounded-full bg-surface-container/90 text-on-surface border border-outline flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">favorite</span></button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrDQw0XD0Gzbi66qUrym9-LnxZt5htt8cYnfsUMpyNAMUBdSQz8Vma7MW0aoY20ywQzTYcnho1wHMDmHpPHzVHiH-eLLjF6FL6nKbUNWK-rN5hWDLtDN8kxITk4bObJRUyIA0jiRkgIOPlHsIkCgCrk-SayslItagjkT55NXvH6p-nA3v9nzhLwqnw7rjebMQF8VOl-7DK6hVFpCt9BeunVZxgY-b1KeosHRkl0EAMo1R-QS-62KnWA" alt="Sterling Silver Bracelet" class="w-full h-full object-cover">
+        </div>
+        <div class="p-sm flex flex-col gap-xs flex-1 justify-between">
+          <div>
+            <h2 class="font-title text-body-md text-on-surface text-balance" data-design-text-token="body-md">Sterling Silver Bracelet</h2>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums mt-xs" data-design-text-token="body-sm">₹X,XXX (Illustrative)</p>
+          </div>
+          <button type="button" class="mt-xs w-full py-sm border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-sm font-label text-label-sm uppercase transition-colors duration-state-change" data-design-text-token="label-sm">Add to Cart</button>
+        </div>
+      </article>
+
+      <article class="bg-surface-container border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+        <div class="relative aspect-[4/5] bg-surface-container-low">
+          <button type="button" aria-label="Wishlist" class="absolute top-sm right-sm z-10 w-8 h-8 rounded-full bg-surface-container/90 text-on-surface border border-outline flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">favorite</span></button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrALWuix4tie4B4llBFxVEY1zJ5UJ-JLvdVVQYqJAyaIXM_7UGKqckRZjkkzUBx0lUnDF9uoNASXLFMlLpOSvU6IoLnp-wrjt3zRI0nTVROBnMYmEW9YoGgBbOegR9WsGlRMvNnCcUa6JDuw1k3uT7RexpIjwDNSS4Q0MN6YURyj2_ZDEO-F4bHs7Zee2k2I0CkY96L1APU6539dDrUEqb-AT4IWjp7SesQuZdWwxvm5UW0vkYhYLK7YJbUPfE25iNM" alt="Minimalist Silver Necklace" class="w-full h-full object-cover">
+        </div>
+        <div class="p-sm flex flex-col gap-xs flex-1 justify-between">
+          <div>
+            <h2 class="font-title text-body-md text-on-surface text-balance" data-design-text-token="body-md">Minimalist Silver Necklace</h2>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums mt-xs" data-design-text-token="body-sm">₹X,XXX (Illustrative)</p>
+          </div>
+          <button type="button" class="mt-xs w-full py-sm border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-sm font-label text-label-sm uppercase transition-colors duration-state-change" data-design-text-token="label-sm">Add to Cart</button>
+        </div>
+      </article>
+
+      <article class="bg-surface-container border border-outline rounded-sm overflow-hidden flex flex-col justify-between">
+        <div class="relative aspect-[4/5] bg-surface-container-low">
+          <span class="absolute top-sm left-sm z-10 bg-surface-container/95 text-primary px-xs py-0.5 rounded-sm font-label text-label-sm uppercase border border-outline" data-design-text-token="label-sm">New</span>
+          <button type="button" aria-label="Wishlist" class="absolute top-sm right-sm z-10 w-8 h-8 rounded-full bg-surface-container/90 text-on-surface border border-outline flex items-center justify-center"><span class="material-symbols-outlined text-[16px]">favorite</span></button>
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrAMy2eEFzrcJkZe_EexP-i7fqDIerFZPjObdVVO5s2L5YLv221vT8JoFR3isjB9DSSzbI2vOuRHiCF-li93bS0XqTpiNBXAO-QvWE7WiZVLDtB8wpLhH8e5oY4RBzXRu33Ogqu_npKeFcdMBIdaWjTiQRLHBcvFrl-rQuTQMB1366B3eRiUDjNiWAQ5BoF8h8hOQ1MpyU8L2768x0D3Ux7ARTThNmgoxRWeqdpJYaaXgZw2KQ" alt="Contemporary Silver Hoops" class="w-full h-full object-cover">
+        </div>
+        <div class="p-sm flex flex-col gap-xs flex-1 justify-between">
+          <div>
+            <h2 class="font-title text-body-md text-on-surface text-balance" data-design-text-token="body-md">Contemporary Silver Hoops</h2>
+            <p class="font-body text-body-sm text-on-surface-variant tabular-nums mt-xs" data-design-text-token="body-sm">₹X,XXX (Illustrative)</p>
+          </div>
+          <button type="button" class="mt-xs w-full py-sm border border-primary text-primary hover:bg-primary hover:text-on-primary rounded-sm font-label text-label-sm uppercase transition-colors duration-state-change" data-design-text-token="label-sm">Add to Cart</button>
+        </div>
+      </article>
+    </div>
+  </main>
+
+  <!-- Slide-Up Filter Drawer -->
+  <div id="filter-drawer" class="hidden fixed inset-0 z-50 bg-charcoal/50 flex items-end">
+    <div class="w-full bg-surface rounded-t-lg p-lg border-t border-outline flex flex-col gap-lg">
+      <div class="flex items-center justify-between border-b border-outline pb-sm">
+        <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Filter Jewellery</h2>
+        <button type="button" id="close-filter-drawer" class="p-xs text-on-surface" aria-label="Close filters">
+          <span class="material-symbols-outlined text-[20px]">close</span>
+        </button>
+      </div>
+      <div class="flex flex-col gap-md">
+        <div>
+          <p class="font-label text-label-md uppercase text-on-surface mb-sm" data-design-text-token="label-md">Category</p>
+          <div class="flex flex-wrap gap-sm">
+            <span class="px-md py-xs border border-primary bg-primary-container text-primary rounded-sm font-body text-body-sm" data-design-text-token="body-sm">Earrings</span>
+            <span class="px-md py-xs border border-outline bg-surface-container rounded-sm font-body text-body-sm" data-design-text-token="body-sm">Rings</span>
+            <span class="px-md py-xs border border-outline bg-surface-container rounded-sm font-body text-body-sm" data-design-text-token="body-sm">Necklaces</span>
+            <span class="px-md py-xs border border-outline bg-surface-container rounded-sm font-body text-body-sm" data-design-text-token="body-sm">Bracelets</span>
+          </div>
+        </div>
+        <div>
+          <p class="font-label text-label-md uppercase text-on-surface mb-sm" data-design-text-token="label-md">Availability</p>
+          <label class="flex items-center gap-sm font-body text-body-sm">
+            <input type="checkbox" checked class="rounded-sm border-outline text-primary">
+            <span data-design-text-token="body-sm">In Stock</span>
+          </label>
+        </div>
+      </div>
+      <button type="button" id="apply-filters" class="w-full bg-primary text-on-primary py-md rounded-sm font-label text-label-lg uppercase tracking-widest" data-design-text-token="label-lg">Apply Filters</button>
+    </div>
+  </div>
+
+  <!-- Global Mobile Footer -->
+  <footer class="bg-deep-burgundy text-on-primary px-md py-xl flex flex-col gap-lg">
+    <div>
+      <span class="font-display text-headline-sm tracking-widest block" data-design-text-token="headline-sm">SHRIVI</span>
+      <span class="font-label text-label-sm text-secondary uppercase block mt-xs" data-design-text-token="label-sm">SHRIVI by Riddhi Jewellers · Shine Your Way.</span>
+    </div>
+    <div class="border-t border-on-primary/15 pt-md flex flex-col gap-xs text-body-sm text-on-primary/75">
+      <span data-design-text-token="body-sm">WhatsApp: +91 9315369925 · IG: @shrivi.jeweller</span>
+      <span data-design-text-token="body-sm">© SHRIVI by Riddhi Jewellers</span>
+    </div>
+  </footer>
+
+  <script>
+    const fDrawer = document.getElementById('filter-drawer');
+    document.getElementById('open-filter-drawer').addEventListener('click', () => fDrawer.classList.remove('hidden'));
+    document.getElementById('close-filter-drawer').addEventListener('click', () => fDrawer.classList.add('hidden'));
+    document.getElementById('apply-filters').addEventListener('click', () => fDrawer.classList.add('hidden'));
+  </script>
+
+
+</body></html>

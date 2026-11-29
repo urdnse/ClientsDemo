@@ -1,0 +1,94 @@
+export type CategorySlug =
+  | "earrings"
+  | "rings"
+  | "necklaces"
+  | "bracelets"
+  | "anklets"
+  | "men"
+  | "kids";
+
+export type CollectionSlug =
+  | "everyday-elegance"
+  | "timeless-classics"
+  | "statement-silver"
+  | "modern-essentials";
+
+export interface Product {
+  id: string;
+  slug: string;
+  name: string;
+  category: CategorySlug;
+  collection: CollectionSlug;
+  badge?: string;
+  priceDisplay: string;
+  illustrativeAmount: number;
+  image: string;
+  gallery: string[];
+  description: string;
+  finishOptions: string[];
+  sizeOptions?: string[];
+  isBestseller?: boolean;
+  isNewArrival?: boolean;
+  occasions?: string[];
+}
+
+export interface CategoryItem {
+  slug: CategorySlug;
+  name: string;
+  image: string;
+  alt: string;
+  row: 1 | 2;
+}
+
+export interface FeaturedCollection {
+  slug: CollectionSlug;
+  title: string;
+  description: string;
+  image: string;
+  alt: string;
+}
+
+export interface CartItem {
+  product: Product;
+  quantity: number;
+  selectedFinish: string;
+  selectedSize?: string;
+}
+
+export interface DemoAddress {
+  id: string;
+  label: string;
+  recipient: string;
+  line1: string;
+  line2: string;
+  city: string;
+  state: string;
+  postalCode: string;
+  country: string;
+  phone: string;
+  isDefault: boolean;
+}
+
+export interface DemoOrderItem {
+  productSlug: string;
+  name: string;
+  image: string;
+  variant: string;
+  quantity: number;
+  priceDisplay: string;
+}
+
+export interface DemoOrder {
+  id: string;
+  date: string;
+  status: "Confirmed (Preview)" | "Processing (Preview)" | "Delivered (Preview)";
+  paymentMethod: string;
+  totalDisplay: string;
+  items: DemoOrderItem[];
+  shippingAddress: DemoAddress;
+  timeline: {
+    label: string;
+    date: string;
+    completed: boolean;
+  }[];
+}

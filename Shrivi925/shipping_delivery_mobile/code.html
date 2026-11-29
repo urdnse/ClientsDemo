@@ -1,0 +1,142 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Shipping &amp; Delivery — SHRIVI (Mobile)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-burgundy': '#430F22',
+        'deep-burgundy': '#430F22',
+        'champagne-gold': '#C6A66B',
+        'warm-ivory': '#F8F5EF',
+        'soft-cream': '#EAE2D5',
+        'pure-white': '#FFFFFF',
+        'charcoal': '#292522',
+        'muted-grey': '#7A736D',
+        'border-sand': '#EAE2D5',
+        'primary': '#430F22',
+        'on-primary': '#FFFFFF',
+        'primary-hover': '#2E0916',
+        'primary-container': '#EAE2D5',
+        'on-primary-container': '#292522',
+        'secondary': '#C6A66B',
+        'on-secondary': '#292522',
+        'surface': '#F8F5EF',
+        'on-surface': '#292522',
+        'surface-container-low': '#EAE2D5',
+        'surface-container': '#FFFFFF',
+        'on-surface-variant': '#5C554F',
+        'outline': '#EAE2D5',
+        'outline-strong': '#7A736D',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'success': '#244F2F',
+        'on-success': '#FFFFFF',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '8px',
+        'lg': '12px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        '3xl': '64px',
+        'section': '80px',
+      },
+      fontFamily: {
+        'display': ['"Cormorant Garamond"', 'sans-serif'],
+        'headline': ['"Cormorant Garamond"', 'sans-serif'],
+        'title': ['"DM Sans"', 'sans-serif'],
+        'body': ['"DM Sans"', 'sans-serif'],
+        'label': ['"DM Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-md': ['28px', { lineHeight: '36px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '500' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['13px', { lineHeight: '18px', letterSpacing: '1.2px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.4px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '200ms',
+        'image-zoom': '500ms',
+        'drawer-slide': '300ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'image-zoom': '0ms',
+        'drawer-slide': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'cubic-bezier(0.25, 0.1, 0.25, 1)',
+        'image-zoom': 'cubic-bezier(0.22, 1, 0.36, 1)',
+        'drawer-slide': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&amp;family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;1,9..40,400&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body min-h-[884px] flex flex-col antialiased pb-16" data-stitch-vh="min-h-[884px]===min-h-screen">
+  <header class="sticky top-0 z-40 bg-surface border-b border-outline px-md py-sm flex items-center justify-between">
+    <a href="#" class="p-xs text-on-surface" aria-label="Back"><span class="material-symbols-outlined text-[20px]">arrow_back</span></a>
+    <a href="#" class="text-center">
+      <span class="font-display text-headline-sm tracking-widest text-primary block leading-none" data-design-text-token="headline-sm">SHRIVI</span>
+      <span class="font-label text-label-sm text-on-surface-variant uppercase block leading-none mt-xs" data-design-text-token="label-sm">by Riddhi Jewellers</span>
+    </a>
+    <a href="#" class="p-xs text-on-surface" aria-label="Bag"><span class="material-symbols-outlined text-[20px]">shopping_bag</span></a>
+  </header>
+
+  <main class="flex-1 px-md py-lg flex flex-col gap-md">
+    <h1 class="font-headline text-headline-lg-mobile text-on-surface" data-design-text-token="headline-lg-mobile">Shipping &amp; Delivery</h1>
+    <section class="bg-surface-container border border-outline rounded-sm p-md flex flex-col gap-xs">
+      <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Shipping Policy</h2>
+      <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Domestic (with Cash on Delivery support) and worldwide delivery are available and confirmed at checkout.</p>
+    </section>
+    <section class="bg-surface-container border border-outline rounded-sm p-md flex flex-col gap-xs">
+      <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Processing &amp; Packaging</h2>
+      <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Each 925 sterling silver piece is inspected and packed with its hallmarked certificate.</p>
+    </section>
+    <section class="bg-surface-container border border-outline rounded-sm p-md flex flex-col gap-xs">
+      <h2 class="font-headline text-headline-sm text-on-surface" data-design-text-token="headline-sm">Order Tracking</h2>
+      <p class="font-body text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Track your parcel anytime under My Orders in your SHRIVI account.</p>
+    </section>
+  </main>
+
+  <nav aria-label="Bottom navigation" class="fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-outline grid grid-cols-4 py-xs">
+    <a href="#" class="flex flex-col items-center gap-0.5 py-xs text-on-surface-variant"><span class="material-symbols-outlined text-[20px]">home</span><span class="font-label text-label-sm" data-design-text-token="label-sm">Home</span></a>
+    <a href="#" class="flex flex-col items-center gap-0.5 py-xs text-on-surface-variant"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label text-label-sm" data-design-text-token="label-sm">Shop</span></a>
+    <a href="#" class="flex flex-col items-center gap-0.5 py-xs text-on-surface-variant"><span class="material-symbols-outlined text-[20px]">favorite</span><span class="font-label text-label-sm" data-design-text-token="label-sm">Wishlist</span></a>
+    <a href="#" class="flex flex-col items-center gap-0.5 py-xs text-on-surface-variant"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><span class="font-label text-label-sm" data-design-text-token="label-sm">Bag (2)</span></a>
+  </nav>
+
+
+</body></html>

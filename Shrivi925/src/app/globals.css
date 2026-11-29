@@ -1,0 +1,26 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F8F5EF;
+    color: #292522;
+  }
+
+  body {
+    background-color: #F8F5EF;
+    color: #292522;
+    overflow-x: hidden;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.shrivi-container {
+  width: 100%;
+  padding-inline: clamp(16px, 3.5vw, 64px);
+}
