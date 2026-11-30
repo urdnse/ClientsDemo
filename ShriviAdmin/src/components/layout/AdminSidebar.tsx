@@ -50,10 +50,10 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                   <span className="material-symbols-outlined text-[24px]">diamond</span>
                 </div>
                 <div className="flex flex-col">
-                  <span className="font-headline-md text-headline-md text-primary tracking-wider leading-none">
+                  <span className="font-headline-md text-headline-md text-primary tracking-wider leading-none font-bold">
                     SHRIVI
                   </span>
-                  <span className="font-label-md text-[10px] text-on-secondary-container tracking-widest uppercase mt-1">
+                  <span className="font-label-md text-[10px] text-on-secondary-container tracking-widest uppercase mt-1 font-bold">
                     Riddhi Jewellers
                   </span>
                 </div>
@@ -93,7 +93,7 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                   }`}
                 >
                   <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
-                  <span className="font-body-md text-body-md">{item.label}</span>
+                  <span className="font-body-md text-body-md font-semibold tracking-wide">{item.label}</span>
                 </Link>
               );
             })}

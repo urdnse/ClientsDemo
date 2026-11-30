@@ -43,7 +43,7 @@ export default function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
           <div className="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant truncate">
             <span className="text-on-surface-variant/80 hidden sm:inline">SHRIVI Admin</span>
             <span className="material-symbols-outlined text-[14px] hidden sm:inline">chevron_right</span>
-            <span className="text-primary font-semibold truncate">{getPageTitle(pathname)}</span>
+            <span className="text-primary font-bold tracking-wide truncate">{getPageTitle(pathname)}</span>
           </div>
 
           <div className="hidden xl:flex items-center gap-2 px-space-sm py-0.5 rounded-full bg-surface-container-high">

@@ -75,10 +75,10 @@ export default function AdminLoginPage() {
           </div>
 
           {/* Maison Moniker & Subtitles */}
-          <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-wide uppercase">
+          <h1 className="font-headline-lg text-headline-lg text-on-surface tracking-wide uppercase font-bold">
             SHRIVI
           </h1>
-          <p className="font-label-md text-label-md text-primary tracking-[0.25em] uppercase mt-1">
+          <p className="font-label-md text-label-md text-primary tracking-[0.25em] uppercase mt-1 font-semibold">
             By Riddhi Jewellers
           </p>
           <div className="flex items-center gap-2 mt-3">
