@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { MOCK_PRODUCTS, ProductItem } from "@/data/mockAdminData";
 
 export default function ProductsPage() {
@@ -13,8 +14,7 @@ export default function ProductsPage() {
   const filteredProducts = products.filter((p) => {
     const matchesSearch =
       p.title.toLowerCase().includes(search.toLowerCase()) ||
-      p.sku.toLowerCase().includes(search.toLowerCase()) ||
-      p.collection.toLowerCase().includes(search.toLowerCase());
+      p.sku.toLowerCase().includes(search.toLowerCase());
     const matchesCategory =
       selectedCategory === "All" || p.category === selectedCategory;
     const matchesStatus =
@@ -22,125 +22,99 @@ export default function ProductsPage() {
     return matchesSearch && matchesCategory && matchesStatus;
   });
 
+  const handleDelete = (id: string, name: string) => {
+    if (confirm(`Are you sure you want to delete "${name}"?`)) {
+      setProducts(products.filter((p) => p.id !== id));
+    }
+  };
+
+  const inStockCount = products.filter((p) => p.stock > 10).length;
+  const lowStockCount = products.filter((p) => p.stock > 0 && p.stock <= 10).length;
+  const outOfStockCount = products.filter((p) => p.stock === 0).length;
+
   return (
     <div className="relative w-full px-4 sm:px-6 lg:px-space-xl py-space-lg flex flex-col gap-space-lg overflow-hidden">
-      {/* Ambient Radial Overlays */}
+      {/* Background Ambience */}
       <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] rounded-full bg-secondary-container/20 blur-[130px] pointer-events-none"></div>
-      <div className="absolute top-48 right-10 w-[420px] h-[420px] rounded-full bg-primary/10 blur-[120px] pointer-events-none"></div>
 
-      {/* Editorial Header Section */}
+      {/* Header Section */}
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
-        <div className="flex flex-col gap-space-xs max-w-2xl">
-          <div className="flex items-center gap-space-xs">
-            <span className="font-tabular-data text-[11px] text-primary tracking-widest uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
-              Catalogue Ledger • SHRIVI 925
+        <div className="flex flex-col gap-1 max-w-2xl">
+          <div className="flex items-center gap-2">
+            <span className="font-tabular-data text-[11px] text-primary tracking-wider uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
+              Inventory & Catalog
             </span>
-            <span className="inline-block w-1 h-1 rounded-full bg-primary"></span>
-            <span className="font-label-md text-label-md text-outline">Hallmark Verified</span>
+            <span className="text-outline text-xs">•</span>
+            <span className="text-xs text-on-surface-variant">SHRIVI 925 Store</span>
           </div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight">
+          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight font-bold">
             Products
           </h1>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            Manage your high-precision jewellery catalogue, real-time metal weight pricing, and certified 925 silver vault stock.
+            Manage your jewellery product catalog, pricing, and stock levels.
           </p>
         </div>
 
-        {/* Hero Micro-Action Bar */}
+        {/* Action Buttons */}
         <div className="flex flex-wrap items-center gap-space-sm shrink-0">
           <button
-            onClick={() => alert("Demo Mode: Exported CSV ledger for all products.")}
-            className="group flex items-center gap-space-xs px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-all shadow-sm border border-surface-container-high"
+            onClick={() => alert("Demo Mode: Exported CSV product list.")}
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold shadow-sm border border-surface-container-high transition-colors"
             type="button"
           >
             <span className="material-symbols-outlined text-[18px] text-primary">download</span>
-            <span className="font-label-lg text-label-lg">Export Ledger</span>
+            <span>Export Products</span>
           </button>
           <Link
-            href="/inventory"
-            className="group flex items-center gap-space-xs px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-all shadow-sm border border-surface-container-high"
-          >
-            <span className="material-symbols-outlined text-[18px] text-primary">inventory</span>
-            <span className="font-label-lg text-label-lg">Batch Restock</span>
-          </Link>
-          <Link
             href="/products/new"
-            className="relative group flex items-center gap-space-xs px-space-lg py-2.5 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary transition-all shadow-lg overflow-hidden border border-primary/20"
+            className="flex items-center gap-1.5 px-4 py-2 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-xs font-bold shadow-md shadow-secondary-container/30 transition-all border border-primary/20"
           >
-            <span className="material-symbols-outlined text-[20px] text-primary">add</span>
-            <span className="font-label-lg text-label-lg text-white font-semibold">Add New Product</span>
+            <span className="material-symbols-outlined text-[18px]">add_circle</span>
+            <span>Add Product</span>
           </Link>
         </div>
       </div>
 
-      {/* Summary Holographic Metrics Strip */}
-      <div className="relative z-10 grid grid-cols-2 md:grid-cols-4 gap-space-md">
-        {/* Metric 1 */}
-        <div className="group relative p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md transition-all hover:bg-surface-container border border-surface-container-high/60">
-          <div className="flex items-center justify-between">
-            <span className="font-label-md text-label-md text-outline uppercase tracking-wider">All Products</span>
-            <span className="material-symbols-outlined text-[20px] text-primary">diamond</span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-space-xs">
-            <span className="font-headline-lg text-headline-lg text-on-surface">248</span>
-            <span className="font-tabular-data text-[12px] text-primary">+14 this week</span>
-          </div>
-          <div className="mt-2 w-full h-1 bg-surface-container-high rounded-full overflow-hidden">
-            <div className="h-full bg-primary rounded-full w-full"></div>
+      {/* 4 Quick Stat Metric Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter">
+        <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
+          <span className="text-xs text-on-surface-variant uppercase font-semibold">Total Products</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-headline-lg text-headline-lg text-on-surface font-bold">{products.length}</span>
+            <span className="text-xs text-outline">items</span>
           </div>
         </div>
 
-        {/* Metric 2 */}
-        <div className="group relative p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md transition-all hover:bg-surface-container border border-surface-container-high/60">
-          <div className="flex items-center justify-between">
-            <span className="font-label-md text-label-md text-outline uppercase tracking-wider">Active Salon Stock</span>
-            <span className="h-2 w-2 rounded-full bg-emerald-400"></span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-space-xs">
-            <span className="font-headline-lg text-headline-lg text-on-surface">236</span>
-            <span className="font-tabular-data text-[12px] text-on-surface-variant">95.1% publish rate</span>
-          </div>
-          <div className="mt-2 w-full h-1 bg-surface-container-high rounded-full overflow-hidden">
-            <div className="h-full bg-emerald-400 rounded-full w-[95.1%]"></div>
+        <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
+          <span className="text-xs text-emerald-400 uppercase font-semibold">In Stock</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-headline-lg text-headline-lg text-emerald-400 font-bold">{inStockCount}</span>
+            <span className="text-xs text-outline">ready to ship</span>
           </div>
         </div>
 
-        {/* Metric 3 */}
-        <div className="group relative p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md transition-all hover:bg-surface-container border border-surface-container-high/60">
-          <div className="flex items-center justify-between">
-            <span className="font-label-md text-label-md text-outline uppercase tracking-wider">Draft & Prep</span>
-            <span className="material-symbols-outlined text-[20px] text-outline">edit_note</span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-space-xs">
-            <span className="font-headline-lg text-headline-lg text-on-surface">8</span>
-            <span className="font-tabular-data text-[12px] text-on-surface-variant">Awaiting stamp</span>
-          </div>
-          <div className="mt-2 w-full h-1 bg-surface-container-high rounded-full overflow-hidden">
-            <div className="h-full bg-outline rounded-full w-[12%]"></div>
+        <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
+          <span className="text-xs text-amber-400 uppercase font-semibold">Low Stock</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-headline-lg text-headline-lg text-amber-400 font-bold">{lowStockCount}</span>
+            <span className="text-xs text-outline">&le; 10 units</span>
           </div>
         </div>
 
-        {/* Metric 4 */}
-        <div className="group relative p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md transition-all hover:bg-surface-container border border-surface-container-high/60">
-          <div className="flex items-center justify-between">
-            <span className="font-label-md text-label-md text-secondary-fixed uppercase tracking-wider">Critical Inventory</span>
-            <span className="material-symbols-outlined text-[20px] text-secondary">warning</span>
-          </div>
-          <div className="mt-2 flex items-baseline gap-space-xs">
-            <span className="font-headline-lg text-headline-lg text-secondary">4</span>
-            <span className="font-tabular-data text-[12px] text-secondary-fixed-dim">Action required</span>
-          </div>
-          <div className="mt-2 w-full h-1 bg-surface-container-high rounded-full overflow-hidden">
-            <div className="h-full bg-secondary rounded-full w-[25%]"></div>
+        <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
+          <span className="text-xs text-rose-400 uppercase font-semibold">Out of Stock</span>
+          <div className="mt-1 flex items-baseline gap-2">
+            <span className="font-headline-lg text-headline-lg text-rose-400 font-bold">{outOfStockCount}</span>
+            <span className="text-xs text-outline">restock needed</span>
           </div>
         </div>
       </div>
 
-      {/* Filters & Table Card */}
+      {/* Product Table Container */}
       <div className="rounded-xl bg-surface-container-low/80 backdrop-blur-xl shadow-lg border border-surface-container-high/60 overflow-hidden flex flex-col">
-        {/* Controls Bar */}
-        <div className="p-space-md border-b border-surface-container-high/60 flex flex-col md:flex-row gap-4 items-stretch md:items-center justify-between">
-          {/* Search Input */}
+        {/* Filter Controls Bar */}
+        <div className="p-space-md border-b border-surface-container-high/60 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+          {/* Search Box */}
           <div className="relative flex-1 max-w-md">
             <span className="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">
               search
@@ -149,34 +123,36 @@ export default function ProductsPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by piece title, collection, or SKU..."
+              placeholder="Search by product name or SKU..."
               className="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-4 py-2 rounded-lg border border-surface-container-high outline-none focus:border-primary"
             />
           </div>
 
-          {/* Category & Status Filter Tabs */}
+          {/* Filter Dropdowns */}
           <div className="flex flex-wrap items-center gap-2">
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-surface-container text-on-surface text-xs font-medium py-2 px-3 rounded-lg border border-surface-container-high outline-none cursor-pointer"
+              className="bg-surface-container text-on-surface text-xs font-semibold py-2 px-3 rounded-lg border border-surface-container-high outline-none cursor-pointer"
             >
               <option value="All">All Categories</option>
               <option value="Rings">Rings</option>
               <option value="Earrings">Earrings</option>
-              <option value="Pendants">Pendants & Necklaces</option>
+              <option value="Pendants">Pendants</option>
+              <option value="Necklaces">Necklaces</option>
               <option value="Bracelets">Bracelets</option>
+              <option value="Anklets">Anklets</option>
               <option value="Men in Silver">Men in Silver</option>
             </select>
 
             <div className="inline-flex rounded-lg bg-surface-container p-0.5 border border-surface-container-high">
-              {["All", "Active", "Draft", "Low Stock"].map((status) => (
+              {["All", "Active", "Low Stock", "Archived"].map((status) => (
                 <button
                   key={status}
                   onClick={() => setSelectedStatus(status)}
-                  className={`px-3 py-1 text-xs rounded-md font-medium transition-all ${
+                  className={`px-3 py-1 text-xs rounded-md font-semibold transition-all ${
                     selectedStatus === status
-                      ? "bg-primary text-on-primary font-bold shadow-sm"
+                      ? "bg-primary text-on-primary shadow-sm"
                       : "text-on-surface-variant hover:text-on-surface"
                   }`}
                 >
@@ -187,15 +163,14 @@ export default function ProductsPage() {
           </div>
         </div>
 
-        {/* Product Table */}
+        {/* Table Wrapper for Horizontal Scroll Safety */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse min-w-[780px]">
             <thead>
               <tr className="bg-surface-container-high/60 text-primary-fixed-dim/80 font-label-md text-label-md uppercase tracking-wider">
                 <th className="py-space-sm px-space-md">Product</th>
                 <th className="py-space-sm px-space-md">SKU</th>
                 <th className="py-space-sm px-space-md">Category</th>
-                <th className="py-space-sm px-space-md">Metal / Purity</th>
                 <th className="py-space-sm px-space-md text-right">Selling Price</th>
                 <th className="py-space-sm px-space-md text-center">Stock</th>
                 <th className="py-space-sm px-space-md">Status</th>
@@ -210,24 +185,24 @@ export default function ProductsPage() {
                 >
                   <td className="py-space-md px-space-md">
                     <div className="flex items-center gap-space-md">
-                      <div className="relative w-12 h-12 rounded-lg bg-surface-container-high overflow-hidden shrink-0 shadow-inner group-hover:scale-105 transition-transform duration-300 border border-primary/20">
-                        {/* Fallback image */}
-                        <div className="w-full h-full bg-secondary-container/40 flex items-center justify-center text-primary text-lg">
-                          💎
-                        </div>
-                        <span className="absolute bottom-0 right-0 bg-secondary-container text-white font-tabular-data text-[9px] px-1 py-0.2">
-                          925
-                        </span>
+                      <div className="relative w-12 h-12 rounded-lg bg-surface-container-high overflow-hidden shrink-0 border border-primary/20 shadow-sm">
+                        <Image
+                          src={product.image}
+                          alt={product.title}
+                          fill
+                          className="object-cover"
+                          sizes="48px"
+                        />
                       </div>
                       <div className="flex flex-col min-w-0">
                         <Link
                           href={`/products/${product.id}`}
-                          className="font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors font-semibold"
+                          className="font-title-md text-body-md text-on-surface truncate group-hover:text-primary transition-colors font-semibold"
                         >
                           {product.title}
                         </Link>
-                        <span className="font-body-sm text-xs text-outline truncate">
-                          {product.collection}
+                        <span className="text-xs text-outline truncate">
+                          {product.material || "925 Sterling Silver"}
                         </span>
                       </div>
                     </div>
@@ -235,24 +210,20 @@ export default function ProductsPage() {
                   <td className="py-space-md px-space-md font-tabular-data text-xs text-primary font-semibold">
                     {product.sku}
                   </td>
-                  <td className="py-space-md px-space-md text-xs text-on-surface-variant">
+                  <td className="py-space-md px-space-md text-xs text-on-surface-variant font-medium">
                     {product.category}
                   </td>
-                  <td className="py-space-md px-space-md text-xs">
-                    <div className="flex flex-col">
-                      <span className="text-on-surface">{product.metal}</span>
-                      <span className="text-[10px] text-emerald-400 font-tabular-data">
-                        ✓ {product.purity}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-space-md px-space-md text-right font-tabular-data text-on-surface font-semibold text-sm">
+                  <td className="py-space-md px-space-md text-right font-tabular-data text-body-sm text-on-surface font-bold">
                     ₹{product.sellingPrice.toLocaleString("en-IN")}
                   </td>
-                  <td className="py-space-md px-space-md text-center font-tabular-data text-xs">
+                  <td className="py-space-md px-space-md text-center">
                     <span
-                      className={`font-semibold ${
-                        product.stock <= 5 ? "text-secondary font-bold" : "text-on-surface"
+                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-tabular-data font-semibold ${
+                        product.stock === 0
+                          ? "bg-rose-950/80 text-rose-400"
+                          : product.stock <= 10
+                          ? "bg-amber-950/80 text-amber-300"
+                          : "bg-surface-container text-on-surface"
                       }`}
                     >
                       {product.stock} units
@@ -260,12 +231,14 @@ export default function ProductsPage() {
                   </td>
                   <td className="py-space-md px-space-md">
                     <span
-                      className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                      className={`px-2 py-0.5 rounded font-label-md text-[11px] font-semibold ${
                         product.status === "Active"
-                          ? "bg-emerald-950 text-emerald-300"
+                          ? "bg-emerald-950/80 text-emerald-300"
                           : product.status === "Low Stock"
-                          ? "bg-amber-950 text-amber-300"
-                          : "bg-surface-container-high text-outline"
+                          ? "bg-amber-950/80 text-amber-300"
+                          : product.status === "Draft"
+                          ? "bg-surface-container-high text-outline"
+                          : "bg-surface-container-highest text-outline"
                       }`}
                     >
                       {product.status}
@@ -275,19 +248,15 @@ export default function ProductsPage() {
                     <div className="flex items-center justify-end gap-1">
                       <Link
                         href={`/products/${product.id}`}
-                        className="p-1.5 rounded hover:bg-surface-container text-outline hover:text-primary transition-colors"
-                        title="Edit Masterpiece"
+                        className="p-1.5 rounded hover:bg-surface-container text-outline hover:text-primary transition-colors inline-block"
+                        title="Edit Product"
                       >
                         <span className="material-symbols-outlined text-[18px]">edit</span>
                       </Link>
                       <button
-                        onClick={() => {
-                          if (confirm(`Archive ${product.title}?`)) {
-                            setProducts(products.filter((p) => p.id !== product.id));
-                          }
-                        }}
-                        className="p-1.5 rounded hover:bg-surface-container text-outline hover:text-secondary transition-colors"
-                        title="Archive Product"
+                        onClick={() => handleDelete(product.id, product.title)}
+                        className="p-1.5 rounded hover:bg-surface-container text-outline hover:text-rose-400 transition-colors inline-block"
+                        title="Delete Product"
                       >
                         <span className="material-symbols-outlined text-[18px]">delete</span>
                       </button>
@@ -297,20 +266,6 @@ export default function ProductsPage() {
               ))}
             </tbody>
           </table>
-        </div>
-
-        {/* Table Pagination & Count */}
-        <div className="p-space-md border-t border-surface-container-high/60 flex items-center justify-between text-xs text-outline">
-          <span>Showing {filteredProducts.length} of {products.length} catalogued pieces</span>
-          <div className="flex items-center gap-1 font-tabular-data">
-            <button className="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high disabled:opacity-50" disabled>
-              Prev
-            </button>
-            <span className="px-2 py-1 text-primary font-bold">1</span>
-            <button className="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high disabled:opacity-50" disabled>
-              Next
-            </button>
-          </div>
         </div>
       </div>
     </div>

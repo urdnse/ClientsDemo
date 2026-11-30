@@ -2,9 +2,8 @@ export interface ProductItem {
   id: string;
   sku: string;
   title: string;
-  collection: string;
   category: string;
-  metal: string;
+  material: string;
   purity: string;
   weightGrams: number;
   sellingPrice: number;
@@ -13,25 +12,38 @@ export interface ProductItem {
   stock: number;
   status: "Active" | "Draft" | "Low Stock" | "Archived";
   image: string;
-  hallmarked: boolean;
+  gallery?: string[];
   salesCount: number;
+  description?: string;
 }
 
 export interface OrderItem {
   id: string;
   orderNumber: string;
   date: string;
-  patronName: string;
-  patronEmail: string;
-  patronPhone: string;
+  customerName: string;
+  customerEmail: string;
+  customerPhone: string;
   city: string;
-  tier: "Patron Tier I" | "Royal Guild VIP" | "Silver Connoisseur";
-  pieceDetails: string;
+  shippingAddress: string;
+  customerCategory: "Repeat Customer" | "Regular Customer" | "New Customer";
+  productTitle: string;
+  productImage: string;
   quantity: number;
-  value: number;
-  paymentMethod: "Razorpay" | "UPI AutoPay" | "NetBanking" | "COD Pre-Verified";
-  paymentStatus: "Captured" | "Settled" | "Pending";
-  fulfillmentStatus: "Processing" | "Quality Check" | "Dispatched" | "Delivered" | "Vault Hold";
+  totalAmount: number;
+  paymentMethod: "UPI" | "Credit Card" | "Debit Card" | "NetBanking" | "Cash on Delivery";
+  paymentStatus: "Paid" | "Pending" | "Refunded" | "Failed";
+  orderStatus: "Pending" | "Confirmed" | "Processing" | "Shipped" | "Delivered" | "Cancelled";
+  trackingId?: string;
+  courierName?: string;
+  // Backward compatibility aliases
+  patronName?: string;
+  patronEmail?: string;
+  patronPhone?: string;
+  tier?: string;
+  pieceDetails?: string;
+  value?: number;
+  fulfillmentStatus?: string;
   trackingAwb?: string;
   courier?: string;
 }
@@ -40,57 +52,74 @@ export interface CategoryItem {
   id: string;
   name: string;
   slug: string;
-  description: string;
-  piecesCount: number;
+  productsCount: number;
   revenue: number;
   growth: string;
-  status: "Active" | "Featured" | "Seasonal";
+  status: "Active" | "Featured";
   image: string;
+  // Backward compatibility alias
+  piecesCount?: number;
+  description?: string;
 }
 
 export interface InventoryItem {
   id: string;
   sku: string;
   title: string;
+  image: string;
   category: string;
-  metalPurity: string;
-  grossWeightGrams: number;
-  silverWeightGrams: number;
-  inStock: number;
-  reserved: number;
-  available: number;
-  reorderPoint: number;
-  vaultLocation: string;
-  status: "Optimal" | "Low Stock" | "Critical";
+  availableStock: number;
+  minReorderLevel: number;
+  lastUpdated: string;
+  status: "In Stock" | "Low Stock" | "Out of Stock";
+  // Backward compatibility aliases
+  inStock?: number;
+  available?: number;
+  reorderPoint?: number;
+  metalPurity?: string;
+  grossWeightGrams?: number;
+  silverWeightGrams?: number;
+  vaultLocation?: string;
 }
 
-export interface PatronItem {
+export interface CustomerItem {
   id: string;
   name: string;
   email: string;
   phone: string;
   city: string;
-  tier: "Royal Guild VIP" | "Platinum Patron" | "Silver Connoisseur" | "Patron Tier I";
+  category: "Repeat Customer" | "Regular Customer" | "New Customer";
   totalSpent: number;
   ordersCount: number;
-  lastPurchaseDate: string;
+  lastOrderDate: string;
   joinedDate: string;
-  status: "Active" | "Dormant";
+  status: "Active" | "Inactive";
   avatar: string;
+  // Backward compatibility aliases
+  tier?: string;
+  lastPurchaseDate?: string;
 }
+
+// Backward compatibility alias
+export type PatronItem = CustomerItem;
 
 export interface PaymentItem {
   id: string;
   transactionId: string;
   orderNumber: string;
   date: string;
-  patronName: string;
-  method: "Razorpay" | "UPI Direct" | "HDFC NetBanking" | "ICICI Credit Card";
-  grossAmount: number;
-  gatewayFee: number;
-  netSettlement: number;
-  settlementStatus: "Settled to Bank" | "Pending T+1" | "Settling";
-  status: "Success" | "Processing" | "Refunded";
+  customerName: string;
+  method: "UPI" | "Credit Card" | "Debit Card" | "NetBanking" | "Cash on Delivery";
+  amount: number;
+  fee: number;
+  netAmount: number;
+  status: "Successful" | "Pending" | "Refunded" | "Failed";
+  // Backward compatibility aliases
+  patronName?: string;
+  grossAmount?: number;
+  gatewayFee?: number;
+  netSettlement?: number;
+  settlementStatus?: string;
 }
 
 export interface CouponItem {
@@ -103,31 +132,42 @@ export interface CouponItem {
   usageCount: number;
   usageLimit: number;
   expiresAt: string;
-  status: "Active" | "Scheduled" | "Expired";
+  status: "Active" | "Expired";
   categoryScope: string;
 }
 
-export interface ShippingDispatch {
+export interface ShippingItem {
   id: string;
-  awb: string;
+  trackingId: string;
   orderNumber: string;
-  patronName: string;
+  customerName: string;
   destination: string;
-  courier: "Blue Dart Luxury Air" | "Delhivery Express" | "BVC Armoured Logistics";
-  insuranceValue: number;
-  dispatchDate: string;
+  courierName: string;
+  shipmentDate: string;
   estimatedDelivery: string;
-  status: "Manifested" | "In Transit" | "Out for Delivery" | "Delivered";
+  status: "Shipped" | "In Transit" | "Out for Delivery" | "Delivered";
+  // Backward compatibility aliases
+  awb?: string;
+  patronName?: string;
+  courier?: string;
+  dispatchDate?: string;
+  insuranceValue?: number;
 }
+
+// Backward compatibility alias
+export type ShippingDispatch = ShippingItem;
+
+// -------------------------------------------------------------
+// CENTRAL MOCK DATA
+// -------------------------------------------------------------
 
 export const MOCK_PRODUCTS: ProductItem[] = [
   {
     id: "prod-1",
     sku: "SHR-SLV-001",
     title: "925 Silver Heart Pendant Necklace",
-    collection: "L'Amour Fine Silver",
     category: "Pendants",
-    metal: "Pure 925 Sterling Silver",
+    material: "925 Sterling Silver",
     purity: "92.5% BIS Hallmarked",
     weightGrams: 4.8,
     sellingPrice: 3450,
@@ -135,35 +175,43 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     costPrice: 1650,
     stock: 24,
     status: "Active",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBKvb-P6CgUv-TDvhBmOmcYr-UnLFy7w7nhnbtphbTHxAoxxWCYyR4cgRfvRxfOixkLhmg3yZUGgoQVFQ3RuIsInnfIymZkQBvLe6Vx4m-gVS23PXUFFA6wtAxoZEMcNRK4KriObETkgeK6aC7Q85Kt5W7T3ejx3xLfTXBP85vo8MdWZWwPWuEhwdNUKcVMlRur0O743bN15NnnfjND_5XmyIaLzNRA4xUL61gBf8Q",
-    hallmarked: true,
+    image: "/images/demo/necklace-pendant.jpg",
+    gallery: [
+      "/images/demo/necklace-pendant.jpg",
+      "/images/demo/necklace-minimal.jpg",
+      "/images/demo/editorial-craft.jpg"
+    ],
     salesCount: 84,
+    description: "Handcrafted 925 sterling silver heart pendant set with sparkling AAA+ cubic zirconia stones on an adjustable link chain."
   },
   {
     id: "prod-2",
     sku: "SHR-RNG-042",
     title: "Celestial Crescent Moon & Star Ring",
-    collection: "Astraea Nocturne",
     category: "Rings",
-    metal: "18K Rose Gold Plated on 925 Silver",
-    purity: "18K Heavy Vermeil / 925 Core",
+    material: "18K Rose Gold Plated on 925 Silver",
+    purity: "925 Silver Core",
     weightGrams: 3.6,
     sellingPrice: 1899,
     compareAtPrice: 3799,
     costPrice: 890,
     stock: 18,
     status: "Active",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU",
-    hallmarked: true,
+    image: "/images/demo/ring-solitaire.jpg",
+    gallery: [
+      "/images/demo/ring-solitaire.jpg",
+      "/images/demo/cat-rings.jpg",
+      "/images/demo/prod-hover-ring1.jpg"
+    ],
     salesCount: 142,
+    description: "Adjustable 18K rose gold vermeil ring featuring crescent moon and star motifs paved with brilliant micro-zircons."
   },
   {
     id: "prod-3",
     sku: "SHR-EAR-089",
-    title: "Silver Floral Stud Earrings with AAA+ Zircons",
-    collection: "Fleur Radiance",
+    title: "Silver Floral Stud Earrings",
     category: "Earrings",
-    metal: "925 Sterling Silver Rhodium Finish",
+    material: "925 Sterling Silver Rhodium Finish",
     purity: "92.5% BIS Hallmarked",
     weightGrams: 2.9,
     sellingPrice: 1499,
@@ -171,17 +219,21 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     costPrice: 680,
     stock: 5,
     status: "Low Stock",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAA9IfzRZOXkl8VjMG8FpyGn-oOBs2gIt_GM0WFgEWaPaHBKpfE67cF15qzZL_Kj9kKNuvwMmvRojq28yFS6AvJzXLcwNx271T63cKRW6nDb9ml-95bYSw22qNRejURgxgMz1NI7nqzPFrsUiL7Ibn64n6xEnxiXg9mFz9pB2z-r-ZlmEbyaD-ukx6ny4q4RN8xcueEJ0A05sxb2_JeFFRP1QuizMAOQcyJGNNsufU",
-    hallmarked: true,
+    image: "/images/demo/earrings-floral-stud.jpg",
+    gallery: [
+      "/images/demo/earrings-floral-stud.jpg",
+      "/images/demo/cat-earrings.jpg",
+      "/images/demo/prod-hover-earrings1.jpg"
+    ],
     salesCount: 198,
+    description: "Classic floral stud earrings crafted in pure 925 silver with rhodium coating to prevent tarnishing."
   },
   {
     id: "prod-4",
     sku: "SHR-BRC-112",
-    title: "Royal Solitaire Tennis Bracelet in Silver",
-    collection: "Imperial Solitaire",
+    title: "Royal Solitaire Tennis Bracelet",
     category: "Bracelets",
-    metal: "Pure 925 Sterling Silver",
+    material: "925 Sterling Silver",
     purity: "92.5% BIS Hallmarked",
     weightGrams: 9.4,
     sellingPrice: 5890,
@@ -189,35 +241,42 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     costPrice: 2800,
     stock: 12,
     status: "Active",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAAS_APHwkiyxdJJ7ZA5Kf1CWGcnbbihVVIV0dnPfO1tMt6LHqrh3pxXWLAkz7YJx2d7kJ6UC-TypUirrrB-rSlUXpFsBfbyd6cjWU7bKsyY0wL95JCSe382cy6TVB5loUQktPAQIADhZWRaZsWmpY46cz1LHxEGTv17r1Yj9-kidqt4wzfxPeRN7aLSF864clxe_1xSlgjw95s1g8jwdFJDNi2oPTN7i2gNU881B0",
-    hallmarked: true,
+    image: "/images/demo/bracelet-silver.jpg",
+    gallery: [
+      "/images/demo/bracelet-silver.jpg",
+      "/images/demo/cat-bracelets.jpg",
+      "/images/demo/prod-hover-bracelet1.jpg"
+    ],
     salesCount: 65,
+    description: "Dazzling tennis bracelet featuring a continuous line of prong-set AAA+ stones in hallmarked 925 sterling silver."
   },
   {
     id: "prod-5",
     sku: "SHR-NCK-204",
-    title: "Grand Festive Emerald & Pearl Collar Choker",
-    collection: "Rajputana Heritage",
+    title: "Festive Emerald & Pearl Choker Necklace",
     category: "Necklaces",
-    metal: "18K Gold Plated 925 Silver",
-    purity: "BIS Certified Heritage",
+    material: "18K Gold Plated 925 Silver",
+    purity: "92.5% Silver Core",
     weightGrams: 28.5,
     sellingPrice: 14800,
     compareAtPrice: 18500,
     costPrice: 7200,
     stock: 4,
     status: "Low Stock",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAFGFx1bHAt6e1zKF2YFQc1dhpsJAcnYLbKiAuBbh-QPYybgGnrlBZA-4QHz5Pgr0rpvZG0DFJzmIRBu44Z5sTG-QrqnEQ_nub0-qusmywLFRNVRhWDjV-UxPNuAF2aY99blA1GAS7WGJ1XlGnBMKuob-rq7_ZWTSbhgx8K7nQteVVixOcx2UpfLBuzhiS1CDBrpkqR_jL7bbJgMKXJ_NgvxAHp8RnSLPeg8pB2FOQ",
-    hallmarked: true,
+    image: "/images/demo/cat-sets.jpg",
+    gallery: [
+      "/images/demo/cat-sets.jpg",
+      "/images/demo/necklace-minimal.jpg"
+    ],
     salesCount: 22,
+    description: "Traditional choker necklace with imitation emerald accents and freshwater pearl beads on 18K gold plated silver."
   },
   {
     id: "prod-6",
     sku: "SHR-MEN-015",
     title: "Men's Oxidised Silver Byzantine Chain",
-    collection: "Men in Silver",
     category: "Men in Silver",
-    metal: "Heavy Oxidised 925 Silver",
+    material: "Heavy Oxidised 925 Silver",
     purity: "92.5% BIS Hallmarked",
     weightGrams: 22.0,
     sellingPrice: 7200,
@@ -225,139 +284,55 @@ export const MOCK_PRODUCTS: ProductItem[] = [
     costPrice: 3400,
     stock: 15,
     status: "Active",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAHJKp4fiI0XcCEY0SOIYNG8qO0tGJalXGiu9urdEzsj_YUG7hXVvxUSwswLFYpzFiR5zvLA99RN3UyL1RHac4QJYiLXLKZNsHXpZuCHu070sbAkmvXskb1HeTpDvZQN8JfsluPRZS300fLLFtblZZ4weh8ZeeLHZmOs8L9RERL7TWE41fmuQQwAt0TN3fXPJVFuNjCSLtryesn9ZnT_7mLfN-gNx9mhVWGC_JsZfw",
-    hallmarked: true,
+    image: "/images/demo/mens-silver.jpg",
+    gallery: [
+      "/images/demo/mens-silver.jpg",
+      "/images/demo/cat-men.jpg"
+    ],
     salesCount: 47,
+    description: "Solid oxidised sterling silver byzantine weave chain with durable lobster claw clasp."
   },
   {
     id: "prod-7",
-    sku: "SHR-DFT-099",
-    title: "Art of Red Ruby Solitaire Drop Earrings",
-    collection: "Ruby Romance Draft",
-    category: "Earrings",
-    metal: "18K Rose Gold Plated",
-    purity: "Pending Laser Hallmark Stamp",
+    sku: "SHR-ANK-031",
+    title: "Sacred Evil Eye Silver Anklet",
+    category: "Anklets",
+    material: "925 Sterling Silver",
+    purity: "92.5% BIS Hallmarked",
     weightGrams: 5.1,
-    sellingPrice: 3950,
-    compareAtPrice: 5200,
-    costPrice: 1800,
-    stock: 8,
-    status: "Draft",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAIRkQvy7XZXlT-jAld7TiFknSL2GP9GYg7KzQRrPd1e88m_cOX2lFpM5SyqQWMok_OW5Qfi4RG4SiiLia_td6ufWkXiarZWdGYqwA4FKS6__xD47GXut6LJK5MjhKBjfvakYLJOGaPvBxlj0oyEVHRT6Aq0DitqVr8DKpJVEKsnc26Sh60K6cz_pLK6RlLV2dadbPlfDiBwOmdpPP8oCBiB4HzytCwzzUnTZWXDtg",
-    hallmarked: false,
-    salesCount: 0,
-  },
-];
-
-export const MOCK_ORDERS: OrderItem[] = [
-  {
-    id: "ord-1",
-    orderNumber: "#SH-9042",
-    date: "Today, 11:42 AM",
-    patronName: "Aanya Mehta",
-    patronEmail: "aanya.mehta@mumbaivip.in",
-    patronPhone: "+91 98201 44821",
-    city: "Mumbai, Maharashtra",
-    tier: "Patron Tier I",
-    pieceDetails: "925 Silver Heart Pendant Necklace",
-    quantity: 1,
-    value: 3450,
-    paymentMethod: "Razorpay",
-    paymentStatus: "Captured",
-    fulfillmentStatus: "Processing",
-    trackingAwb: "BD-LUX-849201",
-    courier: "Blue Dart Luxury Air",
+    sellingPrice: 1999,
+    compareAtPrice: 2899,
+    costPrice: 920,
+    stock: 28,
+    status: "Active",
+    image: "/images/demo/anklet-silver.jpg",
+    gallery: [
+      "/images/demo/anklet-silver.jpg",
+      "/images/demo/cat-anklets.jpg"
+    ],
+    salesCount: 118,
+    description: "Delicate silver anklet with blue enamel evil eye charm and dangling bell beads."
   },
   {
-    id: "ord-2",
-    orderNumber: "#SH-9041",
-    date: "Today, 10:15 AM",
-    patronName: "Vikramaditya Rao",
-    patronEmail: "v.rao@bengaluru-capital.com",
-    patronPhone: "+91 99002 88310",
-    city: "Bengaluru, Karnataka",
-    tier: "Royal Guild VIP",
-    pieceDetails: "Royal Solitaire Tennis Bracelet in Silver (x2)",
-    quantity: 2,
-    value: 11780,
-    paymentMethod: "Razorpay",
-    paymentStatus: "Captured",
-    fulfillmentStatus: "Quality Check",
-    trackingAwb: "BVC-SEC-992144",
-    courier: "BVC Armoured Logistics",
-  },
-  {
-    id: "ord-3",
-    orderNumber: "#SH-9040",
-    date: "Yesterday, 06:30 PM",
-    patronName: "Kavita Singhania",
-    patronEmail: "kavita.s@singhania.org",
-    patronPhone: "+91 98110 33921",
-    city: "New Delhi, Delhi",
-    tier: "Royal Guild VIP",
-    pieceDetails: "Grand Festive Emerald & Pearl Collar Choker",
-    quantity: 1,
-    value: 14800,
-    paymentMethod: "NetBanking",
-    paymentStatus: "Settled",
-    fulfillmentStatus: "Dispatched",
-    trackingAwb: "BD-LUX-849180",
-    courier: "Blue Dart Luxury Air",
-  },
-  {
-    id: "ord-4",
-    orderNumber: "#SH-9039",
-    date: "Yesterday, 03:12 PM",
-    patronName: "Rohan Kapoor",
-    patronEmail: "rohan.kapoor@techcorp.in",
-    patronPhone: "+91 97664 12093",
-    city: "Pune, Maharashtra",
-    tier: "Silver Connoisseur",
-    pieceDetails: "Celestial Crescent Moon & Star Ring",
-    quantity: 1,
-    value: 1899,
-    paymentMethod: "UPI AutoPay",
-    paymentStatus: "Settled",
-    fulfillmentStatus: "Delivered",
-    trackingAwb: "DLV-EXP-772910",
-    courier: "Delhivery Express",
-  },
-  {
-    id: "ord-5",
-    orderNumber: "#SH-9038",
-    date: "28 Nov 2026",
-    patronName: "Dr. Ananya Sen",
-    patronEmail: "ananya.sen@aiims.edu.in",
-    patronPhone: "+91 94330 81234",
-    city: "Kolkata, West Bengal",
-    tier: "Patron Tier I",
-    pieceDetails: "Silver Floral Stud Earrings (x2)",
-    quantity: 2,
-    value: 2998,
-    paymentMethod: "Razorpay",
-    paymentStatus: "Settled",
-    fulfillmentStatus: "Delivered",
-    trackingAwb: "BD-LUX-849102",
-    courier: "Blue Dart Luxury Air",
-  },
-  {
-    id: "ord-6",
-    orderNumber: "#SH-9037",
-    date: "27 Nov 2026",
-    patronName: "Meera Deshmukh",
-    patronEmail: "meera.d@studio.in",
-    patronPhone: "+91 98220 90112",
-    city: "Hyderabad, Telangana",
-    tier: "Silver Connoisseur",
-    pieceDetails: "Men's Oxidised Silver Byzantine Chain",
-    quantity: 1,
-    value: 7200,
-    paymentMethod: "COD Pre-Verified",
-    paymentStatus: "Captured",
-    fulfillmentStatus: "Vault Hold",
-    trackingAwb: "PENDING-VERIFICATION",
-    courier: "Delhivery Express",
-  },
+    id: "prod-8",
+    sku: "SHR-EAR-104",
+    title: "Classic Silver Hoop Earrings",
+    category: "Earrings",
+    material: "925 Sterling Silver",
+    purity: "92.5% BIS Hallmarked",
+    weightGrams: 4.2,
+    sellingPrice: 1799,
+    compareAtPrice: 2499,
+    costPrice: 750,
+    stock: 0,
+    status: "Archived",
+    image: "/images/demo/earrings-hoops.jpg",
+    gallery: [
+      "/images/demo/earrings-hoops.jpg"
+    ],
+    salesCount: 95,
+    description: "Polished high-shine lightweight everyday hoop earrings in 925 sterling silver."
+  }
 ];
 
 export const MOCK_CATEGORIES: CategoryItem[] = [
@@ -365,68 +340,301 @@ export const MOCK_CATEGORIES: CategoryItem[] = [
     id: "cat-1",
     name: "Rings",
     slug: "rings",
-    description: "Handcrafted 925 silver statement rings, solitaires, and stackable bands.",
-    piecesCount: 54,
-    revenue: 142500,
-    growth: "+18.2%",
+    productsCount: 18,
+    piecesCount: 18,
+    revenue: 48600,
+    growth: "+14.2%",
     status: "Featured",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU",
+    image: "/images/demo/cat-rings.jpg",
+    description: "Solitaire, band, and adjustable cocktail rings in 925 sterling silver."
   },
   {
     id: "cat-2",
     name: "Earrings",
     slug: "earrings",
-    description: "Floral studs, royal drop earrings, and evening radiance chandeliers.",
-    piecesCount: 68,
-    revenue: 189200,
-    growth: "+24.5%",
-    status: "Active",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAA9IfzRZOXkl8VjMG8FpyGn-oOBs2gIt_GM0WFgEWaPaHBKpfE67cF15qzZL_Kj9kKNuvwMmvRojq28yFS6AvJzXLcwNx271T63cKRW6nDb9ml-95bYSw22qNRejURgxgMz1NI7nqzPFrsUiL7Ibn64n6xEnxiXg9mFz9pB2z-r-ZlmEbyaD-ukx6ny4q4RN8xcueEJ0A05sxb2_JeFFRP1QuizMAOQcyJGNNsufU",
+    productsCount: 24,
+    piecesCount: 24,
+    revenue: 62400,
+    growth: "+18.5%",
+    status: "Featured",
+    image: "/images/demo/cat-earrings.jpg",
+    description: "Floral studs, drops, chandeliers, and hoops with premium zircons."
   },
   {
     id: "cat-3",
-    name: "Necklaces & Pendants",
+    name: "Necklaces & Chains",
     slug: "necklaces",
-    description: "L'Amour hearts, celestial icons, and collar chokers in sterling silver.",
-    piecesCount: 42,
-    revenue: 215400,
-    growth: "+14.8%",
-    status: "Featured",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBKvb-P6CgUv-TDvhBmOmcYr-UnLFy7w7nhnbtphbTHxAoxxWCYyR4cgRfvRxfOixkLhmg3yZUGgoQVFQ3RuIsInnfIymZkQBvLe6Vx4m-gVS23PXUFFA6wtAxoZEMcNRK4KriObETkgeK6aC7Q85Kt5W7T3ejx3xLfTXBP85vo8MdWZWwPWuEhwdNUKcVMlRur0O743bN15NnnfjND_5XmyIaLzNRA4xUL61gBf8Q",
+    productsCount: 16,
+    piecesCount: 16,
+    revenue: 54200,
+    growth: "+9.8%",
+    status: "Active",
+    image: "/images/demo/cat-chains.jpg",
+    description: "Layered chains, chokers, and minimal pendants for daily and festive wear."
   },
   {
     id: "cat-4",
-    name: "Bracelets & Bangles",
-    slug: "bracelets",
-    description: "Tennis bracelets, adjustable cuffs, and charm bracelets in 925 silver.",
-    piecesCount: 36,
-    revenue: 112000,
-    growth: "+9.1%",
+    name: "Pendants",
+    slug: "pendants",
+    productsCount: 14,
+    piecesCount: 14,
+    revenue: 38900,
+    growth: "+12.1%",
     status: "Active",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAAS_APHwkiyxdJJ7ZA5Kf1CWGcnbbihVVIV0dnPfO1tMt6LHqrh3pxXWLAkz7YJx2d7kJ6UC-TypUirrrB-rSlUXpFsBfbyd6cjWU7bKsyY0wL95JCSe382cy6TVB5loUQktPAQIADhZWRaZsWmpY46cz1LHxEGTv17r1Yj9-kidqt4wzfxPeRN7aLSF864clxe_1xSlgjw95s1g8jwdFJDNi2oPTN7i2gNU881B0",
+    image: "/images/demo/cat-pendants.jpg",
+    description: "Heart, floral, and religious pendants in pure 925 silver."
   },
   {
     id: "cat-5",
-    name: "Men in Silver",
-    slug: "men",
-    description: "Bold chains, signet rings, and oxidised silver bracelets for discerning men.",
-    piecesCount: 28,
-    revenue: 96800,
-    growth: "+31.2%",
-    status: "Featured",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAHJKp4fiI0XcCEY0SOIYNG8qO0tGJalXGiu9urdEzsj_YUG7hXVvxUSwswLFYpzFiR5zvLA99RN3UyL1RHac4QJYiLXLKZNsHXpZuCHu070sbAkmvXskb1HeTpDvZQN8JfsluPRZS300fLLFtblZZ4weh8ZeeLHZmOs8L9RERL7TWE41fmuQQwAt0TN3fXPJVFuNjCSLtryesn9ZnT_7mLfN-gNx9mhVWGC_JsZfw",
+    name: "Bracelets",
+    slug: "bracelets",
+    productsCount: 11,
+    piecesCount: 11,
+    revenue: 31200,
+    growth: "+6.4%",
+    status: "Active",
+    image: "/images/demo/cat-bracelets.jpg",
+    description: "Tennis bracelets, cuff bangles, and delicate charm bracelets."
   },
   {
     id: "cat-6",
-    name: "Festive & Wedding Edit",
-    slug: "festive",
-    description: "Grand Festive Edition sets with emeralds, uncut gemstones and heritage vermeil.",
-    piecesCount: 20,
-    revenue: 184500,
-    growth: "+45.0%",
-    status: "Seasonal",
-    image: "https://lh3.googleusercontent.com/aida-public/AB6AXuAFGFx1bHAt6e1zKF2YFQc1dhpsJAcnYLbKiAuBbh-QPYybgGnrlBZA-4QHz5Pgr0rpvZG0DFJzmIRBu44Z5sTG-QrqnEQ_nub0-qusmywLFRNVRhWDjV-UxPNuAF2aY99blA1GAS7WGJ1XlGnBMKuob-rq7_ZWTSbhgx8K7nQteVVixOcx2UpfLBuzhiS1CDBrpkqR_jL7bbJgMKXJ_NgvxAHp8RnSLPeg8pB2FOQ",
+    name: "Jewellery Sets",
+    slug: "sets",
+    productsCount: 8,
+    piecesCount: 8,
+    revenue: 41800,
+    growth: "+22.0%",
+    status: "Featured",
+    image: "/images/demo/cat-sets.jpg",
+    description: "Coordinated necklace and earring bridal & festive matching sets."
   },
+  {
+    id: "cat-7",
+    name: "Anklets",
+    slug: "anklets",
+    productsCount: 9,
+    piecesCount: 9,
+    revenue: 18400,
+    growth: "+5.1%",
+    status: "Active",
+    image: "/images/demo/cat-anklets.jpg",
+    description: "Traditional payal and modern minimal evil-eye silver anklets."
+  },
+  {
+    id: "cat-8",
+    name: "Men in Silver",
+    slug: "men",
+    productsCount: 12,
+    piecesCount: 12,
+    revenue: 29500,
+    growth: "+15.3%",
+    status: "Active",
+    image: "/images/demo/cat-men.jpg",
+    description: "Heavy chains, kada bracelets, and signet rings designed for men."
+  }
+];
+
+export const MOCK_ORDERS: OrderItem[] = [
+  {
+    id: "ord-1",
+    orderNumber: "SH-9042",
+    date: "30 Nov 2026, 04:45 PM",
+    customerName: "Aanya Mehta",
+    customerEmail: "aanya.mehta@gmail.com",
+    customerPhone: "+91 98201 44821",
+    city: "Mumbai, Maharashtra",
+    shippingAddress: "Flat 402, Sea Green Apts, Worli Sea Face, Mumbai 400018",
+    customerCategory: "Repeat Customer",
+    productTitle: "925 Silver Heart Pendant Necklace",
+    productImage: "/images/demo/necklace-pendant.jpg",
+    quantity: 1,
+    totalAmount: 3450,
+    paymentMethod: "UPI",
+    paymentStatus: "Paid",
+    orderStatus: "Processing",
+    trackingId: "BLUEDART-88219042",
+    courierName: "Blue Dart",
+    // Backward compatibility aliases
+    patronName: "Aanya Mehta",
+    patronEmail: "aanya.mehta@gmail.com",
+    patronPhone: "+91 98201 44821",
+    tier: "Repeat Customer",
+    pieceDetails: "925 Silver Heart Pendant Necklace (Qty: 1)",
+    value: 3450,
+    fulfillmentStatus: "Processing",
+    trackingAwb: "BLUEDART-88219042",
+    courier: "Blue Dart"
+  },
+  {
+    id: "ord-2",
+    orderNumber: "SH-9041",
+    date: "30 Nov 2026, 03:12 PM",
+    customerName: "Rohan Singhal",
+    customerEmail: "rohan.s@outlook.com",
+    customerPhone: "+91 98112 55099",
+    city: "New Delhi, Delhi",
+    shippingAddress: "B-12, Greater Kailash Part 1, New Delhi 110048",
+    customerCategory: "Regular Customer",
+    productTitle: "Celestial Crescent Moon & Star Ring",
+    productImage: "/images/demo/ring-solitaire.jpg",
+    quantity: 2,
+    totalAmount: 3798,
+    paymentMethod: "Credit Card",
+    paymentStatus: "Paid",
+    orderStatus: "Confirmed",
+    trackingId: "DELHIVERY-4491028",
+    courierName: "Delhivery",
+    patronName: "Rohan Singhal",
+    patronEmail: "rohan.s@outlook.com",
+    patronPhone: "+91 98112 55099",
+    tier: "Regular Customer",
+    pieceDetails: "Celestial Crescent Moon & Star Ring (Qty: 2)",
+    value: 3798,
+    fulfillmentStatus: "Quality Check",
+    trackingAwb: "DELHIVERY-4491028",
+    courier: "Delhivery"
+  },
+  {
+    id: "ord-3",
+    orderNumber: "SH-9040",
+    date: "30 Nov 2026, 01:28 PM",
+    customerName: "Dr. Vikramaditya Rao",
+    customerEmail: "dr.vikram.rao@apollo.org",
+    customerPhone: "+91 97400 12890",
+    city: "Bengaluru, Karnataka",
+    shippingAddress: "Villa 14, Prestige Golfshire, Nandi Hills Road, Bengaluru 562110",
+    customerCategory: "Repeat Customer",
+    productTitle: "Royal Solitaire Tennis Bracelet",
+    productImage: "/images/demo/bracelet-silver.jpg",
+    quantity: 1,
+    totalAmount: 5890,
+    paymentMethod: "NetBanking",
+    paymentStatus: "Paid",
+    orderStatus: "Shipped",
+    trackingId: "BLUEDART-9930412",
+    courierName: "Blue Dart",
+    patronName: "Dr. Vikramaditya Rao",
+    patronEmail: "dr.vikram.rao@apollo.org",
+    patronPhone: "+91 97400 12890",
+    tier: "Repeat Customer",
+    pieceDetails: "Royal Solitaire Tennis Bracelet (Qty: 1)",
+    value: 5890,
+    fulfillmentStatus: "Dispatched",
+    trackingAwb: "BLUEDART-9930412",
+    courier: "Blue Dart"
+  },
+  {
+    id: "ord-4",
+    orderNumber: "SH-9039",
+    date: "29 Nov 2026, 08:14 PM",
+    customerName: "Sneha Kapoor",
+    customerEmail: "sneha.k@gmail.com",
+    customerPhone: "+91 99301 88204",
+    city: "Pune, Maharashtra",
+    shippingAddress: "Flat 701, Amanora Park Town, Hadapsar, Pune 411028",
+    customerCategory: "New Customer",
+    productTitle: "Silver Floral Stud Earrings",
+    productImage: "/images/demo/earrings-floral-stud.jpg",
+    quantity: 1,
+    totalAmount: 1499,
+    paymentMethod: "UPI",
+    paymentStatus: "Paid",
+    orderStatus: "Delivered",
+    trackingId: "DELHIVERY-3301982",
+    courierName: "Delhivery",
+    patronName: "Sneha Kapoor",
+    patronEmail: "sneha.k@gmail.com",
+    patronPhone: "+91 99301 88204",
+    tier: "New Customer",
+    pieceDetails: "Silver Floral Stud Earrings (Qty: 1)",
+    value: 1499,
+    fulfillmentStatus: "Delivered",
+    trackingAwb: "DELHIVERY-3301982",
+    courier: "Delhivery"
+  },
+  {
+    id: "ord-5",
+    orderNumber: "SH-9038",
+    date: "29 Nov 2026, 06:40 PM",
+    customerName: "Meera Nair",
+    customerEmail: "meera.nair@icloud.com",
+    customerPhone: "+91 98480 33190",
+    city: "Hyderabad, Telangana",
+    shippingAddress: "Road No. 36, Jubilee Hills, Hyderabad 500033",
+    customerCategory: "Repeat Customer",
+    productTitle: "Festive Emerald & Pearl Choker Necklace",
+    productImage: "/images/demo/cat-sets.jpg",
+    quantity: 1,
+    totalAmount: 14800,
+    paymentMethod: "Credit Card",
+    paymentStatus: "Paid",
+    orderStatus: "Shipped",
+    trackingId: "BLUEDART-7721890",
+    courierName: "Blue Dart",
+    patronName: "Meera Nair",
+    patronEmail: "meera.nair@icloud.com",
+    patronPhone: "+91 98480 33190",
+    tier: "Repeat Customer",
+    pieceDetails: "Festive Emerald & Pearl Choker Necklace (Qty: 1)",
+    value: 14800,
+    fulfillmentStatus: "Dispatched",
+    trackingAwb: "BLUEDART-7721890",
+    courier: "Blue Dart"
+  },
+  {
+    id: "ord-6",
+    orderNumber: "SH-9037",
+    date: "29 Nov 2026, 02:15 PM",
+    customerName: "Arjun Verma",
+    customerEmail: "arjun.verma@tcs.com",
+    customerPhone: "+91 98220 99401",
+    city: "Chennai, Tamil Nadu",
+    shippingAddress: "No. 45, Gandhi Road, Adyar, Chennai 600020",
+    customerCategory: "Regular Customer",
+    productTitle: "Men's Oxidised Silver Byzantine Chain",
+    productImage: "/images/demo/mens-silver.jpg",
+    quantity: 1,
+    totalAmount: 7200,
+    paymentMethod: "UPI",
+    paymentStatus: "Paid",
+    orderStatus: "Delivered",
+    trackingId: "DELHIVERY-9921045",
+    courierName: "Delhivery",
+    patronName: "Arjun Verma",
+    patronEmail: "arjun.verma@tcs.com",
+    patronPhone: "+91 98220 99401",
+    tier: "Regular Customer",
+    pieceDetails: "Men's Oxidised Silver Byzantine Chain (Qty: 1)",
+    value: 7200,
+    fulfillmentStatus: "Delivered",
+    trackingAwb: "DELHIVERY-9921045",
+    courier: "Delhivery"
+  },
+  {
+    id: "ord-7",
+    orderNumber: "SH-9036",
+    date: "28 Nov 2026, 05:22 PM",
+    customerName: "Pooja Reddy",
+    customerEmail: "pooja.r@rediffmail.com",
+    customerPhone: "+91 94401 55670",
+    city: "Visakhapatnam, Andhra Pradesh",
+    shippingAddress: "Plot 12, Waltair Uplands, Visakhapatnam 530003",
+    customerCategory: "New Customer",
+    productTitle: "Sacred Evil Eye Silver Anklet",
+    productImage: "/images/demo/anklet-silver.jpg",
+    quantity: 1,
+    totalAmount: 1999,
+    paymentMethod: "Cash on Delivery",
+    paymentStatus: "Pending",
+    orderStatus: "Pending",
+    patronName: "Pooja Reddy",
+    patronEmail: "pooja.r@rediffmail.com",
+    patronPhone: "+91 94401 55670",
+    tier: "New Customer",
+    pieceDetails: "Sacred Evil Eye Silver Anklet (Qty: 1)",
+    value: 1999,
+    fulfillmentStatus: "Processing"
+  }
 ];
 
 export const MOCK_INVENTORY: InventoryItem[] = [
@@ -434,354 +642,492 @@ export const MOCK_INVENTORY: InventoryItem[] = [
     id: "inv-1",
     sku: "SHR-SLV-001",
     title: "925 Silver Heart Pendant Necklace",
+    image: "/images/demo/necklace-pendant.jpg",
     category: "Pendants",
-    metalPurity: "925 Sterling Silver",
-    grossWeightGrams: 4.8,
-    silverWeightGrams: 4.44,
+    availableStock: 24,
+    minReorderLevel: 8,
+    lastUpdated: "30 Nov 2026",
+    status: "In Stock",
     inStock: 24,
-    reserved: 3,
-    available: 21,
-    reorderPoint: 10,
-    vaultLocation: "Vault A • Drawer 14",
-    status: "Optimal",
+    available: 24,
+    reorderPoint: 8,
+    metalPurity: "925 Silver",
+    grossWeightGrams: 4.8,
+    silverWeightGrams: 4.4,
+    vaultLocation: "Shelf A-1"
   },
   {
     id: "inv-2",
     sku: "SHR-RNG-042",
     title: "Celestial Crescent Moon & Star Ring",
+    image: "/images/demo/ring-solitaire.jpg",
     category: "Rings",
-    metalPurity: "18K Rose Gold Plated / 925 Core",
-    grossWeightGrams: 3.6,
-    silverWeightGrams: 3.33,
+    availableStock: 18,
+    minReorderLevel: 10,
+    lastUpdated: "30 Nov 2026",
+    status: "In Stock",
     inStock: 18,
-    reserved: 2,
-    available: 16,
-    reorderPoint: 8,
-    vaultLocation: "Vault A • Drawer 08",
-    status: "Optimal",
+    available: 18,
+    reorderPoint: 10,
+    metalPurity: "18K Gold Plated 925 Silver",
+    grossWeightGrams: 3.6,
+    silverWeightGrams: 3.3,
+    vaultLocation: "Shelf R-4"
   },
   {
     id: "inv-3",
     sku: "SHR-EAR-089",
     title: "Silver Floral Stud Earrings",
+    image: "/images/demo/earrings-floral-stud.jpg",
     category: "Earrings",
-    metalPurity: "925 Sterling Silver Rhodium",
-    grossWeightGrams: 2.9,
-    silverWeightGrams: 2.68,
+    availableStock: 5,
+    minReorderLevel: 10,
+    lastUpdated: "30 Nov 2026",
+    status: "Low Stock",
     inStock: 5,
-    reserved: 2,
-    available: 3,
-    reorderPoint: 12,
-    vaultLocation: "Vault B • Drawer 03",
-    status: "Critical",
+    available: 5,
+    reorderPoint: 10,
+    metalPurity: "925 Silver",
+    grossWeightGrams: 2.9,
+    silverWeightGrams: 2.7,
+    vaultLocation: "Shelf E-2"
   },
   {
     id: "inv-4",
     sku: "SHR-BRC-112",
     title: "Royal Solitaire Tennis Bracelet",
+    image: "/images/demo/bracelet-silver.jpg",
     category: "Bracelets",
-    metalPurity: "925 Sterling Silver",
+    availableStock: 12,
+    minReorderLevel: 5,
+    lastUpdated: "29 Nov 2026",
+    status: "In Stock",
+    inStock: 12,
+    available: 12,
+    reorderPoint: 5,
+    metalPurity: "925 Silver",
     grossWeightGrams: 9.4,
     silverWeightGrams: 8.7,
-    inStock: 12,
-    reserved: 4,
-    available: 8,
-    reorderPoint: 6,
-    vaultLocation: "Vault C • Safe 01",
-    status: "Optimal",
+    vaultLocation: "Shelf B-3"
   },
   {
     id: "inv-5",
     sku: "SHR-NCK-204",
-    title: "Grand Festive Emerald Collar Choker",
+    title: "Festive Emerald & Pearl Choker Necklace",
+    image: "/images/demo/cat-sets.jpg",
     category: "Necklaces",
-    metalPurity: "18K Gold Plated Heritage Silver",
-    grossWeightGrams: 28.5,
-    silverWeightGrams: 26.36,
-    inStock: 4,
-    reserved: 1,
-    available: 3,
-    reorderPoint: 5,
-    vaultLocation: "Vault C • Safe 04",
+    availableStock: 4,
+    minReorderLevel: 6,
+    lastUpdated: "29 Nov 2026",
     status: "Low Stock",
+    inStock: 4,
+    available: 4,
+    reorderPoint: 6,
+    metalPurity: "18K Gold Plated 925 Silver",
+    grossWeightGrams: 28.5,
+    silverWeightGrams: 26.4,
+    vaultLocation: "Shelf N-1"
   },
   {
     id: "inv-6",
     sku: "SHR-MEN-015",
     title: "Men's Oxidised Silver Byzantine Chain",
+    image: "/images/demo/mens-silver.jpg",
     category: "Men in Silver",
-    metalPurity: "Heavy 925 Oxidised Silver",
-    grossWeightGrams: 22.0,
-    silverWeightGrams: 20.35,
+    availableStock: 15,
+    minReorderLevel: 5,
+    lastUpdated: "28 Nov 2026",
+    status: "In Stock",
     inStock: 15,
-    reserved: 1,
-    available: 14,
+    available: 15,
     reorderPoint: 5,
-    vaultLocation: "Vault B • Drawer 22",
-    status: "Optimal",
+    metalPurity: "925 Silver",
+    grossWeightGrams: 22.0,
+    silverWeightGrams: 20.4,
+    vaultLocation: "Shelf M-2"
   },
+  {
+    id: "inv-7",
+    sku: "SHR-ANK-031",
+    title: "Sacred Evil Eye Silver Anklet",
+    image: "/images/demo/anklet-silver.jpg",
+    category: "Anklets",
+    availableStock: 28,
+    minReorderLevel: 10,
+    lastUpdated: "28 Nov 2026",
+    status: "In Stock",
+    inStock: 28,
+    available: 28,
+    reorderPoint: 10,
+    metalPurity: "925 Silver",
+    grossWeightGrams: 5.1,
+    silverWeightGrams: 4.7,
+    vaultLocation: "Shelf A-3"
+  },
+  {
+    id: "inv-8",
+    sku: "SHR-EAR-104",
+    title: "Classic Silver Hoop Earrings",
+    image: "/images/demo/earrings-hoops.jpg",
+    category: "Earrings",
+    availableStock: 0,
+    minReorderLevel: 10,
+    lastUpdated: "27 Nov 2026",
+    status: "Out of Stock",
+    inStock: 0,
+    available: 0,
+    reorderPoint: 10,
+    metalPurity: "925 Silver",
+    grossWeightGrams: 4.2,
+    silverWeightGrams: 3.9,
+    vaultLocation: "Shelf E-5"
+  }
 ];
 
-export const MOCK_PATRONS: PatronItem[] = [
+export const MOCK_CUSTOMERS: CustomerItem[] = [
   {
-    id: "pat-1",
-    name: "Vikramaditya Rao",
-    email: "v.rao@bengaluru-capital.com",
-    phone: "+91 99002 88310",
-    city: "Bengaluru, Karnataka",
-    tier: "Royal Guild VIP",
-    totalSpent: 48500,
-    ordersCount: 6,
-    lastPurchaseDate: "Today",
-    joinedDate: "Feb 2026",
-    status: "Active",
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU",
-  },
-  {
-    id: "pat-2",
+    id: "cust-1",
     name: "Aanya Mehta",
-    email: "aanya.mehta@mumbaivip.in",
+    email: "aanya.mehta@gmail.com",
     phone: "+91 98201 44821",
     city: "Mumbai, Maharashtra",
-    tier: "Patron Tier I",
-    totalSpent: 26800,
-    ordersCount: 4,
-    lastPurchaseDate: "Today",
-    joinedDate: "Apr 2026",
-    status: "Active",
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAA9IfzRZOXkl8VjMG8FpyGn-oOBs2gIt_GM0WFgEWaPaHBKpfE67cF15qzZL_Kj9kKNuvwMmvRojq28yFS6AvJzXLcwNx271T63cKRW6nDb9ml-95bYSw22qNRejURgxgMz1NI7nqzPFrsUiL7Ibn64n6xEnxiXg9mFz9pB2z-r-ZlmEbyaD-ukx6ny4q4RN8xcueEJ0A05sxb2_JeFFRP1QuizMAOQcyJGNNsufU",
-  },
-  {
-    id: "pat-3",
-    name: "Kavita Singhania",
-    email: "kavita.s@singhania.org",
-    phone: "+91 98110 33921",
-    city: "New Delhi, Delhi",
-    tier: "Royal Guild VIP",
-    totalSpent: 62400,
+    category: "Repeat Customer",
+    totalSpent: 42800,
     ordersCount: 8,
-    lastPurchaseDate: "Yesterday",
-    joinedDate: "Jan 2026",
+    lastOrderDate: "30 Nov 2026",
+    joinedDate: "14 Feb 2025",
     status: "Active",
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAAS_APHwkiyxdJJ7ZA5Kf1CWGcnbbihVVIV0dnPfO1tMt6LHqrh3pxXWLAkz7YJx2d7kJ6UC-TypUirrrB-rSlUXpFsBfbyd6cjWU7bKsyY0wL95JCSe382cy6TVB5loUQktPAQIADhZWRaZsWmpY46cz1LHxEGTv17r1Yj9-kidqt4wzfxPeRN7aLSF864clxe_1xSlgjw95s1g8jwdFJDNi2oPTN7i2gNU881B0",
+    avatar: "AM",
+    tier: "Repeat Customer",
+    lastPurchaseDate: "30 Nov 2026"
   },
   {
-    id: "pat-4",
-    name: "Rohan Kapoor",
-    email: "rohan.kapoor@techcorp.in",
-    phone: "+91 97664 12093",
-    city: "Pune, Maharashtra",
-    tier: "Silver Connoisseur",
-    totalSpent: 12400,
+    id: "cust-2",
+    name: "Dr. Vikramaditya Rao",
+    email: "dr.vikram.rao@apollo.org",
+    phone: "+91 97400 12890",
+    city: "Bengaluru, Karnataka",
+    category: "Repeat Customer",
+    totalSpent: 68500,
+    ordersCount: 6,
+    lastOrderDate: "30 Nov 2026",
+    joinedDate: "03 Aug 2024",
+    status: "Active",
+    avatar: "VR",
+    tier: "Repeat Customer",
+    lastPurchaseDate: "30 Nov 2026"
+  },
+  {
+    id: "cust-3",
+    name: "Rohan Singhal",
+    email: "rohan.s@outlook.com",
+    phone: "+91 98112 55099",
+    city: "New Delhi, Delhi",
+    category: "Regular Customer",
+    totalSpent: 12450,
     ordersCount: 3,
-    lastPurchaseDate: "27 Nov 2026",
-    joinedDate: "Aug 2026",
+    lastOrderDate: "30 Nov 2026",
+    joinedDate: "19 Oct 2025",
     status: "Active",
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAFGFx1bHAt6e1zKF2YFQc1dhpsJAcnYLbKiAuBbh-QPYybgGnrlBZA-4QHz5Pgr0rpvZG0DFJzmIRBu44Z5sTG-QrqnEQ_nub0-qusmywLFRNVRhWDjV-UxPNuAF2aY99blA1GAS7WGJ1XlGnBMKuob-rq7_ZWTSbhgx8K7nQteVVixOcx2UpfLBuzhiS1CDBrpkqR_jL7bbJgMKXJ_NgvxAHp8RnSLPeg8pB2FOQ",
+    avatar: "RS",
+    tier: "Regular Customer",
+    lastPurchaseDate: "30 Nov 2026"
   },
   {
-    id: "pat-5",
-    name: "Dr. Ananya Sen",
-    email: "ananya.sen@aiims.edu.in",
-    phone: "+91 94330 81234",
-    city: "Kolkata, West Bengal",
-    tier: "Patron Tier I",
-    totalSpent: 18900,
+    id: "cust-4",
+    name: "Meera Nair",
+    email: "meera.nair@icloud.com",
+    phone: "+91 98480 33190",
+    city: "Hyderabad, Telangana",
+    category: "Repeat Customer",
+    totalSpent: 34200,
     ordersCount: 5,
-    lastPurchaseDate: "28 Nov 2026",
-    joinedDate: "May 2026",
+    lastOrderDate: "29 Nov 2026",
+    joinedDate: "11 May 2025",
     status: "Active",
-    avatar: "https://lh3.googleusercontent.com/aida-public/AB6AXuAHJKp4fiI0XcCEY0SOIYNG8qO0tGJalXGiu9urdEzsj_YUG7hXVvxUSwswLFYpzFiR5zvLA99RN3UyL1RHac4QJYiLXLKZNsHXpZuCHu070sbAkmvXskb1HeTpDvZQN8JfsluPRZS300fLLFtblZZ4weh8ZeeLHZmOs8L9RERL7TWE41fmuQQwAt0TN3fXPJVFuNjCSLtryesn9ZnT_7mLfN-gNx9mhVWGC_JsZfw",
+    avatar: "MN",
+    tier: "Repeat Customer",
+    lastPurchaseDate: "29 Nov 2026"
   },
+  {
+    id: "cust-5",
+    name: "Sneha Kapoor",
+    email: "sneha.k@gmail.com",
+    phone: "+91 99301 88204",
+    city: "Pune, Maharashtra",
+    category: "New Customer",
+    totalSpent: 1499,
+    ordersCount: 1,
+    lastOrderDate: "29 Nov 2026",
+    joinedDate: "29 Nov 2026",
+    status: "Active",
+    avatar: "SK",
+    tier: "New Customer",
+    lastPurchaseDate: "29 Nov 2026"
+  },
+  {
+    id: "cust-6",
+    name: "Arjun Verma",
+    email: "arjun.verma@tcs.com",
+    phone: "+91 98220 99401",
+    city: "Chennai, Tamil Nadu",
+    category: "Regular Customer",
+    totalSpent: 14400,
+    ordersCount: 2,
+    lastOrderDate: "29 Nov 2026",
+    joinedDate: "05 Jun 2025",
+    status: "Active",
+    avatar: "AV",
+    tier: "Regular Customer",
+    lastPurchaseDate: "29 Nov 2026"
+  }
 ];
+
+// Backward compatibility alias
+export const MOCK_PATRONS = MOCK_CUSTOMERS;
 
 export const MOCK_PAYMENTS: PaymentItem[] = [
   {
     id: "pay-1",
-    transactionId: "pay_Rzr_84920412",
-    orderNumber: "#SH-9042",
-    date: "Today, 11:42 AM",
+    transactionId: "TXN-990421",
+    orderNumber: "SH-9042",
+    date: "30 Nov 2026, 04:45 PM",
+    customerName: "Aanya Mehta",
+    method: "UPI",
+    amount: 3450,
+    fee: 0,
+    netAmount: 3450,
+    status: "Successful",
     patronName: "Aanya Mehta",
-    method: "Razorpay",
     grossAmount: 3450,
-    gatewayFee: 69,
-    netSettlement: 3381,
-    settlementStatus: "Pending T+1",
-    status: "Success",
+    gatewayFee: 0,
+    netSettlement: 3450,
+    settlementStatus: "Settled to Bank"
   },
   {
     id: "pay-2",
-    transactionId: "pay_Rzr_84919830",
-    orderNumber: "#SH-9041",
-    date: "Today, 10:15 AM",
-    patronName: "Vikramaditya Rao",
-    method: "Razorpay",
-    grossAmount: 11780,
-    gatewayFee: 235.6,
-    netSettlement: 11544.4,
-    settlementStatus: "Pending T+1",
-    status: "Success",
+    transactionId: "TXN-990412",
+    orderNumber: "SH-9041",
+    date: "30 Nov 2026, 03:12 PM",
+    customerName: "Rohan Singhal",
+    method: "Credit Card",
+    amount: 3798,
+    fee: 75.96,
+    netAmount: 3722.04,
+    status: "Successful",
+    patronName: "Rohan Singhal",
+    grossAmount: 3798,
+    gatewayFee: 75.96,
+    netSettlement: 3722.04,
+    settlementStatus: "Pending T+1"
   },
   {
     id: "pay-3",
-    transactionId: "pay_HDFC_3921004",
-    orderNumber: "#SH-9040",
-    date: "Yesterday, 06:30 PM",
-    patronName: "Kavita Singhania",
-    method: "HDFC NetBanking",
-    grossAmount: 14800,
-    gatewayFee: 296,
-    netSettlement: 14504,
-    settlementStatus: "Settled to Bank",
-    status: "Success",
+    transactionId: "TXN-990403",
+    orderNumber: "SH-9040",
+    date: "30 Nov 2026, 01:28 PM",
+    customerName: "Dr. Vikramaditya Rao",
+    method: "NetBanking",
+    amount: 5890,
+    fee: 20.00,
+    netAmount: 5870.00,
+    status: "Successful",
+    patronName: "Dr. Vikramaditya Rao",
+    grossAmount: 5890,
+    gatewayFee: 20.00,
+    netSettlement: 5870.00,
+    settlementStatus: "Settled to Bank"
   },
   {
     id: "pay-4",
-    transactionId: "pay_UPI_99214028",
-    orderNumber: "#SH-9039",
-    date: "Yesterday, 03:12 PM",
-    patronName: "Rohan Kapoor",
-    method: "UPI Direct",
-    grossAmount: 1899,
+    transactionId: "TXN-990394",
+    orderNumber: "SH-9039",
+    date: "29 Nov 2026, 08:14 PM",
+    customerName: "Sneha Kapoor",
+    method: "UPI",
+    amount: 1499,
+    fee: 0,
+    netAmount: 1499,
+    status: "Successful",
+    patronName: "Sneha Kapoor",
+    grossAmount: 1499,
     gatewayFee: 0,
-    netSettlement: 1899,
-    settlementStatus: "Settled to Bank",
-    status: "Success",
+    netSettlement: 1499,
+    settlementStatus: "Settled to Bank"
   },
   {
     id: "pay-5",
-    transactionId: "pay_Rzr_84801923",
-    orderNumber: "#SH-9038",
-    date: "28 Nov 2026",
-    patronName: "Dr. Ananya Sen",
-    method: "Razorpay",
-    grossAmount: 2998,
-    gatewayFee: 59.96,
-    netSettlement: 2938.04,
-    settlementStatus: "Settled to Bank",
-    status: "Success",
+    transactionId: "TXN-990385",
+    orderNumber: "SH-9038",
+    date: "29 Nov 2026, 06:40 PM",
+    customerName: "Meera Nair",
+    method: "Credit Card",
+    amount: 14800,
+    fee: 296.00,
+    netAmount: 14504.00,
+    status: "Successful",
+    patronName: "Meera Nair",
+    grossAmount: 14800,
+    gatewayFee: 296.00,
+    netSettlement: 14504.00,
+    settlementStatus: "Settled to Bank"
   },
+  {
+    id: "pay-6",
+    transactionId: "TXN-990376",
+    orderNumber: "SH-9037",
+    date: "29 Nov 2026, 02:15 PM",
+    customerName: "Arjun Verma",
+    method: "UPI",
+    amount: 7200,
+    fee: 0,
+    netAmount: 7200,
+    status: "Successful",
+    patronName: "Arjun Verma",
+    grossAmount: 7200,
+    gatewayFee: 0,
+    netSettlement: 7200,
+    settlementStatus: "Settled to Bank"
+  }
 ];
 
 export const MOCK_COUPONS: CouponItem[] = [
   {
-    id: "coup-1",
+    id: "cpn-1",
     code: "SHRIVI30",
-    title: "Grand Festive & Wedding Sale Privileges",
+    title: "Grand Festive Flat 30% Off",
     discountType: "Percentage",
     discountValue: 30,
     minOrderValue: 2499,
-    usageCount: 248,
-    usageLimit: 1000,
+    usageCount: 142,
+    usageLimit: 500,
     expiresAt: "31 Dec 2026",
     status: "Active",
-    categoryScope: "All 925 Sterling Silver",
+    categoryScope: "All 925 Silver Jewellery"
   },
   {
-    id: "coup-2",
+    id: "cpn-2",
     code: "SHRIVI200",
-    title: "Welcome Privileges for First Atelier Order",
+    title: "Welcome Flat ₹200 Off",
     discountType: "Flat",
     discountValue: 200,
     minOrderValue: 1499,
-    usageCount: 512,
-    usageLimit: 5000,
-    expiresAt: "31 Mar 2027",
+    usageCount: 388,
+    usageLimit: 1000,
+    expiresAt: "31 Jan 2027",
     status: "Active",
-    categoryScope: "Sitewide Order above ₹1,499",
+    categoryScope: "All Collections"
   },
   {
-    id: "coup-3",
-    code: "ROYALVIP",
-    title: "Exclusive Patron Guild Luxury Courtesy",
+    id: "cpn-3",
+    code: "ROYAL15",
+    title: "Solitaire Collection 15% Off",
     discountType: "Percentage",
-    discountValue: 20,
-    minOrderValue: 4999,
-    usageCount: 42,
-    usageLimit: 100,
+    discountValue: 15,
+    minOrderValue: 3999,
+    usageCount: 64,
+    usageLimit: 200,
     expiresAt: "15 Jan 2027",
     status: "Active",
-    categoryScope: "Fine Necklaces & Sets",
+    categoryScope: "Rings & Solitaires"
   },
   {
-    id: "coup-4",
-    code: "DIWALI25",
-    title: "Deepavali Royal Splendour Campaign",
-    discountType: "Percentage",
-    discountValue: 25,
-    minOrderValue: 3000,
-    usageCount: 680,
-    usageLimit: 680,
+    id: "cpn-4",
+    code: "DIWALI500",
+    title: "Diwali Special Flat ₹500 Off",
+    discountType: "Flat",
+    discountValue: 500,
+    minOrderValue: 4999,
+    usageCount: 200,
+    usageLimit: 200,
     expiresAt: "15 Nov 2026",
     status: "Expired",
-    categoryScope: "Festive Collection",
-  },
+    categoryScope: "Jewellery Sets"
+  }
 ];
 
-export const MOCK_SHIPPING: ShippingDispatch[] = [
+export const MOCK_SHIPPING: ShippingItem[] = [
   {
-    id: "ship-1",
-    awb: "BD-LUX-849201",
-    orderNumber: "#SH-9042",
+    id: "shp-1",
+    trackingId: "BLUEDART-88219042",
+    orderNumber: "SH-9042",
+    customerName: "Aanya Mehta",
+    destination: "Mumbai, Maharashtra",
+    courierName: "Blue Dart",
+    shipmentDate: "30 Nov 2026",
+    estimatedDelivery: "02 Dec 2026",
+    status: "In Transit",
+    awb: "BLUEDART-88219042",
     patronName: "Aanya Mehta",
-    destination: "Bandra West, Mumbai (400050)",
-    courier: "Blue Dart Luxury Air",
-    insuranceValue: 3450,
-    dispatchDate: "Today, 02:00 PM",
-    estimatedDelivery: "Tomorrow, by 1:00 PM",
-    status: "Manifested",
+    courier: "Blue Dart",
+    dispatchDate: "30 Nov 2026",
+    insuranceValue: 3450
   },
   {
-    id: "ship-2",
-    awb: "BVC-SEC-992144",
-    orderNumber: "#SH-9041",
-    patronName: "Vikramaditya Rao",
-    destination: "Indiranagar, Bengaluru (560038)",
-    courier: "BVC Armoured Logistics",
-    insuranceValue: 11780,
-    dispatchDate: "Today, 03:30 PM",
-    estimatedDelivery: "Tomorrow, by 5:00 PM",
-    status: "Manifested",
+    id: "shp-2",
+    trackingId: "BLUEDART-9930412",
+    orderNumber: "SH-9040",
+    customerName: "Dr. Vikramaditya Rao",
+    destination: "Bengaluru, Karnataka",
+    courierName: "Blue Dart",
+    shipmentDate: "30 Nov 2026",
+    estimatedDelivery: "02 Dec 2026",
+    status: "In Transit",
+    awb: "BLUEDART-9930412",
+    patronName: "Dr. Vikramaditya Rao",
+    courier: "Blue Dart",
+    dispatchDate: "30 Nov 2026",
+    insuranceValue: 5890
   },
   {
-    id: "ship-3",
-    awb: "BD-LUX-849180",
-    orderNumber: "#SH-9040",
-    patronName: "Kavita Singhania",
-    destination: "Golf Links, New Delhi (110003)",
-    courier: "Blue Dart Luxury Air",
-    insuranceValue: 14800,
-    dispatchDate: "Yesterday",
-    estimatedDelivery: "Today, by 6:00 PM",
-    status: "Out for Delivery",
-  },
-  {
-    id: "ship-4",
-    awb: "DLV-EXP-772910",
-    orderNumber: "#SH-9039",
-    patronName: "Rohan Kapoor",
-    destination: "Koregaon Park, Pune (411001)",
-    courier: "Delhivery Express",
-    insuranceValue: 1899,
-    dispatchDate: "28 Nov 2026",
-    estimatedDelivery: "Delivered on 29 Nov",
+    id: "shp-3",
+    trackingId: "DELHIVERY-3301982",
+    orderNumber: "SH-9039",
+    customerName: "Sneha Kapoor",
+    destination: "Pune, Maharashtra",
+    courierName: "Delhivery",
+    shipmentDate: "29 Nov 2026",
+    estimatedDelivery: "30 Nov 2026",
     status: "Delivered",
+    awb: "DELHIVERY-3301982",
+    patronName: "Sneha Kapoor",
+    courier: "Delhivery",
+    dispatchDate: "29 Nov 2026",
+    insuranceValue: 1499
   },
+  {
+    id: "shp-4",
+    trackingId: "BLUEDART-7721890",
+    orderNumber: "SH-9038",
+    customerName: "Meera Nair",
+    destination: "Hyderabad, Telangana",
+    courierName: "Blue Dart",
+    shipmentDate: "29 Nov 2026",
+    estimatedDelivery: "01 Dec 2026",
+    status: "In Transit",
+    awb: "BLUEDART-7721890",
+    patronName: "Meera Nair",
+    courier: "Blue Dart",
+    dispatchDate: "29 Nov 2026",
+    insuranceValue: 14800
+  },
+  {
+    id: "shp-5",
+    trackingId: "DELHIVERY-9921045",
+    orderNumber: "SH-9037",
+    customerName: "Arjun Verma",
+    destination: "Chennai, Tamil Nadu",
+    courierName: "Delhivery",
+    shipmentDate: "29 Nov 2026",
+    estimatedDelivery: "30 Nov 2026",
+    status: "Delivered",
+    awb: "DELHIVERY-9921045",
+    patronName: "Arjun Verma",
+    courier: "Delhivery",
+    dispatchDate: "29 Nov 2026",
+    insuranceValue: 7200
+  }
 ];
 
-export const MOCK_STORE_SETTINGS = {
-  atelierName: "SHRIVI by Riddhi Jewellers",
-  brandLegalEntity: "Riddhi Jewellers Private Limited",
-  registrationNumber: "U36911MH2021PTC368291",
-  gstin: "27AABCR8921N1ZM",
-  bisLicenseNumber: "HM/C-72819024 (925 Sterling Silver Purity Guarantee)",
-  showroomAddress: "Atelier 402, High Street Phoenix, Senapati Bapat Marg, Lower Parel, Mumbai, Maharashtra 400013",
-  supportEmail: "concierge@shrivi.bringx.bond",
-  supportPhone: "+91 22 4892 0099",
-  currency: "INR (₹) - Indian Rupee",
-  preciousMetalTaxRate: "3% GST on Fine Silver & Jewellery Articles",
-  deliveryThresholdFree: 999,
-  signatureGiftPackaging: true,
-  authenticityCertificateIncluded: true,
-  liveGatewayStatus: "Razorpay Live Mode [Connected - Key ending in ...90a2]",
-};
+// Backward compatibility alias
+export const MOCK_DISPATCHES = MOCK_SHIPPING;

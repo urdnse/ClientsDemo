@@ -1,144 +1,163 @@
 "use client";
 
 import React, { useState } from "react";
-import { MOCK_SHIPPING, ShippingDispatch } from "@/data/mockAdminData";
+import { MOCK_SHIPPING, ShippingItem } from "@/data/mockAdminData";
 
 export default function ShippingPage() {
-  const [shipments, setShipments] = useState<ShippingDispatch[]>(MOCK_SHIPPING);
+  const [shipments, setShipments] = useState<ShippingItem[]>(MOCK_SHIPPING);
+  const [search, setSearch] = useState("");
+
+  const filtered = shipments.filter(
+    (s) =>
+      s.orderNumber.toLowerCase().includes(search.toLowerCase()) ||
+      s.customerName.toLowerCase().includes(search.toLowerCase()) ||
+      s.trackingId.toLowerCase().includes(search.toLowerCase()) ||
+      s.destination.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div className="relative w-full px-4 sm:px-6 lg:px-space-xl py-space-lg flex flex-col gap-space-lg overflow-hidden">
-      {/* Editorial Header Section */}
+      {/* Background Ambience */}
+      <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] rounded-full bg-secondary-container/20 blur-[130px] pointer-events-none"></div>
+
+      {/* Header Section */}
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
-        <div className="flex flex-col gap-space-xs max-w-2xl">
-          <div className="flex items-center gap-space-xs">
-            <span className="font-tabular-data text-[11px] text-primary tracking-widest uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
-              Logistics & Armoured Dispatch • SHRIVI 925
+        <div className="flex flex-col gap-1 max-w-2xl">
+          <div className="flex items-center gap-2">
+            <span className="font-tabular-data text-[11px] text-primary tracking-wider uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
+              Logistics & Courier
             </span>
-            <span className="inline-block w-1 h-1 rounded-full bg-primary"></span>
-            <span className="font-label-md text-label-md text-outline">100% Insured</span>
+            <span className="text-outline text-xs">•</span>
+            <span className="text-xs text-on-surface-variant">Order Shipping</span>
           </div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight">
-            Shipping & Secured Dispatch
+          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight font-bold">
+            Shipping
           </h1>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            Manage white-glove courier partners (Blue Dart Luxury Air, BVC Armoured Logistics, Delhivery), automated tracking, and delivery zones.
+            Track package dispatches, courier partners, and live shipment tracking codes.
           </p>
         </div>
 
         <button
-          onClick={() => alert("Demo Mode: Generated combined manifest for courier pickup.")}
-          className="group flex items-center gap-space-xs px-space-md py-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface transition-all shadow-sm border border-surface-container-high text-xs font-medium"
+          onClick={() => alert("Demo Mode: Courier pickup manifest downloaded.")}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold shadow-sm border border-surface-container-high transition-colors shrink-0"
         >
           <span className="material-symbols-outlined text-[18px] text-primary">local_shipping</span>
-          <span>Schedule Courier Pickup</span>
+          <span>Download Manifest</span>
         </button>
       </div>
 
-      {/* Courier Partners Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="p-5 rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-3 border-b border-surface-container-high/40">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">✈️</span>
-              <span className="font-semibold text-sm text-on-surface">Blue Dart Luxury Air</span>
-            </div>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 text-[10px] font-bold">
-              Active API
+      {/* Courier Partners Summary */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-4 rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-2 border-b border-surface-container-high/40">
+            <span className="font-bold text-sm text-on-surface">Blue Dart Express</span>
+            <span className="px-2 py-0.5 rounded bg-surface-container text-primary text-[10px] font-bold">
+              Air Express
             </span>
           </div>
-          <div className="py-3 text-xs text-outline flex flex-col gap-1">
-            <span>Priority Next-Day Air Metro Deliveries</span>
-            <span className="text-on-surface font-tabular-data">Avg. transit time: 18.4 hours</span>
+          <div className="py-2 text-xs text-outline flex flex-col gap-0.5">
+            <span>Primary courier for metro shipments</span>
+            <span className="text-on-surface font-tabular-data">Avg. delivery: 2 business days</span>
           </div>
-          <div className="text-xs text-primary font-tabular-data">14 active parcels today</div>
+          <div className="text-xs text-primary font-tabular-data font-semibold">3 active shipments</div>
         </div>
 
-        <div className="p-5 rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-3 border-b border-surface-container-high/40">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">🛡️</span>
-              <span className="font-semibold text-sm text-on-surface">BVC Armoured Logistics</span>
-            </div>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 text-[10px] font-bold">
-              High Value
+        <div className="p-4 rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-2 border-b border-surface-container-high/40">
+            <span className="font-bold text-sm text-on-surface">Delhivery</span>
+            <span className="px-2 py-0.5 rounded bg-surface-container text-primary text-[10px] font-bold">
+              Surface & Air
             </span>
           </div>
-          <div className="py-3 text-xs text-outline flex flex-col gap-1">
-            <span>Armoured secure van for orders &gt; ₹50,000</span>
-            <span className="text-on-surface font-tabular-data">100% full value insurance</span>
+          <div className="py-2 text-xs text-outline flex flex-col gap-0.5">
+            <span>Pan-India coverage for tier 2 & 3 cities</span>
+            <span className="text-on-surface font-tabular-data">Avg. delivery: 3-4 business days</span>
           </div>
-          <div className="text-xs text-primary font-tabular-data">2 secured vaults dispatched</div>
+          <div className="text-xs text-primary font-tabular-data font-semibold">2 active shipments</div>
         </div>
 
-        <div className="p-5 rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 flex flex-col justify-between">
-          <div className="flex items-center justify-between pb-3 border-b border-surface-container-high/40">
-            <div className="flex items-center gap-2">
-              <span className="text-xl">📦</span>
-              <span className="font-semibold text-sm text-on-surface">Delhivery Express</span>
-            </div>
-            <span className="px-2 py-0.5 rounded-full bg-emerald-950 text-emerald-300 text-[10px] font-bold">
-              All-India
+        <div className="p-4 rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 flex flex-col justify-between">
+          <div className="flex items-center justify-between pb-2 border-b border-surface-container-high/40">
+            <span className="font-bold text-sm text-on-surface">DTDC Courier</span>
+            <span className="px-2 py-0.5 rounded bg-surface-container text-primary text-[10px] font-bold">
+              Standard
             </span>
           </div>
-          <div className="py-3 text-xs text-outline flex flex-col gap-1">
-            <span>Tier 2 and Tier 3 nationwide reach (19,000+ pincodes)</span>
-            <span className="text-on-surface font-tabular-data">OTP delivery verification</span>
+          <div className="py-2 text-xs text-outline flex flex-col gap-0.5">
+            <span>Backup courier for remote pin codes</span>
+            <span className="text-on-surface font-tabular-data">Serviceable nationwide</span>
           </div>
-          <div className="text-xs text-primary font-tabular-data">8 parcels in transit</div>
+          <div className="text-xs text-outline font-tabular-data">0 active shipments</div>
         </div>
       </div>
 
-      {/* Shipments Manifest Table */}
-      <div className="rounded-xl bg-surface-container-low/80 backdrop-blur-xl shadow-lg border border-surface-container-high/60 overflow-hidden">
-        <div className="p-space-md border-b border-surface-container-high/60">
-          <h2 className="font-title-lg text-title-lg text-on-surface">Active Insured Dispatches</h2>
+      {/* Shipments Table Container */}
+      <div className="rounded-xl bg-surface-container-low/80 backdrop-blur-xl shadow-lg border border-surface-container-high/60 overflow-hidden flex flex-col">
+        {/* Search */}
+        <div className="p-space-md border-b border-surface-container-high/60 flex items-center justify-between">
+          <div className="relative flex-1 max-w-md">
+            <span className="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">
+              search
+            </span>
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search by order ID, customer, tracking code, or city..."
+              className="w-full bg-surface-container text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-4 py-2 rounded-lg border border-surface-container-high outline-none focus:border-primary"
+            />
+          </div>
         </div>
 
+        {/* Responsive Table Wrapper */}
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse">
+          <table className="w-full text-left border-collapse min-w-[760px]">
             <thead>
               <tr className="bg-surface-container-high/60 text-primary-fixed-dim/80 font-label-md text-label-md uppercase tracking-wider">
-                <th className="py-space-sm px-space-md">AWB Tracking</th>
                 <th className="py-space-sm px-space-md">Order ID</th>
-                <th className="py-space-sm px-space-md">Patron</th>
-                <th className="py-space-sm px-space-md">Destination</th>
-                <th className="py-space-sm px-space-md">Carrier</th>
-                <th className="py-space-sm px-space-md text-right">Insured Value</th>
+                <th className="py-space-sm px-space-md">Customer</th>
+                <th className="py-space-sm px-space-md">Courier</th>
+                <th className="py-space-sm px-space-md">Tracking ID</th>
+                <th className="py-space-sm px-space-md">Shipment Date</th>
                 <th className="py-space-sm px-space-md">Estimated Delivery</th>
-                <th className="py-space-sm px-space-md">Status</th>
+                <th className="py-space-sm px-space-md text-right">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container-high/40">
-              {shipments.map((s) => (
-                <tr key={s.id} className="hover:bg-surface-container-high/40 transition-colors">
+              {filtered.map((s) => (
+                <tr key={s.id} className="hover:bg-surface-container/60 transition-colors">
                   <td className="py-space-md px-space-md font-tabular-data text-xs text-primary font-bold">
-                    {s.awb}
-                  </td>
-                  <td className="py-space-md px-space-md font-tabular-data text-xs text-on-surface">
                     {s.orderNumber}
                   </td>
-                  <td className="py-space-md px-space-md text-xs text-on-surface font-medium">
-                    {s.patronName}
+                  <td className="py-space-md px-space-md">
+                    <div className="flex flex-col">
+                      <span className="font-title-md text-xs font-semibold text-on-surface">
+                        {s.customerName}
+                      </span>
+                      <span className="text-[11px] text-outline">{s.destination}</span>
+                    </div>
                   </td>
-                  <td className="py-space-md px-space-md text-xs text-outline">{s.destination}</td>
-                  <td className="py-space-md px-space-md text-xs text-on-surface-variant font-medium">
-                    {s.courier}
+                  <td className="py-space-md px-space-md text-xs font-semibold text-on-surface">
+                    {s.courierName}
                   </td>
-                  <td className="py-space-md px-space-md text-right font-tabular-data text-xs font-semibold text-primary">
-                    ₹{s.insuranceValue.toLocaleString("en-IN")}
+                  <td className="py-space-md px-space-md font-tabular-data text-xs font-bold text-primary">
+                    {s.trackingId}
                   </td>
-                  <td className="py-space-md px-space-md text-xs font-tabular-data text-outline">
+                  <td className="py-space-md px-space-md text-xs text-outline font-tabular-data">
+                    {s.shipmentDate}
+                  </td>
+                  <td className="py-space-md px-space-md text-xs text-on-surface font-tabular-data">
                     {s.estimatedDelivery}
                   </td>
-                  <td className="py-space-md px-space-md">
+                  <td className="py-space-md px-space-md text-right">
                     <span
-                      className={`px-2 py-0.5 rounded text-xs font-semibold ${
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
                         s.status === "Delivered"
-                          ? "bg-emerald-950 text-emerald-300"
-                          : s.status === "Out for Delivery"
-                          ? "bg-sky-950 text-sky-300"
-                          : "bg-surface-container-high text-outline"
+                          ? "bg-emerald-950/80 text-emerald-300"
+                          : s.status === "In Transit"
+                          ? "bg-sky-950/80 text-sky-300"
+                          : "bg-surface-container text-outline"
                       }`}
                     >
                       {s.status}

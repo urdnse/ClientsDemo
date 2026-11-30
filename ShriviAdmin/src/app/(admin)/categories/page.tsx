@@ -1,142 +1,162 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { MOCK_CATEGORIES, CategoryItem } from "@/data/mockAdminData";
 
 export default function CategoriesPage() {
   const [categories, setCategories] = useState<CategoryItem[]>(MOCK_CATEGORIES);
   const [showAddModal, setShowAddModal] = useState(false);
-  const [newCatName, setNewCatName] = useState("");
-  const [newCatDesc, setNewCatDesc] = useState("");
+  const [editingCategory, setEditingCategory] = useState<CategoryItem | null>(null);
+  const [catName, setCatName] = useState("");
+  const [catImage, setCatImage] = useState("/images/demo/cat-rings.jpg");
 
-  const handleCreateCategory = (e: React.FormEvent) => {
+  const handleOpenAdd = () => {
+    setEditingCategory(null);
+    setCatName("");
+    setCatImage("/images/demo/cat-rings.jpg");
+    setShowAddModal(true);
+  };
+
+  const handleOpenEdit = (cat: CategoryItem) => {
+    setEditingCategory(cat);
+    setCatName(cat.name);
+    setCatImage(cat.image);
+    setShowAddModal(true);
+  };
+
+  const handleSaveCategory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newCatName) return;
+    if (!catName) return;
 
-    const newCat: CategoryItem = {
-      id: "cat-" + (categories.length + 1),
-      name: newCatName,
-      slug: newCatName.toLowerCase().replace(/\s+/g, "-"),
-      description: newCatDesc || "Handcrafted 925 silver collection.",
-      piecesCount: 0,
-      revenue: 0,
-      growth: "+0%",
-      status: "Active",
-      image: "https://lh3.googleusercontent.com/aida-public/AB6AXuBKvb-P6CgUv-TDvhBmOmcYr-UnLFy7w7nhnbtphbTHxAoxxWCYyR4cgRfvRxfOixkLhmg3yZUGgoQVFQ3RuIsInnfIymZkQBvLe6Vx4m-gVS23PXUFFA6wtAxoZEMcNRK4KriObETkgeK6aC7Q85Kt5W7T3ejx3xLfTXBP85vo8MdWZWwPWuEhwdNUKcVMlRur0O743bN15NnnfjND_5XmyIaLzNRA4xUL61gBf8Q",
-    };
+    if (editingCategory) {
+      setCategories(
+        categories.map((c) =>
+          c.id === editingCategory.id ? { ...c, name: catName, image: catImage } : c
+        )
+      );
+      alert(`Category "${catName}" updated!`);
+    } else {
+      const newCat: CategoryItem = {
+        id: "cat-" + (categories.length + 1),
+        name: catName,
+        slug: catName.toLowerCase().replace(/\s+/g, "-"),
+        productsCount: 0,
+        piecesCount: 0,
+        revenue: 0,
+        growth: "+0%",
+        status: "Active",
+        image: catImage,
+      };
+      setCategories([...categories, newCat]);
+      alert(`Category "${catName}" added!`);
+    }
 
-    setCategories([...categories, newCat]);
-    setNewCatName("");
-    setNewCatDesc("");
     setShowAddModal(false);
-    alert(`Category "${newCatName}" created successfully!`);
   };
 
   return (
     <div className="relative w-full px-4 sm:px-6 lg:px-space-xl py-space-lg flex flex-col gap-space-lg overflow-hidden">
-      {/* Editorial Header Section */}
+      {/* Background Ambience */}
+      <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] rounded-full bg-secondary-container/20 blur-[130px] pointer-events-none"></div>
+
+      {/* Header Section */}
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
-        <div className="flex flex-col gap-space-xs max-w-2xl">
-          <div className="flex items-center gap-space-xs">
-            <span className="font-tabular-data text-[11px] text-primary tracking-widest uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
-              Collections Hierarchy • SHRIVI 925
+        <div className="flex flex-col gap-1 max-w-2xl">
+          <div className="flex items-center gap-2">
+            <span className="font-tabular-data text-[11px] text-primary tracking-wider uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
+              Store Catalog
             </span>
-            <span className="inline-block w-1 h-1 rounded-full bg-primary"></span>
-            <span className="font-label-md text-label-md text-outline">Store Taxonomy</span>
+            <span className="text-outline text-xs">•</span>
+            <span className="text-xs text-on-surface-variant">Collections Hierarchy</span>
           </div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight">
+          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight font-bold">
             Categories
           </h1>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            Curate your jewellery taxonomy, showcase collections on the homepage, and monitor revenue per category.
+            Organize products by category and showcase collections across the storefront.
           </p>
         </div>
 
         <button
-          onClick={() => setShowAddModal(true)}
-          className="relative group flex items-center gap-space-xs px-space-lg py-2.5 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary transition-all shadow-lg overflow-hidden border border-primary/20 shrink-0"
+          onClick={handleOpenAdd}
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-xs font-bold transition-all shadow-md border border-primary/20 shrink-0"
           type="button"
         >
-          <span className="material-symbols-outlined text-[20px] text-primary">add</span>
-          <span className="font-label-lg text-label-lg text-white font-semibold">New Category</span>
+          <span className="material-symbols-outlined text-[18px]">add</span>
+          <span>Add Category</span>
         </button>
       </div>
 
-      {/* Category Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {/* Clean Category Card Grid with Real Images */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-gutter">
         {categories.map((cat) => (
           <div
             key={cat.id}
-            className="rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 overflow-hidden flex flex-col justify-between hover:border-primary/40 transition-all group"
+            className="rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 overflow-hidden flex flex-col hover:border-primary/40 transition-all group shadow-md"
           >
-            <div className="p-6 flex flex-col gap-3">
-              <div className="flex items-start justify-between">
-                <div className="w-12 h-12 rounded-lg bg-surface-container-high flex items-center justify-center text-primary text-xl border border-primary/20">
-                  💎
-                </div>
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider ${
-                    cat.status === "Featured"
-                      ? "bg-primary/20 text-primary border border-primary/30"
-                      : cat.status === "Seasonal"
-                      ? "bg-secondary-container text-secondary border border-secondary/30"
-                      : "bg-surface-container-high text-outline"
-                  }`}
-                >
-                  {cat.status}
-                </span>
-              </div>
+            {/* Real Category Image Container */}
+            <div className="relative w-full h-44 overflow-hidden bg-surface-container-high">
+              <Image
+                src={cat.image}
+                alt={cat.name}
+                fill
+                className="object-cover group-hover:scale-105 transition-transform duration-300"
+                sizes="(max-width: 768px) 100vw, 300px"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-background/90 via-background/20 to-transparent"></div>
+              
+              {/* Status Badge */}
+              <span
+                className={`absolute top-2.5 right-2.5 px-2 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider ${
+                  cat.status === "Featured"
+                    ? "bg-primary text-on-primary shadow-sm"
+                    : "bg-surface-container-high/90 text-on-surface"
+                }`}
+              >
+                {cat.status}
+              </span>
 
-              <div>
-                <h3 className="font-title-lg text-title-lg text-on-surface font-semibold group-hover:text-primary transition-colors">
+              {/* Title & Product Count Overlay */}
+              <div className="absolute bottom-2.5 left-3 right-3 flex flex-col">
+                <h3 className="font-title-lg text-title-lg text-on-surface font-bold truncate">
                   {cat.name}
                 </h3>
-                <p className="text-xs text-outline line-clamp-2 mt-1">{cat.description}</p>
-              </div>
-
-              <div className="grid grid-cols-2 gap-2 pt-2 border-t border-surface-container-high/40">
-                <div className="p-2 rounded bg-surface-container flex flex-col">
-                  <span className="text-[10px] text-outline uppercase">Pieces</span>
-                  <span className="text-sm font-bold font-tabular-data text-on-surface">
-                    {cat.piecesCount}
-                  </span>
-                </div>
-                <div className="p-2 rounded bg-surface-container flex flex-col">
-                  <span className="text-[10px] text-outline uppercase">Revenue</span>
-                  <span className="text-sm font-bold font-tabular-data text-primary">
-                    ₹{(cat.revenue / 1000).toFixed(1)}k
-                  </span>
-                </div>
+                <span className="text-xs text-primary font-semibold font-tabular-data">
+                  {cat.productsCount || cat.piecesCount || 0} Products
+                </span>
               </div>
             </div>
 
-            <div className="p-4 bg-surface-container/40 border-t border-surface-container-high/40 flex items-center justify-between text-xs text-outline">
-              <span className="font-tabular-data text-emerald-400 font-semibold">{cat.growth} growth</span>
+            {/* Actions Bar */}
+            <div className="p-3 bg-surface-container/40 border-t border-surface-container-high/40 flex items-center justify-between text-xs">
+              <span className="font-tabular-data text-emerald-400 font-semibold">{cat.growth} sales</span>
               <div className="flex items-center gap-2">
-                <a
-                  href={`https://shrivi.bringx.bond?category=${cat.slug}`}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="hover:text-primary transition-colors flex items-center gap-0.5"
+                <button
+                  type="button"
+                  onClick={() => handleOpenEdit(cat)}
+                  className="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface hover:text-primary transition-colors flex items-center gap-1 text-[11px] font-semibold"
                 >
-                  <span>View</span>
-                  <span className="material-symbols-outlined text-[14px]">open_in_new</span>
-                </a>
+                  <span className="material-symbols-outlined text-[14px]">edit</span>
+                  <span>Edit</span>
+                </button>
               </div>
             </div>
           </div>
         ))}
       </div>
 
-      {/* Add Category Modal */}
+      {/* Add / Edit Category Modal */}
       {showAddModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <form
-            onSubmit={handleCreateCategory}
+            onSubmit={handleSaveCategory}
             className="w-full max-w-md rounded-xl bg-surface-container-lowest border border-surface-container-high p-6 shadow-2xl flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150"
           >
             <div className="flex items-center justify-between pb-2 border-b border-surface-container-high">
-              <h3 className="font-title-lg text-title-lg text-on-surface">Add New Collection</h3>
+              <h3 className="font-title-lg text-title-lg text-on-surface font-bold">
+                {editingCategory ? "Edit Category" : "Add Category"}
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
@@ -147,41 +167,53 @@ export default function CategoriesPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs uppercase font-semibold text-outline">Collection Name</label>
+              <label className="text-xs uppercase font-semibold text-outline">Category Name *</label>
               <input
                 type="text"
+                value={catName}
+                onChange={(e) => setCatName(e.target.value)}
+                placeholder="e.g. Mangalsutras, Toe Rings"
+                className="w-full bg-surface-container text-on-surface text-sm p-2.5 rounded-lg border border-surface-container-high outline-none focus:border-primary font-semibold"
                 required
-                value={newCatName}
-                onChange={(e) => setNewCatName(e.target.value)}
-                placeholder="e.g. Solitaire Pendants"
-                className="bg-surface-container-low text-on-surface text-sm p-2.5 rounded border border-surface-container-high outline-none focus:border-primary"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs uppercase font-semibold text-outline">Description</label>
-              <textarea
-                rows={3}
-                value={newCatDesc}
-                onChange={(e) => setNewCatDesc(e.target.value)}
-                placeholder="Brief editorial note about this collection..."
-                className="bg-surface-container-low text-on-surface text-sm p-2.5 rounded border border-surface-container-high outline-none focus:border-primary"
-              />
+              <label className="text-xs uppercase font-semibold text-outline">Category Image</label>
+              <div className="flex items-center gap-3">
+                <div className="relative w-16 h-16 rounded-lg overflow-hidden bg-surface-container shrink-0 border border-primary/20">
+                  <Image src={catImage} alt="Preview" fill className="object-cover" sizes="64px" />
+                </div>
+                <select
+                  value={catImage}
+                  onChange={(e) => setCatImage(e.target.value)}
+                  className="flex-1 bg-surface-container text-on-surface text-xs p-2 rounded-lg border border-surface-container-high outline-none cursor-pointer"
+                >
+                  <option value="/images/demo/cat-rings.jpg">Rings Photo</option>
+                  <option value="/images/demo/cat-earrings.jpg">Earrings Photo</option>
+                  <option value="/images/demo/cat-chains.jpg">Chains & Necklaces Photo</option>
+                  <option value="/images/demo/cat-pendants.jpg">Pendants Photo</option>
+                  <option value="/images/demo/cat-bracelets.jpg">Bracelets Photo</option>
+                  <option value="/images/demo/cat-sets.jpg">Jewellery Sets Photo</option>
+                  <option value="/images/demo/cat-anklets.jpg">Anklets Photo</option>
+                  <option value="/images/demo/cat-men.jpg">Men in Silver Photo</option>
+                </select>
+              </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container-high">
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs text-on-surface"
+                className="px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs text-on-surface font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-lg bg-secondary-container hover:bg-secondary text-xs text-primary-fixed font-semibold"
+                className="px-5 py-2 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-xs font-bold"
               >
-                Create Category
+                {editingCategory ? "Save Changes" : "Create Category"}
               </button>
             </div>
           </form>

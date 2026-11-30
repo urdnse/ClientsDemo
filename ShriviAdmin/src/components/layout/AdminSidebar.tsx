@@ -10,7 +10,7 @@ interface AdminSidebarProps {
 }
 
 const NAV_ITEMS = [
-  { label: "Overview", path: "/dashboard", icon: "dashboard" },
+  { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
   { label: "Products", path: "/products", icon: "diamond" },
   { label: "Categories", path: "/categories", icon: "category" },
   { label: "Inventory", path: "/inventory", icon: "inventory_2" },
@@ -69,7 +69,7 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
             <div className="mt-space-sm pt-space-xs">
               <span className="font-label-md text-label-md uppercase tracking-widest text-primary-fixed-dim/70">
-                Atelier Administration
+                Store Management
               </span>
             </div>
           </div>
@@ -108,13 +108,13 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
             className="flex items-center gap-space-sm px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
           >
             <span className="material-symbols-outlined text-[18px]">help</span>
-            <span className="font-body-sm text-body-sm">Help & Concierge Support</span>
+            <span className="font-body-sm text-body-sm">Help & Support</span>
           </Link>
 
           <div className="flex items-center gap-space-sm px-space-sm py-space-xs rounded bg-surface-container-low/70">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span className="font-label-md text-[10px] text-on-surface-variant tracking-wider uppercase font-semibold">
-              Live Store • Sync Active
+              Store Online • Demo Mode
             </span>
           </div>
 
@@ -128,14 +128,14 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                   Riddhi Sharma
                 </span>
                 <span className="font-label-md text-[10px] text-primary truncate">
-                  Store Director
+                  Store Manager
                 </span>
               </div>
             </div>
             <Link
               href="/login"
               className="text-on-surface-variant hover:text-primary transition-colors shrink-0 p-1"
-              title="Sign out of Atelier Vault"
+              title="Sign Out"
             >
               <span className="material-symbols-outlined text-[20px]">logout</span>
             </Link>

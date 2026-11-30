@@ -18,7 +18,7 @@ export default function CouponsPage() {
     const newCoupon: CouponItem = {
       id: "coup-" + (coupons.length + 1),
       code: code.toUpperCase().trim(),
-      title: title || "Exclusive Atelier Privilege",
+      title: title || "Promotional Discount",
       discountType: "Percentage",
       discountValue: Number(discountVal),
       minOrderValue: Number(minOrder),
@@ -33,91 +33,108 @@ export default function CouponsPage() {
     setShowModal(false);
     setCode("");
     setTitle("");
-    alert(`Coupon ${newCoupon.code} created and live!`);
+    alert(`Coupon code ${newCoupon.code} created!`);
   };
 
   return (
     <div className="relative w-full px-4 sm:px-6 lg:px-space-xl py-space-lg flex flex-col gap-space-lg overflow-hidden">
-      {/* Editorial Header Section */}
+      {/* Background Ambience */}
+      <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] rounded-full bg-secondary-container/20 blur-[130px] pointer-events-none"></div>
+
+      {/* Header Section */}
       <div className="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
-        <div className="flex flex-col gap-space-xs max-w-2xl">
-          <div className="flex items-center gap-space-xs">
-            <span className="font-tabular-data text-[11px] text-primary tracking-widest uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
-              Promotional Campaigns & Privileges • SHRIVI 925
+        <div className="flex flex-col gap-1 max-w-2xl">
+          <div className="flex items-center gap-2">
+            <span className="font-tabular-data text-[11px] text-primary tracking-wider uppercase px-2 py-0.5 rounded bg-surface-container-high border border-primary/20">
+              Discounts & Promotions
             </span>
-            <span className="inline-block w-1 h-1 rounded-full bg-primary"></span>
-            <span className="font-label-md text-label-md text-outline">Discount Rules</span>
+            <span className="text-outline text-xs">•</span>
+            <span className="text-xs text-on-surface-variant">Marketing</span>
           </div>
-          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight">
-            Coupons & Curated Offers
+          <h1 className="font-headline-xl text-headline-xl text-on-surface tracking-tight font-bold">
+            Coupons & Offers
           </h1>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            Manage promotional discount codes, festive privilege campaigns, and VIP bespoke discount codes.
+            Create and manage promotional discount codes and minimum cart requirements.
           </p>
         </div>
 
         <button
           onClick={() => setShowModal(true)}
-          className="relative group flex items-center gap-space-xs px-space-lg py-2.5 rounded-lg bg-secondary-container hover:bg-secondary text-on-secondary transition-all shadow-lg overflow-hidden border border-primary/20 shrink-0"
+          className="flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-xs font-bold transition-all shadow-md border border-primary/20 shrink-0"
         >
-          <span className="material-symbols-outlined text-[20px] text-primary">add</span>
-          <span className="font-label-lg text-label-lg text-white font-semibold">Create Coupon</span>
+          <span className="material-symbols-outlined text-[18px]">add</span>
+          <span>Create Coupon</span>
         </button>
       </div>
 
-      {/* Featured Campaign Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {coupons.map((c) => (
-          <div
-            key={c.id}
-            className="p-6 rounded-xl bg-surface-container-low/90 border border-surface-container-high/60 flex flex-col justify-between hover:border-primary/40 transition-all"
-          >
-            <div className="flex flex-col gap-3">
-              <div className="flex items-center justify-between">
-                <span className="text-xl font-bold font-tabular-data text-primary px-3 py-1 rounded-lg bg-surface-container border border-primary/30 tracking-wider">
-                  {c.code}
-                </span>
-                <span
-                  className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
-                    c.status === "Active"
-                      ? "bg-emerald-950 text-emerald-300"
-                      : "bg-surface-container-high text-outline"
-                  }`}
-                >
-                  {c.status}
-                </span>
-              </div>
+      {/* Coupons Table Container */}
+      <div className="rounded-xl bg-surface-container-low/80 backdrop-blur-xl shadow-lg border border-surface-container-high/60 overflow-hidden flex flex-col">
+        <div className="p-space-md border-b border-surface-container-high/60 flex items-center justify-between">
+          <h2 className="font-title-lg text-title-lg text-on-surface font-bold">
+            Active & Expired Vouchers
+          </h2>
+          <span className="text-xs text-outline font-tabular-data">
+            {coupons.filter((c) => c.status === "Active").length} active codes
+          </span>
+        </div>
 
-              <div>
-                <h3 className="font-title-md text-sm font-semibold text-on-surface">{c.title}</h3>
-                <p className="text-xs text-outline mt-1">{c.categoryScope}</p>
-              </div>
-
-              <div className="p-3 rounded-lg bg-surface-container flex justify-between items-center text-xs">
-                <div>
-                  <span className="text-outline uppercase text-[10px] block">Privilege</span>
-                  <span className="font-bold font-tabular-data text-primary text-sm">
-                    {c.discountType === "Percentage" ? `${c.discountValue}% OFF` : `₹${c.discountValue} FLAT OFF`}
-                  </span>
-                </div>
-                <div className="text-right">
-                  <span className="text-outline uppercase text-[10px] block">Min Order</span>
-                  <span className="font-bold font-tabular-data text-on-surface text-sm">
+        {/* Responsive Table Wrapper */}
+        <div className="overflow-x-auto">
+          <table className="w-full text-left border-collapse min-w-[720px]">
+            <thead>
+              <tr className="bg-surface-container-high/60 text-primary-fixed-dim/80 font-label-md text-label-md uppercase tracking-wider">
+                <th className="py-space-sm px-space-md">Coupon Code</th>
+                <th className="py-space-sm px-space-md">Offer Title</th>
+                <th className="py-space-sm px-space-md">Discount</th>
+                <th className="py-space-sm px-space-md text-right">Min Order</th>
+                <th className="py-space-sm px-space-md text-center">Usage</th>
+                <th className="py-space-sm px-space-md">Expiry Date</th>
+                <th className="py-space-sm px-space-md text-right">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-surface-container-high/40">
+              {coupons.map((c) => (
+                <tr key={c.id} className="hover:bg-surface-container/60 transition-colors">
+                  <td className="py-space-md px-space-md">
+                    <span className="px-2.5 py-1 rounded bg-surface-container border border-primary/30 font-tabular-data font-bold text-xs text-primary">
+                      {c.code}
+                    </span>
+                  </td>
+                  <td className="py-space-md px-space-md font-medium text-xs text-on-surface">
+                    {c.title}
+                  </td>
+                  <td className="py-space-md px-space-md font-tabular-data text-xs font-bold text-emerald-400">
+                    {c.discountType === "Percentage" ? `${c.discountValue}% OFF` : `₹${c.discountValue} FLAT`}
+                  </td>
+                  <td className="py-space-md px-space-md text-right font-tabular-data text-xs text-on-surface">
                     ₹{c.minOrderValue.toLocaleString("en-IN")}
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            <div className="pt-4 border-t border-surface-container-high/40 mt-3 flex items-center justify-between text-xs text-outline font-tabular-data">
-              <span>{c.usageCount} / {c.usageLimit} Redemptions</span>
-              <span>Expires: {c.expiresAt}</span>
-            </div>
-          </div>
-        ))}
+                  </td>
+                  <td className="py-space-md px-space-md text-center font-tabular-data text-xs text-outline">
+                    {c.usageCount} / {c.usageLimit}
+                  </td>
+                  <td className="py-space-md px-space-md text-xs text-outline font-tabular-data">
+                    {c.expiresAt}
+                  </td>
+                  <td className="py-space-md px-space-md text-right">
+                    <span
+                      className={`px-2 py-0.5 rounded text-[11px] font-semibold ${
+                        c.status === "Active"
+                          ? "bg-emerald-950/80 text-emerald-300"
+                          : "bg-surface-container text-outline"
+                      }`}
+                    >
+                      {c.status}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* Create Modal */}
+      {/* Create Coupon Modal */}
       {showModal && (
         <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-4">
           <form
@@ -125,7 +142,7 @@ export default function CouponsPage() {
             className="w-full max-w-md rounded-xl bg-surface-container-lowest border border-surface-container-high p-6 shadow-2xl flex flex-col gap-4 animate-in fade-in zoom-in-95 duration-150"
           >
             <div className="flex items-center justify-between pb-2 border-b border-surface-container-high">
-              <h3 className="font-title-lg text-title-lg text-on-surface">Generate Privilege Code</h3>
+              <h3 className="font-title-lg text-title-lg text-on-surface font-bold">Create Coupon</h3>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
@@ -136,36 +153,37 @@ export default function CouponsPage() {
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs uppercase font-semibold text-outline">Privilege Code</label>
+              <label className="text-xs uppercase font-semibold text-outline">Coupon Code *</label>
               <input
                 type="text"
-                required
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
-                placeholder="e.g. FESTIVE2026"
-                className="bg-surface-container-low text-on-surface text-sm p-2.5 rounded border border-surface-container-high outline-none focus:border-primary uppercase font-tabular-data"
+                placeholder="e.g. FESTIVE25"
+                className="w-full bg-surface-container text-on-surface text-sm p-2.5 rounded-lg border border-surface-container-high outline-none focus:border-primary font-tabular-data font-bold uppercase"
+                required
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs uppercase font-semibold text-outline">Campaign Name</label>
+              <label className="text-xs uppercase font-semibold text-outline">Offer Title</label>
               <input
                 type="text"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. Royal Wedding Connoisseur Discount"
-                className="bg-surface-container-low text-on-surface text-sm p-2.5 rounded border border-surface-container-high outline-none focus:border-primary"
+                placeholder="e.g. Festival Season 25% Off"
+                className="w-full bg-surface-container text-on-surface text-sm p-2.5 rounded-lg border border-surface-container-high outline-none focus:border-primary"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs uppercase font-semibold text-outline">Discount %</label>
+                <label className="text-xs uppercase font-semibold text-outline">Discount (% or ₹)</label>
                 <input
                   type="number"
                   value={discountVal}
                   onChange={(e) => setDiscountVal(e.target.value)}
-                  className="bg-surface-container-low text-on-surface text-sm p-2.5 rounded border border-surface-container-high outline-none focus:border-primary font-tabular-data"
+                  className="w-full bg-surface-container text-on-surface text-sm p-2.5 rounded-lg border border-surface-container-high outline-none font-tabular-data"
+                  required
                 />
               </div>
               <div className="flex flex-col gap-1.5">
@@ -174,22 +192,23 @@ export default function CouponsPage() {
                   type="number"
                   value={minOrder}
                   onChange={(e) => setMinOrder(e.target.value)}
-                  className="bg-surface-container-low text-on-surface text-sm p-2.5 rounded border border-surface-container-high outline-none focus:border-primary font-tabular-data"
+                  className="w-full bg-surface-container text-on-surface text-sm p-2.5 rounded-lg border border-surface-container-high outline-none font-tabular-data"
+                  required
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container-high">
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="px-4 py-2 rounded-lg bg-surface-container text-xs text-on-surface"
+                className="px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs text-on-surface font-semibold"
               >
                 Cancel
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-lg bg-secondary-container text-xs text-primary-fixed font-semibold"
+                className="px-5 py-2 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-xs font-bold"
               >
                 Create Coupon
               </button>

@@ -14,7 +14,7 @@ export default function PreviewSafetyBanner() {
         <span className="uppercase font-semibold tracking-wider text-primary shrink-0">Preview Environment</span>
         <span className="text-outline hidden sm:inline">|</span>
         <span className="text-on-surface-variant truncate hidden sm:inline">
-          Mock Atelier Data Active • Safe Sandbox (No live charges or customer data altered)
+          Demo Store Data Active • Safe Sandbox (No live charges or real customer data altered)
         </span>
       </div>
       <button
