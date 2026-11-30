@@ -1,0 +1,109 @@
+/**
+ * SHRIVI Business Services - Product & Category Management
+ */
+
+import { serverDb } from "../db/database";
+import { Product, Category } from "../types/api";
+
+export class ProductService {
+  public static listProducts(params?: {
+    category?: string;
+    status?: string;
+    search?: string;
+    page?: number;
+    limit?: number;
+  }) {
+    const products = serverDb.getAllProducts({
+      category: params?.category,
+      status: params?.status,
+      search: params?.search,
+    });
+
+    const page = params?.page || 1;
+    const limit = params?.limit || 50;
+    const startIndex = (page - 1) * limit;
+    const paginated = products.slice(startIndex, startIndex + limit);
+
+    return {
+      products: paginated,
+      total: products.length,
+      page,
+      limit,
+    };
+  }
+
+  public static getProduct(idOrSlug: string): Product | null {
+    return serverDb.getProductByIdOrSlug(idOrSlug) || null;
+  }
+
+  public static createProduct(input: Partial<Product>): Product {
+    const id = `shr-${Date.now().toString().slice(-6)}`;
+    const slug =
+      input.slug ||
+      (input.name || "new-product")
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/(^-|-$)/g, "");
+
+    const newProduct: Product = {
+      id,
+      slug,
+      name: input.name || "Untitled Fine Silver Piece",
+      category: input.category || "rings",
+      collection: input.collection || "timeless-classics",
+      badge: input.badge,
+      price: Number(input.price) || 1499,
+      originalPrice: Number(input.originalPrice) || 2999,
+      stock: Number(input.stock) || 10,
+      sku: input.sku || `SHR-${(input.category || "JEW").substring(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`,
+      image: input.image || "/images/demo/editorial-craft.jpg",
+      secondaryImage: input.secondaryImage,
+      gallery: input.gallery && input.gallery.length > 0 ? input.gallery : [input.image || "/images/demo/editorial-craft.jpg"],
+      description: input.description || "Authentic 925 sterling silver fine jewellery with BIS Hallmark.",
+      specifications: input.specifications || {
+        metal: "925 Sterling Silver",
+        purity: "92.5% Pure Silver",
+        plating: "Rhodium Anti-Tarnish Coating",
+        weight: "3.2 grams (approx)",
+        stone: "AAA+ Swiss Cubic Zirconia",
+        hallmark: "BIS Hallmarked with Physical Certificate",
+      },
+      finishOptions: input.finishOptions || ["925 Sterling Silver"],
+      sizeOptions: input.sizeOptions || ["Free Size / Adjustable"],
+      status: input.status || "active",
+      isNewArrival: input.isNewArrival ?? true,
+      isBestseller: input.isBestseller ?? false,
+      rating: 4.8,
+      reviewCount: 1,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    return serverDb.saveProduct(newProduct);
+  }
+
+  public static updateProduct(id: string, updates: Partial<Product>): Product | null {
+    const existing = serverDb.getProductByIdOrSlug(id);
+    if (!existing) return null;
+
+    const updated: Product = {
+      ...existing,
+      ...updates,
+      id: existing.id, // Immutable ID
+      price: updates.price !== undefined ? Number(updates.price) : existing.price,
+      originalPrice: updates.originalPrice !== undefined ? Number(updates.originalPrice) : existing.originalPrice,
+      stock: updates.stock !== undefined ? Number(updates.stock) : existing.stock,
+      updatedAt: new Date().toISOString(),
+    };
+
+    return serverDb.saveProduct(updated);
+  }
+
+  public static deleteProduct(id: string): boolean {
+    return serverDb.deleteProduct(id);
+  }
+
+  public static listCategories(): Category[] {
+    return serverDb.getAllCategories();
+  }
+}

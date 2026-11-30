@@ -1,0 +1,141 @@
+/**
+ * SHRIVI Unified Frontend API Client (Storefront & Mobile-Compatible)
+ *
+ * Communicates with the shared /api/v1 REST backend.
+ */
+
+import { Product, Category, Coupon, Order, User } from "@/server/types/api";
+
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL ||
+  (typeof window !== "undefined"
+    ? `${window.location.origin}/api/v1`
+    : "http://localhost:3000/api/v1");
+
+interface RequestOptions extends RequestInit {
+  token?: string;
+}
+
+async function apiFetch<T>(
+  endpoint: string,
+  options: RequestOptions = {}
+): Promise<{ success: boolean; data?: T; error?: string }> {
+  try {
+    const url = endpoint.startsWith("http")
+      ? endpoint
+      : `${API_BASE.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`;
+
+    const headers: Record<string, string> = {
+      "Content-Type": "application/json",
+      "X-Client-Type": "shrivi-web-storefront",
+      ...(options.headers as Record<string, string>),
+    };
+
+    const token =
+      options.token ||
+      (typeof window !== "undefined" ? localStorage.getItem("shrivi_auth_token") : null);
+
+    if (token) {
+      headers["Authorization"] = `Bearer ${token}`;
+    }
+
+    const res = await fetch(url, {
+      ...options,
+      headers,
+    });
+
+    const json = await res.json();
+    return json;
+  } catch (err) {
+    return {
+      success: false,
+      error: err instanceof Error ? err.message : "Network request failed",
+    };
+  }
+}
+
+export const shriviApi = {
+  health: () => apiFetch<{ status: string; version: string }>("health"),
+
+  auth: {
+    login: (credentials: { email: string; password: string }) =>
+      apiFetch<{ user: Omit<User, "passwordHash">; token: string }>(
+        "auth/login",
+        {
+          method: "POST",
+          body: JSON.stringify(credentials),
+        }
+      ),
+    me: () => apiFetch<{ user: Omit<User, "passwordHash"> }>("auth/me"),
+    setToken: (token: string) => {
+      if (typeof window !== "undefined") {
+        localStorage.setItem("shrivi_auth_token", token);
+      }
+    },
+    logout: () => {
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("shrivi_auth_token");
+      }
+    },
+  },
+
+  products: {
+    list: (params?: { category?: string; search?: string; status?: string; page?: number; limit?: number }) => {
+      const search = new URLSearchParams();
+      if (params?.category) search.set("category", params.category);
+      if (params?.search) search.set("search", params.search);
+      if (params?.status) search.set("status", params.status);
+      if (params?.page) search.set("page", String(params.page));
+      if (params?.limit) search.set("limit", String(params.limit));
+      const qs = search.toString();
+      return apiFetch<Product[]>(`products${qs ? `?${qs}` : ""}`);
+    },
+    get: (idOrSlug: string) => apiFetch<Product>(`products/${idOrSlug}`),
+  },
+
+  categories: {
+    list: () => apiFetch<Category[]>("categories"),
+  },
+
+  coupons: {
+    list: () => apiFetch<Coupon[]>("coupons"),
+    validate: (code: string, subtotal: number) =>
+      apiFetch<{ valid: boolean; discountAmount: number; finalSubtotal: number; message: string }>(
+        "coupons/validate",
+        {
+          method: "POST",
+          body: JSON.stringify({ code, subtotal }),
+        }
+      ),
+  },
+
+  orders: {
+    list: () => apiFetch<Order[]>("orders"),
+    get: (id: string) => apiFetch<Order>(`orders/${id}`),
+    create: (orderInput: {
+      customer: { name: string; email: string; phone: string };
+      items: Array<{ productId: string; quantity: number; finish?: string; size?: string }>;
+      shippingAddress: { name: string; phone: string; street: string; city: string; state: string; pincode: string; country: string };
+      couponCode?: string;
+      paymentMethod: string;
+      notes?: string;
+    }) =>
+      apiFetch<Order>("orders", {
+        method: "POST",
+        body: JSON.stringify(orderInput),
+      }),
+  },
+
+  payments: {
+    createIntent: (orderId: string, amount: number) =>
+      apiFetch<{ intentId: string; clientSecret: string }>("payments/create-intent", {
+        method: "POST",
+        body: JSON.stringify({ orderId, amount }),
+      }),
+    verify: (payload: { orderId: string; paymentId: string; signature?: string }) =>
+      apiFetch<{ message: string }>("payments/verify", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+  },
+};
