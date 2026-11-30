@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#eae1dc", "secondary-container": "#703346", "surface-dim": "#161310", "on-primary-container": "#513b09", "surface": "#161310", "on-secondary-fixed-variant": "#703346", "primary-container": "#c6a66b", "primary": "#e4c284", "surface-container-high": "#2d2926", "on-surface": "#eae1dc", "outline": "#998f81", "surface-container-low": "#1f1b18", "primary-fixed-dim": "#e4c284", "on-secondary-fixed": "#3a071b", "secondary-fixed-dim": "#ffb1c5", "surface-bright": "#3d3835", "inverse-primary": "#745a27", "on-secondary-container": "#ef9eb4", "error": "#ffb4ab", "inverse-surface": "#eae1dc", "surface-container-highest": "#383431", "inverse-on-surface": "#34302c", "primary-fixed": "#ffdea5", "on-tertiary": "#343027", "on-tertiary-fixed-variant": "#4b463d", "surface-variant": "#383431", "surface-container": "#231f1c", "on-primary-fixed-variant": "#5a4311", "error-container": "#93000a", "secondary-fixed": "#ffd9e1", "on-primary-fixed": "#261900", "secondary": "#ffb1c5", "on-surface-variant": "#d0c5b5", "surface-container-lowest": "#110e0b", "on-tertiary-container": "#433f35", "on-error-container": "#ffdad6", "on-tertiary-fixed": "#1e1b13", "tertiary": "#cdc6b9", "on-primary": "#412d00", "tertiary-fixed-dim": "#cdc6b9", "tertiary-container": "#b1aa9e", "tertiary-fixed": "#e9e1d5", "on-error": "#690005", "on-secondary": "#541d30", "outline-variant": "#4d463a", "surface-tint": "#e4c284", "background": "#161310" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "2.5rem", "margin-mobile": "1rem", "gutter-sm": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-xs": "0.25rem", "margin": "2.5rem", "gutter": "1.5rem" }, "fontFamily": { "label-lg": [ "Plus Jakarta Sans" ], "tabular-data": [ "JetBrains Mono" ], "headline-lg": [ "Playfair Display" ], "headline-md": [ "Playfair Display" ], "body-lg": [ "Plus Jakarta Sans" ], "display-lg": [ "Playfair Display" ], "label-md": [ "Plus Jakarta Sans" ], "display-lg-mobile": [ "Playfair Display" ], "body-md": [ "Plus Jakarta Sans" ], "headline-xl-mobile": [ "Playfair Display" ], "body-sm": [ "Plus Jakarta Sans" ], "title-lg": [ "Plus Jakarta Sans" ], "headline-xl": [ "Playfair Display" ], "title-md": [ "Plus Jakarta Sans" ] }, "fontSize": { "label-lg": [ "13px", { "lineHeight": "18px", "letterSpacing": "0.04em", "fontWeight": "600" } ], "tabular-data": [ "13px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "headline-lg": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "headline-md": [ "22px", { "lineHeight": "30px", "letterSpacing": "0em", "fontWeight": "500" } ], "body-lg": [ "16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" } ], "display-lg": [ "48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "label-md": [ "11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" } ], "display-lg-mobile": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400" } ], "headline-xl-mobile": [ "26px", { "lineHeight": "34px", "letterSpacing": "0em", "fontWeight": "600" } ], "body-sm": [ "12px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "400" } ], "title-lg": [ "18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-xl": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "title-md": [ "16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" } ] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><aside class="fixed left-0 top-0 h-screen w-72 bg-secondary-container z-50 flex flex-col justify-between overflow-y-auto shadow-[4px_0_24px_rgba(0,0,0,0.4)]"><div class="flex flex-col"><div class="p-space-lg flex flex-col gap-space-xs"><div class="flex items-center gap-space-md"><img alt="SHRIVI Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAUhR3DRBCrxu_0hwqqXa4FYzVHKuQGXnYXU7ZsnN-G2HG8Zaxl1xpyj55_WPuw2VNlDfBL5Oa9zNS4azZivdZkwZ2z_SiX2SQULi7wzMWia2BDDR_mG7Sq-cUxbTwYWH0xFRxR_80TGoxHs8j3vKLqPKVmaHtkBLEQDjNxyMFsu4JDYp3mNWYjiNm_-7BN_Usrjw5p-dFnSYf2j-RsnU5DaUcx6qhNJkyitP9iSFn2"/><div class="flex flex-col"><span class="font-headline-md text-headline-md text-primary tracking-wide leading-none">SHRIVI</span><span class="font-label-md text-label-md text-on-secondary-container tracking-wider uppercase mt-1">Riddhi Jewellers</span></div></div><div class="mt-space-sm pt-space-xs"><span class="font-label-md text-label-md uppercase tracking-widest text-primary-fixed-dim/70">Store Management</span></div></div><nav class="flex flex-col gap-1 px-space-md" data-active-classes="bg-primary text-on-primary font-bold shadow-[0_0_16px_rgba(198,166,107,0.3)]"><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="overview" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span class="font-body-md text-body-md">Overview</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="products" href="#"><span class="material-symbols-outlined text-[20px]">diamond</span><span class="font-body-md text-body-md">Products</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="categories" href="#"><span class="material-symbols-outlined text-[20px]">category</span><span class="font-body-md text-body-md">Categories</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="inventory" href="#"><span class="material-symbols-outlined text-[20px]">inventory_2</span><span class="font-body-md text-body-md">Inventory</span></a><a aria-current="page" class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg transition-all bg-primary text-on-primary font-bold shadow-[0_0_16px_rgba(198,166,107,0.3)]" data-path="orders" href="#"><span class="material-symbols-outlined text-[20px]">shopping_bag</span><span class="font-body-md text-body-md">Orders</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="customers" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span class="font-body-md text-body-md">Customers</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="payments" href="#"><span class="material-symbols-outlined text-[20px]">payments</span><span class="font-body-md text-body-md">Payments</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="coupons-offers" href="#"><span class="material-symbols-outlined text-[20px]">loyalty</span><span class="font-body-md text-body-md">Coupons &amp; Offers</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="shipping" href="#"><span class="material-symbols-outlined text-[20px]">local_shipping</span><span class="font-body-md text-body-md">Shipping</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="analytics" href="#"><span class="material-symbols-outlined text-[20px]">monitoring</span><span class="font-body-md text-body-md">Analytics</span></a><a class="group flex items-center gap-space-md px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all" data-path="store-settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-body-md text-body-md">Store Settings</span></a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-surface-container-lowest/40 backdrop-blur-md"><a class="flex items-center gap-space-sm px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-colors" data-path="help-support" href="#"><span class="material-symbols-outlined text-[18px]">help</span><span class="font-body-sm text-body-sm">Help &amp; Support</span></a><div class="flex items-center gap-space-sm px-space-sm py-space-xs rounded bg-surface-container-low/70"><span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="font-label-md text-label-md text-on-surface-variant tracking-wide uppercase">Live Store • Sync Active</span></div><div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container"><div class="flex items-center gap-space-sm min-w-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU"/><div class="flex flex-col truncate"><span class="font-title-md text-title-md text-on-surface truncate">Riddhi Sharma</span><span class="font-label-md text-label-md text-primary truncate">Store Director</span></div></div><a class="text-on-surface-variant hover:text-primary transition-colors shrink-0 p-1" data-path="login" href="#" title="Sign out"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_12px_rgba(0,0,0,0.15)]"><div class="h-16 w-full px-space-xl flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-0"><div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><span class="text-on-surface-variant/80">SHRIVI Admin</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-primary font-semibold">Salon Overview</span></div><div class="hidden lg:flex items-center gap-2 px-space-sm py-0.5 rounded-full bg-surface-container-high"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"></span><span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">925 Store Online</span></div></div><div class="flex items-center gap-space-md shrink-0"><div class="relative hidden md:block w-72"><span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">search</span><input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-14 py-space-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="Search orders, SKUs, patrons..." type="text"/><span class="absolute right-2.5 top-2 font-tabular-data text-[10px] text-outline bg-surface-container-highest px-1.5 py-0.5 rounded">⌘K</span></div><a class="hidden sm:flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary hover:text-primary-fixed font-label-md text-label-md transition-all shadow-sm" href="#" target="_blank"><span class="material-symbols-outlined text-[16px]">open_in_new</span><span>View Live Store</span></a><button aria-label="Notifications" class="relative p-space-xs text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-fixed-dim ring-2 ring-surface"></span></button><div class="flex items-center pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary/40" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU"/></div></div></div></header><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<div class="relative w-full px-space-xl py-space-lg flex flex-col gap-space-lg overflow-hidden">
+<div class="absolute -top-32 -left-20 w-96 h-96 rounded-full bg-secondary-container/20 blur-3xl pointer-events-none"></div>
+<div class="absolute top-48 right-12 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none"></div>
+<div class="relative flex flex-col lg:flex-row lg:items-end justify-between gap-space-md pb-space-xs">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-space-xs font-label-md text-label-md text-primary tracking-widest uppercase">
+<span class="inline-block w-1.5 h-1.5 rounded-full bg-primary shadow-[0_0_8px_#e4c284]"></span>
+<span>Haute Atelier Dispatch</span>
+<span class="text-outline">/</span>
+<span class="text-on-surface-variant font-tabular-data text-[11px]">FY 2024-25</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Orders</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+          Track, fulfill, and manage bespoke 925 sterling silver jewelry commissions and vault shipments across India.
+        </p>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 flex-wrap">
+<button class="group flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-lg text-label-lg transition-all shadow-md" type="button">
+<span class="material-symbols-outlined text-[18px] text-primary group-hover:scale-110 transition-transform">download</span>
+<span>Export Ledger (CSV)</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-label-lg text-label-lg transition-all shadow-[0_0_20px_rgba(228,194,132,0.25)]" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Create Manual Order</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-space-sm">
+<button class="order-metric-tab active flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-high/90 text-left transition-all shadow-md hover:bg-surface-bright" data-filter="all" type="button">
+<div class="flex items-center justify-between text-outline text-[11px] font-label-md uppercase tracking-wider">
+<span>All Orders</span>
+<span class="material-symbols-outlined text-[16px] text-primary">auto_awesome</span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">186</span>
+<span class="font-tabular-data text-body-sm text-primary">100%</span>
+</div>
+<span class="text-[11px] font-body-sm text-on-surface-variant">₹8,42,900 Total Gross</span>
+</button>
+<button class="order-metric-tab flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container text-left transition-all shadow-sm" data-filter="pending" type="button">
+<div class="flex items-center justify-between text-outline text-[11px] font-label-md uppercase tracking-wider">
+<span>Pending Conf.</span>
+<span class="h-2 w-2 rounded-full bg-amber-400"></span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">12</span>
+<span class="font-tabular-data text-body-sm text-amber-300">Requires OTP</span>
+</div>
+<span class="text-[11px] font-body-sm text-on-surface-variant">4 high-value orders</span>
+</button>
+<button class="order-metric-tab flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container text-left transition-all shadow-sm" data-filter="crafting" type="button">
+<div class="flex items-center justify-between text-outline text-[11px] font-label-md uppercase tracking-wider">
+<span>Processing / Craft</span>
+<span class="h-2 w-2 rounded-full bg-secondary-fixed-dim"></span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">24</span>
+<span class="font-tabular-data text-body-sm text-secondary">At Atelier</span>
+</div>
+<span class="text-[11px] font-body-sm text-on-surface-variant">Hallmarking queued</span>
+</button>
+<button class="order-metric-tab flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container text-left transition-all shadow-sm" data-filter="shipped" type="button">
+<div class="flex items-center justify-between text-outline text-[11px] font-label-md uppercase tracking-wider">
+<span>Shipped / Transit</span>
+<span class="h-2 w-2 rounded-full bg-sky-400 animate-pulse"></span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">68</span>
+<span class="font-tabular-data text-body-sm text-sky-300">BlueDart/BVC</span>
+</div>
+<span class="text-[11px] font-body-sm text-on-surface-variant">Avg 1.8 days transit</span>
+</button>
+<button class="order-metric-tab flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container text-left transition-all shadow-sm" data-filter="delivered" type="button">
+<div class="flex items-center justify-between text-outline text-[11px] font-label-md uppercase tracking-wider">
+<span>Delivered</span>
+<span class="h-2 w-2 rounded-full bg-emerald-400"></span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">78</span>
+<span class="font-tabular-data text-body-sm text-emerald-400">99.1% CSAT</span>
+</div>
+<span class="text-[11px] font-body-sm text-on-surface-variant">Signature collected</span>
+</button>
+<button class="order-metric-tab flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low/80 hover:bg-surface-container text-left transition-all shadow-sm" data-filter="returned" type="button">
+<div class="flex items-center justify-between text-outline text-[11px] font-label-md uppercase tracking-wider">
+<span>Cancelled / Ret</span>
+<span class="h-2 w-2 rounded-full bg-error"></span>
+</div>
+<div class="flex items-baseline justify-between mt-1">
+<span class="font-headline-lg text-headline-lg text-on-surface font-bold tracking-tight">4</span>
+<span class="font-tabular-data text-body-sm text-error">2.1% rate</span>
+</div>
+<span class="text-[11px] font-body-sm text-on-surface-variant">2 restocked to vault</span>
+</button>
+</div>
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-sm p-space-sm rounded-xl bg-surface-container-low shadow-inner">
+<div class="relative flex-1 min-w-[280px]">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-[20px] text-outline">search</span>
+<input class="w-full bg-surface-container-high/60 text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-10 pr-24 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-high transition-colors shadow-inner" id="orders-search-input" placeholder="Search by Order #, Customer Name, Mobile, or AWB tracking..." type="text"/>
+<div class="absolute right-2.5 top-2 flex items-center gap-1">
+<span class="font-tabular-data text-[10px] text-primary uppercase bg-surface-container px-2 py-0.5 rounded">AWB / SKU</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 lg:pb-0">
+<div class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0">
+<span class="material-symbols-outlined text-[16px] text-primary">calendar_today</span>
+<span>Last 30 Days</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0">
+<span class="material-symbols-outlined text-[16px] text-primary">account_balance_wallet</span>
+<span>All Gateways</span>
+<span class="material-symbols-outlined text-[16px] text-outline">expand_more</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container-high text-on-surface font-label-md text-label-md shrink-0">
+<span class="material-symbols-outlined text-[16px] text-primary">verified</span>
+<span>925 Hallmark Only</span>
+</div>
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors shrink-0" title="Clear Filters" type="button">
+<span class="material-symbols-outlined text-[18px]">filter_alt_off</span>
+</button>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
+<div class="lg:col-span-7 flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-md text-title-md text-on-surface">Luxury Consignment Ledger</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-primary font-tabular-data text-[11px]">Showing 5 of 186</span>
+</div>
+<div class="flex items-center gap-2 text-outline font-label-md text-label-md">
+<span>Sort:</span>
+<button class="text-primary hover:underline inline-flex items-center gap-0.5">Most Recent <span class="material-symbols-outlined text-[14px]">arrow_downward</span></button>
+</div>
+</div>
+<div class="overflow-hidden rounded-xl bg-surface-container-low shadow-xl">
+<div class="overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-high/40 text-primary font-label-md text-label-md uppercase tracking-wider">
+<th class="py-space-sm px-space-md">Order &amp; Patron</th>
+<th class="py-space-sm px-space-md">Jewellery Summary</th>
+<th class="py-space-sm px-space-md text-right">Total</th>
+<th class="py-space-sm px-space-md">Fulfillment</th>
+<th class="py-space-sm px-space-md text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0 text-on-surface font-body-sm text-body-sm">
+<tr class="order-row group cursor-pointer transition-colors bg-secondary-container/15 hover:bg-secondary-container/25" onclick="selectOrder('SH-8492')">
+<td class="py-space-md px-space-md align-top">
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary-container/50 flex items-center justify-center text-secondary font-bold text-xs shrink-0 shadow-inner">
+                        MD
+                      </div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5">
+<span class="font-tabular-data font-semibold text-primary">#SH-8492</span>
+<span class="px-1.5 py-0.2 rounded bg-primary/20 text-primary text-[10px] font-semibold">SELECTED</span>
+</div>
+<span class="font-title-md text-title-md text-on-surface font-semibold truncate">Meera Deshmukh</span>
+<span class="text-on-surface-variant text-[11px] truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-outline">location_on</span>
+                          Bandra West, Mumbai
+                        </span>
+<span class="text-outline text-[11px] mt-0.5 font-tabular-data">Today, 10:45 AM</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+<span class="font-medium text-on-surface truncate max-w-[190px]">Heart Pendant + Solitaire Studs</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="font-tabular-data text-[11px] text-outline">2 items • 925 Silver</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-secondary text-[10px] font-label-md">Gift Box</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<span class="font-tabular-data font-semibold text-on-surface text-[15px]">₹5,899</span>
+<div class="flex items-center justify-end gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px] text-emerald-400">check_circle</span>
+<span class="font-tabular-data text-[10px] text-emerald-400 uppercase">Razorpay UPI</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-950/70 text-sky-300 font-label-md text-label-md shadow-sm">
+<span class="h-1.5 w-1.5 rounded-full bg-sky-400 animate-pulse"></span>
+<span>Shipped</span>
+</div>
+<span class="block text-outline font-tabular-data text-[10px] mt-1">BlueDart 982140</span>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-colors shadow-sm" type="button">
+                      View
+                    </button>
+</td>
+</tr>
+<tr class="order-row group cursor-pointer transition-colors bg-surface-container-low hover:bg-surface-container/70" onclick="selectOrder('SH-8491')">
+<td class="py-space-md px-space-md align-top">
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant font-bold text-xs shrink-0">
+                        AK
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-tabular-data font-semibold text-on-surface">#SH-8491</span>
+<span class="font-title-md text-title-md text-on-surface truncate">Aarav Kapoor</span>
+<span class="text-on-surface-variant text-[11px] truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-outline">location_on</span>
+                          Koramangala, Bengaluru
+                        </span>
+<span class="text-outline text-[11px] mt-0.5 font-tabular-data">Today, 09:12 AM</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-outline"></span>
+<span class="font-medium text-on-surface truncate max-w-[190px]">Sterling Cuban Link Chain 22"</span>
+</div>
+<span class="font-tabular-data text-[11px] text-outline">1 item • 38.4 grams 925</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<span class="font-tabular-data font-semibold text-on-surface text-[15px]">₹12,450</span>
+<div class="flex items-center justify-end gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px] text-emerald-400">check_circle</span>
+<span class="font-tabular-data text-[10px] text-emerald-400 uppercase">HDFC Card</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-950/70 text-amber-300 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-amber-400"></span>
+<span>Processing</span>
+</div>
+<span class="block text-outline font-tabular-data text-[10px] mt-1">Hallmarking queue</span>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                      Fulfill
+                    </button>
+</td>
+</tr>
+<tr class="order-row group cursor-pointer transition-colors bg-surface-container-lowest/30 hover:bg-surface-container/70" onclick="selectOrder('SH-8490')">
+<td class="py-space-md px-space-md align-top">
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant font-bold text-xs shrink-0">
+                        PG
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-tabular-data font-semibold text-on-surface">#SH-8490</span>
+<span class="font-title-md text-title-md text-on-surface truncate">Pooja Ganguly</span>
+<span class="text-on-surface-variant text-[11px] truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-outline">location_on</span>
+                          Salt Lake, Kolkata
+                        </span>
+<span class="text-outline text-[11px] mt-0.5 font-tabular-data">Yesterday, 06:40 PM</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-outline"></span>
+<span class="font-medium text-on-surface truncate max-w-[190px]">Filigree Chandbali Earrings</span>
+</div>
+<span class="font-tabular-data text-[11px] text-outline">1 item • Antique Oxidised</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<span class="font-tabular-data font-semibold text-on-surface text-[15px]">₹4,250</span>
+<div class="flex items-center justify-end gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px] text-emerald-400">check_circle</span>
+<span class="font-tabular-data text-[10px] text-emerald-400 uppercase">GPay UPI</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+<span>Delivered</span>
+</div>
+<span class="block text-outline font-tabular-data text-[10px] mt-1">Oct 25, 02:15 PM</span>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                      Invoice
+                    </button>
+</td>
+</tr>
+<tr class="order-row group cursor-pointer transition-colors bg-surface-container-low hover:bg-surface-container/70" onclick="selectOrder('SH-8489')">
+<td class="py-space-md px-space-md align-top">
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-on-surface-variant font-bold text-xs shrink-0">
+                        RS
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-tabular-data font-semibold text-on-surface">#SH-8489</span>
+<span class="font-title-md text-title-md text-on-surface truncate">Rohan Singhania</span>
+<span class="text-on-surface-variant text-[11px] truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-outline">location_on</span>
+                          Civil Lines, Jaipur
+                        </span>
+<span class="text-outline text-[11px] mt-0.5 font-tabular-data">Yesterday, 03:15 PM</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-outline"></span>
+<span class="font-medium text-on-surface truncate max-w-[190px]">Silver Royal Signet Ring (Custom)</span>
+</div>
+<span class="font-tabular-data text-[11px] text-outline">1 item • Engraving 'RS'</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<span class="font-tabular-data font-semibold text-on-surface text-[15px]">₹7,150</span>
+<div class="flex items-center justify-end gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px] text-amber-400">hourglass_top</span>
+<span class="font-tabular-data text-[10px] text-amber-300 uppercase">COD Confirmed</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-sky-950/70 text-sky-300 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-sky-400"></span>
+<span>In Transit</span>
+</div>
+<span class="block text-outline font-tabular-data text-[10px] mt-1">Delhivery EXP</span>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                      Track
+                    </button>
+</td>
+</tr>
+<tr class="order-row group cursor-pointer transition-colors bg-surface-container-lowest/30 hover:bg-surface-container/70" onclick="selectOrder('SH-8488')">
+<td class="py-space-md px-space-md align-top">
+<div class="flex items-start gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-secondary-container/30 flex items-center justify-center text-secondary font-bold text-xs shrink-0">
+                        NV
+                      </div>
+<div class="flex flex-col min-w-0">
+<span class="font-tabular-data font-semibold text-on-surface">#SH-8488</span>
+<span class="font-title-md text-title-md text-on-surface truncate">Nandini Verma</span>
+<span class="text-on-surface-variant text-[11px] truncate flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-outline">location_on</span>
+                          Vasant Kunj, New Delhi
+                        </span>
+<span class="text-outline text-[11px] mt-0.5 font-tabular-data">23 Oct, 04:30 PM</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-1.5">
+<span class="h-1.5 w-1.5 rounded-full bg-outline"></span>
+<span class="font-medium text-on-surface truncate max-w-[190px]">Emerald Cut Tennis Bracelet</span>
+</div>
+<span class="font-tabular-data text-[11px] text-outline">1 item • Rhodium Plated</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<span class="font-tabular-data font-semibold text-on-surface text-[15px]">₹8,900</span>
+<div class="flex items-center justify-end gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px] text-emerald-400">check_circle</span>
+<span class="font-tabular-data text-[10px] text-emerald-400 uppercase">Razorpay Card</span>
+</div>
+</td>
+<td class="py-space-md px-space-md align-top">
+<div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-950/70 text-emerald-300 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+<span>Delivered</span>
+</div>
+<span class="block text-outline font-tabular-data text-[10px] mt-1">Oct 24, 11:20 AM</span>
+</td>
+<td class="py-space-md px-space-md align-top text-right">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-md text-label-md transition-colors" type="button">
+                      Invoice
+                    </button>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="p-space-md bg-surface-container-high/30 flex items-center justify-between text-body-sm text-on-surface-variant">
+<span class="font-tabular-data text-xs">Page 1 of 38 • 186 Total consignments</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="px-2.5 py-1 rounded bg-primary text-on-primary font-tabular-data font-semibold text-xs">1</button>
+<button class="px-2.5 py-1 rounded hover:bg-surface-container text-on-surface font-tabular-data text-xs">2</button>
+<button class="px-2.5 py-1 rounded hover:bg-surface-container text-on-surface font-tabular-data text-xs">3</button>
+<span class="px-1 text-outline font-tabular-data text-xs">...</span>
+<button class="px-2.5 py-1 rounded hover:bg-surface-container text-on-surface font-tabular-data text-xs">38</button>
+<button class="p-1 rounded hover:bg-surface-container text-outline hover:text-on-surface">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<div class="lg:col-span-5 flex flex-col gap-space-md sticky top-20">
+<div class="p-space-lg rounded-2xl bg-surface-container-low shadow-2xl relative overflow-hidden">
+<div class="absolute top-0 right-0 w-44 h-44 bg-gradient-to-bl from-primary/10 via-transparent to-transparent pointer-events-none"></div>
+<div class="flex items-start justify-between gap-space-sm pb-space-sm">
+<div class="flex flex-col gap-1">
+<div class="flex items-center gap-2">
+<span class="px-2 py-0.5 rounded bg-secondary-container text-secondary font-tabular-data text-[11px] font-semibold tracking-wider">SALON INSPECTOR</span>
+<span class="font-tabular-data text-body-sm text-outline">BVC Secure Valet</span>
+</div>
+<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-2">
+<span>Order #SH-8492</span>
+<span class="material-symbols-outlined text-[18px] text-primary" title="Authenticated 925 Hallmark">verified</span>
+</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-tabular-data">
+                Placed Oct 24, 2024 at 10:45 AM • Razorpay ID: <span class="text-primary-fixed underline cursor-pointer">pay_Oz7xK89s1</span>
+</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Print Invoice &amp; BIS Tag" type="button">
+<span class="material-symbols-outlined text-[18px]">print</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Audit Log" type="button">
+<span class="material-symbols-outlined text-[18px]">history</span>
+</button>
+</div>
+</div>
+<div class="py-space-md px-space-md rounded-xl bg-surface-container-high/60 my-space-xs flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Dispatch Progress Tracker</span>
+<span class="font-label-md text-label-md text-sky-400 font-semibold uppercase tracking-wider flex items-center gap-1">
+<span class="h-2 w-2 rounded-full bg-sky-400 animate-ping"></span> In Transit
+              </span>
+</div>
+<div class="relative flex items-center justify-between pt-1">
+<div class="absolute left-3 right-3 top-4 h-0.5 bg-surface-container-highest"></div>
+<div class="absolute left-3 w-2/3 top-4 h-0.5 bg-gradient-to-r from-primary to-sky-400"></div>
+<div class="relative z-10 flex flex-col items-center gap-1 text-center">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px] font-bold shadow-md">
+                  ✓
+                </div>
+<span class="font-label-md text-[10px] text-on-surface">Confirmed</span>
+<span class="font-tabular-data text-[9px] text-outline">10:45 AM</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-1 text-center">
+<div class="w-7 h-7 rounded-full bg-primary text-on-primary flex items-center justify-center text-[12px] font-bold shadow-md">
+                  ✓
+                </div>
+<span class="font-label-md text-[10px] text-on-surface">Crafted &amp; Inspected</span>
+<span class="font-tabular-data text-[9px] text-outline">01:15 PM</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-1 text-center">
+<div class="w-7 h-7 rounded-full bg-sky-400 text-surface-container-lowest flex items-center justify-center text-[12px] font-bold ring-4 ring-sky-950 shadow-md">
+<span class="material-symbols-outlined text-[14px]">local_shipping</span>
+</div>
+<span class="font-label-md text-[10px] text-sky-300 font-semibold">Shipped</span>
+<span class="font-tabular-data text-[9px] text-sky-300">03:30 PM</span>
+</div>
+<div class="relative z-10 flex flex-col items-center gap-1 text-center opacity-40">
+<div class="w-7 h-7 rounded-full bg-surface-container-highest text-outline flex items-center justify-center text-[12px] font-bold">
+                  4
+                </div>
+<span class="font-label-md text-[10px] text-outline">Delivered</span>
+<span class="font-tabular-data text-[9px] text-outline">Est. Tomorrow</span>
+</div>
+</div>
+<div class="mt-2 pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-space-xs text-xs font-tabular-data text-on-surface-variant bg-surface-container/60 p-2 rounded-lg">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">navigation</span>
+<span>BlueDart Air AWB: <strong class="text-on-surface">982140192</strong></span>
+</div>
+<a class="text-primary hover:text-primary-fixed underline flex items-center gap-0.5" href="#">
+                Live GPS Ping <span class="material-symbols-outlined text-[12px]">open_in_new</span>
+</a>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-sm pt-1">
+<div class="relative flex-1">
+<label class="block font-label-md text-[10px] text-outline uppercase tracking-wider mb-1" for="status-update-select">Quick Transition Status</label>
+<div class="relative">
+<select class="w-full appearance-none bg-surface-container-high text-on-surface font-label-lg text-label-lg px-3 py-2 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-sm cursor-pointer pr-8" id="status-update-select">
+<option selected="" value="shipped">Status: Shipped (BlueDart Air)</option>
+<option value="delivered">Mark as: Delivered to Patron</option>
+<option value="vault-hold">Place on Vault Hold</option>
+<option value="cancelled">Initiate Return &amp; Restock</option>
+</select>
+<span class="material-symbols-outlined pointer-events-none absolute right-2.5 top-2.5 text-[18px] text-outline">unfold_more</span>
+</div>
+</div>
+<div class="flex items-end gap-1">
+<button class="w-full sm:w-auto px-space-md py-2 rounded-lg bg-surface-container-high hover:bg-surface-bright text-primary font-label-md text-label-md transition-colors flex items-center justify-center gap-1 shadow-sm mt-auto" type="button">
+<span class="material-symbols-outlined text-[16px]">qr_code_2</span>
+<span>Print Waybill</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm p-space-md rounded-xl bg-surface-container/80 mt-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">person_pin</span>
+                Patron &amp; Delivery Consignment
+              </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-container/40 text-on-secondary-container font-label-md text-[10px]">
+                Tier: Platinum Collector
+              </span>
+</div>
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface font-semibold">Meera Deshmukh</span>
+<span class="font-tabular-data text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-outline">call</span>
+                  +91 98201 44821
+                </span>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-outline">mail</span>
+                  meera.deshmukh@bespoke.in
+                </span>
+</div>
+<button class="px-2.5 py-1 rounded bg-surface-container-high hover:bg-surface-bright text-xs text-primary font-semibold transition-colors">
+                Contact
+              </button>
+</div>
+<div class="p-space-sm rounded-lg bg-surface-container-lowest/60 flex flex-col gap-1">
+<div class="flex items-center gap-1 text-[11px] text-outline uppercase font-label-md">
+<span class="material-symbols-outlined text-[14px] text-primary">home_pin</span>
+                Shipping Destination
+              </div>
+<p class="font-body-sm text-body-sm text-on-surface leading-snug">
+                Apartment 14B, Sea Face Enclave, Carter Road, Bandra West, Mumbai, Maharashtra <span class="font-tabular-data font-semibold text-primary">400050</span>
+</p>
+</div>
+<div class="flex items-center gap-2 px-space-sm py-1.5 rounded-lg bg-secondary-container/20 text-secondary text-xs">
+<span class="material-symbols-outlined text-[16px] shrink-0">featured_seasonal_and_gifts</span>
+<span class="truncate">Tamper-proof luxury burgundy wax seal gift packaging requested.</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs mt-space-sm">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider px-1">
+              Consigned Treasures (2 Items)
+            </span>
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container/60 gap-space-sm">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest relative">
+<img class="w-full h-full object-cover" data-alt="High luxury close-up of a 925 sterling silver heart pendant with brilliant faceted pave zircons resting on obsidian velvet background with delicate champagne gold reflections" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAvMz_OQoc_pNyiLfI9M1-KESQnu0lQheYS4_Dua0dTc9bFPfJn9wepB8N5oohCfMsUFAbmUV_LxEGJgisBP7DhQDKz7pl2_FVwRmcdqVyd-r9jN9xXXCLQpKMym77itLZowjnnYKjrebcA04_SpuFyknhYVPQb-vZCAIyHTZQuzaQ0L_9D5uzWdL6fcQkkHuivr9AN8U6w0B3OQuFAAOagKxNCScD9cDjjsYA03Mo"/>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">925 Silver Heart Pendant</span>
+<span class="text-xs text-outline font-tabular-data">SKU: SHR-PD-925-081 • Qty: 1</span>
+<span class="text-[11px] text-primary flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px]">check</span>
+                  Complimentary Silver Polish Cloth Included
+                </span>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<span class="font-tabular-data font-semibold text-on-surface text-body-md">₹2,899</span>
+<span class="font-tabular-data text-[10px] text-outline">Weight: 4.8g</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container/60 gap-space-sm">
+<div class="w-14 h-14 rounded-lg overflow-hidden shrink-0 bg-surface-container-highest relative">
+<img class="w-full h-full object-cover" data-alt="Cinematic macro shot of solitaire cubic zirconia stud earrings in pure 925 sterling silver four-prong mount with diamond-like specular highlights on black silk" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJR8QGCbYneV5PAQbzXga9DtkTXHjnP4eDA53XcTHmHcfm_FPm9q4GDaE0WMmNjqmTfxSpR4yDaRhJTk1uXQVu5mqGoFv5UdSukUZPLD7qQ754CLvUkams4g6WP2bbRsyTDlRBO1onrEAJDjoaKiEBuQnAVctvfhZH3_EPNk42pSGyX1it-iztWhx6Ljn0SoWnHWR3rGCe6L_WpKEpRor1wYQkG3yab5uV2ijFQto"/>
+</div>
+<div class="flex flex-col flex-1 min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate">Solitaire CZ Silver Studs</span>
+<span class="text-xs text-outline font-tabular-data">SKU: SHR-ER-CZ-014 • Qty: 1</span>
+<span class="text-[11px] text-on-surface-variant flex items-center gap-1 mt-0.5">
+<span class="material-symbols-outlined text-[12px] text-primary">verified</span>
+                  Hallmarked Laser Micro-Stamp
+                </span>
+</div>
+<div class="flex flex-col items-end shrink-0">
+<span class="font-tabular-data font-semibold text-on-surface text-body-md">₹3,000</span>
+<span class="font-tabular-data text-[10px] text-outline">Weight: 3.2g</span>
+</div>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-high/80 mt-space-sm flex flex-col gap-2">
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>Items Subtotal</span>
+<span class="font-tabular-data text-on-surface">₹5,899.00</span>
+</div>
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1">
+                Luxury Insured Vault Shipping
+                <span class="material-symbols-outlined text-[14px] text-primary">shield</span>
+</span>
+<span class="font-tabular-data text-primary uppercase font-semibold">FREE (Special Promo)</span>
+</div>
+<div class="flex items-center justify-between text-body-sm text-on-surface-variant">
+<span>GST (3% Indian Precious Metals)</span>
+<span class="font-tabular-data text-outline">Included in MRP</span>
+</div>
+<div class="pt-2 mt-1 flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-headline-sm font-title-lg text-on-surface font-bold">Total Paid</span>
+<span class="font-tabular-data text-[11px] text-emerald-400">Captured via Razorpay Smart Collect</span>
+</div>
+<span class="font-tabular-data font-headline-md text-headline-md text-primary font-bold">₹5,899</span>
+</div>
+</div>
+<div class="mt-space-md flex items-center gap-space-sm">
+<button class="flex-1 py-2.5 px-space-md rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-label-lg text-label-lg transition-all text-center shadow-lg shadow-primary/10" type="button">
+              Download GST Tax Invoice
+            </button>
+<button class="py-2.5 px-space-md rounded-lg bg-surface-container-high hover:bg-surface-bright text-on-surface font-label-lg text-label-lg transition-colors flex items-center justify-center gap-1" type="button">
+<span class="material-symbols-outlined text-[18px]">share</span>
+<span>Send SMS Track</span>
+</button>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-md flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-secondary-container/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[20px]">diamond</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Daily Vault Dispatch Summary</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant font-tabular-data">48 pieces dispatched • 342.6 grams 925 Pure Silver</span>
+</div>
+</div>
+<button class="text-primary hover:underline font-label-md text-label-md">Audit Log</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+  function selectOrder(orderId) {
+    const rows = document.querySelectorAll('.order-row');
+    rows.forEach(r => {
+      r.classList.remove('bg-secondary-container/15');
+      r.classList.add('bg-surface-container-low');
+    });
+    event.currentTarget.classList.add('bg-secondary-container/15');
+    event.currentTarget.classList.remove('bg-surface-container-low');
+  }
+
+  const metricTabs = document.querySelectorAll('.order-metric-tab');
+  metricTabs.forEach(tab => {
+    tab.addEventListener('click', () => {
+      metricTabs.forEach(t => {
+        t.classList.remove('bg-surface-container-high/90');
+        t.classList.add('bg-surface-container-low/80');
+      });
+      tab.classList.remove('bg-surface-container-low/80');
+      tab.classList.add('bg-surface-container-high/90');
+    });
+  });
+
+  const searchInput = document.getElementById('orders-search-input');
+  searchInput.addEventListener('input', (e) => {
+    const term = e.target.value.toLowerCase();
+    const rows = document.querySelectorAll('.order-row');
+    rows.forEach(row => {
+      const text = row.innerText.toLowerCase();
+      row.style.display = text.includes(term) ? '' : 'none';
+    });
+  });
+</script></main></div></body></html>

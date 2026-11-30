@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#eae1dc", "secondary-container": "#703346", "surface-dim": "#161310", "on-primary-container": "#513b09", "surface": "#161310", "on-secondary-fixed-variant": "#703346", "primary-container": "#c6a66b", "primary": "#e4c284", "surface-container-high": "#2d2926", "on-surface": "#eae1dc", "outline": "#998f81", "surface-container-low": "#1f1b18", "primary-fixed-dim": "#e4c284", "on-secondary-fixed": "#3a071b", "secondary-fixed-dim": "#ffb1c5", "surface-bright": "#3d3835", "inverse-primary": "#745a27", "on-secondary-container": "#ef9eb4", "error": "#ffb4ab", "inverse-surface": "#eae1dc", "surface-container-highest": "#383431", "inverse-on-surface": "#34302c", "primary-fixed": "#ffdea5", "on-tertiary": "#343027", "on-tertiary-fixed-variant": "#4b463d", "surface-variant": "#383431", "surface-container": "#231f1c", "on-primary-fixed-variant": "#5a4311", "error-container": "#93000a", "secondary-fixed": "#ffd9e1", "on-primary-fixed": "#261900", "secondary": "#ffb1c5", "on-surface-variant": "#d0c5b5", "surface-container-lowest": "#110e0b", "on-tertiary-container": "#433f35", "on-error-container": "#ffdad6", "on-tertiary-fixed": "#1e1b13", "tertiary": "#cdc6b9", "on-primary": "#412d00", "tertiary-fixed-dim": "#cdc6b9", "tertiary-container": "#b1aa9e", "tertiary-fixed": "#e9e1d5", "on-error": "#690005", "on-secondary": "#541d30", "outline-variant": "#4d463a", "surface-tint": "#e4c284", "background": "#161310" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "2.5rem", "margin-mobile": "1rem", "gutter-sm": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-xs": "0.25rem", "margin": "2.5rem", "gutter": "1.5rem" }, "fontFamily": { "label-lg": [ "Plus Jakarta Sans" ], "tabular-data": [ "JetBrains Mono" ], "headline-lg": [ "Playfair Display" ], "headline-md": [ "Playfair Display" ], "body-lg": [ "Plus Jakarta Sans" ], "display-lg": [ "Playfair Display" ], "label-md": [ "Plus Jakarta Sans" ], "display-lg-mobile": [ "Playfair Display" ], "body-md": [ "Plus Jakarta Sans" ], "headline-xl-mobile": [ "Playfair Display" ], "body-sm": [ "Plus Jakarta Sans" ], "title-lg": [ "Plus Jakarta Sans" ], "headline-xl": [ "Playfair Display" ], "title-md": [ "Plus Jakarta Sans" ] }, "fontSize": { "label-lg": [ "13px", { "lineHeight": "18px", "letterSpacing": "0.04em", "fontWeight": "600" } ], "tabular-data": [ "13px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "headline-lg": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "headline-md": [ "22px", { "lineHeight": "30px", "letterSpacing": "0em", "fontWeight": "500" } ], "body-lg": [ "16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" } ], "display-lg": [ "48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "label-md": [ "11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" } ], "display-lg-mobile": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400" } ], "headline-xl-mobile": [ "26px", { "lineHeight": "34px", "letterSpacing": "0em", "fontWeight": "600" } ], "body-sm": [ "12px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "400" } ], "title-lg": [ "18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-xl": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "title-md": [ "16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" } ] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><aside class="fixed left-0 top-0 h-screen w-72 bg-secondary-container z-50 flex flex-col justify-between overflow-y-auto shadow-[4px_0_24px_rgba(0,0,0,0.4)]"><div class="flex flex-col"><div class="p-space-lg flex flex-col gap-space-xs"><div class="flex items-center gap-space-md"><img alt="SHRIVI Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAUhR3DRBCrxu_0hwqqXa4FYzVHKuQGXnYXU7ZsnN-G2HG8Zaxl1xpyj55_WPuw2VNlDfBL5Oa9zNS4azZivdZkwZ2z_SiX2SQULi7wzMWia2BDDR_mG7Sq-cUxbTwYWH0xFRxR_80TGoxHs8j3vKLqPKVmaHtkBLEQDjNxyMFsu4JDYp3mNWYjiNm_-7BN_Usrjw5p-dFnSYf2j-RsnU5DaUcx6qhNJkyitP9iSFn2"/><div class="flex flex-col"><span class="font-headline-md text-headline-md text-primary tracking-wide leading-none">SHRIVI</span><span class="font-label-md text-label-md text-on-secondary-container tracking-wider uppercase mt-1">Riddhi Jewellers</span></div></div><div class="mt-space-sm pt-space-xs"><span class="font-label-md text-label-md uppercase tracking-widest text-primary-fixed-dim/70">Store Management</span></div></div><nav class="flex flex-col gap-1 px-space-md" data-active-classes="bg-primary text-on-primary font-bold shadow-[0_0_16px_rgba(198,166,107,0.3)]"><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="dashboard-overview" href="#">Dashboard Overview</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="product-management" href="#">Product Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="add-product" href="#">Add Product</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="category-management" href="#">Category Management</a><a aria-current="page" class="group flex items-center px-space-md py-space-sm rounded-lg transition-all bg-primary text-on-primary font-bold shadow-[0_0_16px_rgba(198,166,107,0.3)]" data-path="inventory-management" href="#">Inventory Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="order-management" href="#">Order Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="customer-management" href="#">Customer Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="payments" href="#">Payments</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="coupons-offers" href="#">Coupons &amp; Offers</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="shipping" href="#">Shipping</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="store-settings" href="#">Store Settings</a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-surface-container-lowest/40 backdrop-blur-md"><div class="flex items-center gap-space-sm px-space-sm py-space-xs rounded bg-surface-container-low/70"><span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="font-label-md text-label-md text-on-surface-variant tracking-wide uppercase">Live Store • Sync Active</span></div><div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container"><div class="flex items-center gap-space-sm min-w-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU"/><div class="flex flex-col truncate"><span class="font-title-md text-title-md text-on-surface truncate">Riddhi Sharma</span><span class="font-label-md text-label-md text-primary truncate">Store Director</span></div></div><a class="text-on-surface-variant hover:text-primary transition-colors shrink-0 p-1 flex items-center justify-center" data-path="admin-login" href="#" title="Sign out"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_12px_rgba(0,0,0,0.15)]"><div class="h-16 w-full px-space-xl flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-0"><div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><span class="text-on-surface-variant/80">SHRIVI Admin</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-primary font-semibold">Salon Overview</span></div><div class="hidden lg:flex items-center gap-2 px-space-sm py-0.5 rounded-full bg-surface-container-high"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"></span><span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">925 Store Online</span></div></div><div class="flex items-center gap-space-md shrink-0"><div class="relative hidden md:block w-72"><span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">search</span><input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-14 py-space-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="Search orders, SKUs, patrons..." type="text"/><span class="absolute right-2.5 top-2 font-tabular-data text-[10px] text-outline bg-surface-container-highest px-1.5 py-0.5 rounded">⌘K</span></div><a class="hidden sm:flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary hover:text-primary-fixed font-label-md text-label-md transition-all shadow-sm" href="#" target="_blank"><span class="material-symbols-outlined text-[16px]">open_in_new</span><span>View Live Store</span></a><button aria-label="Notifications" class="relative p-space-xs text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-fixed-dim ring-2 ring-surface"></span></button><div class="flex items-center pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary/40" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU"/></div></div></div></header><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Atmospheric Ambient Glows -->
+<div class="relative w-full overflow-hidden px-space-xl py-space-lg flex flex-col gap-space-xl">
+<div class="absolute -top-40 right-1/4 w-96 h-96 bg-primary/5 rounded-full blur-[140px] pointer-events-none"></div>
+<div class="absolute top-80 -left-20 w-80 h-80 bg-secondary-container/20 rounded-full blur-[120px] pointer-events-none"></div>
+<!-- Editorial Header Section with Asymmetric Layout -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-space-xs max-w-3xl">
+<div class="flex items-center gap-space-sm">
+<span class="font-tabular-data text-label-md uppercase tracking-[0.2em] text-primary">Hallmark Reserve Vault</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary/40"></span>
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-widest">BIS Standard 925</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">
+          Inventory Vault &amp; Metal Weight Tracking
+        </h1>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Real-time vault stock, 925 silver metal weight ledger, and automated replenishment alerts calibrated to master jeweler casting schedules.
+        </p>
+</div>
+<!-- Quick Action Buttons -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="px-space-md py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg flex items-center gap-2 transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px] text-primary">download</span>
+<span>Export Stock Ledger</span>
+</button>
+<button class="px-space-md py-space-sm rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-label-lg text-label-lg flex items-center gap-2 transition-all shadow-md" id="open-audit-drawer">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Manual Adjustment</span>
+</button>
+</div>
+</div>
+<!-- 4 High-Impact Stat / KPI Panels -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter">
+<!-- KPI 1 -->
+<div class="relative p-space-lg rounded-xl bg-surface-container-low shadow-xl overflow-hidden flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Total Vault Units</span>
+<span class="p-1.5 rounded-lg bg-surface-container-high text-primary material-symbols-outlined text-[20px]">inventory_2</span>
+</div>
+<div class="my-space-md flex flex-col">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-tabular-data text-[34px] leading-tight font-semibold text-on-surface">1,842</span>
+<span class="font-tabular-data text-body-sm text-on-surface-variant">pcs</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="material-symbols-outlined text-primary text-[16px]">trending_up</span>
+<span class="font-label-md text-label-md text-primary">+4.2% healthy buffer</span>
+</div>
+</div>
+<!-- Micro Sparkline SVG -->
+<div class="h-6 w-full pt-1">
+<svg class="w-full h-full text-primary" fill="none" preserveaspectratio="none" viewbox="0 0 100 24">
+<path d="M0 20 L15 17 L30 19 L45 12 L60 14 L75 8 L90 10 L100 4" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path>
+</svg>
+</div>
+</div>
+<!-- KPI 2 -->
+<div class="relative p-space-lg rounded-xl bg-surface-container-low shadow-xl overflow-hidden flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Pure 925 Metal Weight</span>
+<span class="p-1.5 rounded-lg bg-surface-container-high text-primary material-symbols-outlined text-[20px]">scale</span>
+</div>
+<div class="my-space-md flex flex-col">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-tabular-data text-[34px] leading-tight font-semibold text-primary">7.84</span>
+<span class="font-tabular-data text-body-sm text-on-surface-variant">kg Ag</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="material-symbols-outlined text-tertiary-fixed text-[16px]">verified</span>
+<span class="font-label-md text-label-md text-on-surface-variant">BIS Laser Hallmarked</span>
+</div>
+</div>
+<!-- Progress Bar Indicator -->
+<div class="w-full bg-surface-container-highest rounded-full h-1.5 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 78.4%;"></div>
+</div>
+</div>
+<!-- KPI 3 -->
+<div class="relative p-space-lg rounded-xl bg-surface-container-low shadow-xl overflow-hidden flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-secondary/40 to-transparent"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Low Stock Alerts</span>
+<span class="p-1.5 rounded-lg bg-secondary-container/40 text-secondary material-symbols-outlined text-[20px]">warning</span>
+</div>
+<div class="my-space-md flex flex-col">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-tabular-data text-[34px] leading-tight font-semibold text-secondary">4</span>
+<span class="font-tabular-data text-body-sm text-on-surface-variant">items</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="h-2 w-2 rounded-full bg-secondary"></span>
+<span class="font-label-md text-label-md text-secondary">Action required • Below reorder point</span>
+</div>
+</div>
+<!-- Status Meter -->
+<div class="flex gap-1.5 w-full">
+<div class="h-1.5 flex-1 bg-secondary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-secondary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-secondary rounded-full"></div>
+<div class="h-1.5 flex-1 bg-secondary/30 rounded-full"></div>
+</div>
+</div>
+<!-- KPI 4 -->
+<div class="relative p-space-lg rounded-xl bg-surface-container-low shadow-xl overflow-hidden flex flex-col justify-between group hover:bg-surface-container transition-all">
+<div class="absolute top-0 left-0 right-0 h-[2px] bg-gradient-to-r from-transparent via-error/40 to-transparent"></div>
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase tracking-wider text-on-surface-variant">Depleted / Out of Stock</span>
+<span class="p-1.5 rounded-lg bg-surface-container-high text-error material-symbols-outlined text-[20px]">do_not_disturb_on</span>
+</div>
+<div class="my-space-md flex flex-col">
+<div class="flex items-baseline gap-space-xs">
+<span class="font-tabular-data text-[34px] leading-tight font-semibold text-on-surface">2</span>
+<span class="font-tabular-data text-body-sm text-on-surface-variant">items</span>
+</div>
+<div class="flex items-center gap-1.5 mt-1">
+<span class="material-symbols-outlined text-outline text-[16px]">notifications_active</span>
+<span class="font-label-md text-label-md text-on-surface-variant">Waitlist enabled (47 patrons)</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-md text-label-md text-primary hover:underline cursor-pointer">View waitlists →</span>
+<span class="font-tabular-data text-body-sm text-on-surface-variant">Re-order queued</span>
+</div>
+</div>
+</div>
+<!-- Filter & Precision Search Toolbar -->
+<div class="p-space-md rounded-xl bg-surface-container-low shadow-lg flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md">
+<!-- Search SKU / Metal -->
+<div class="relative flex-1 min-w-[280px]">
+<span class="material-symbols-outlined absolute left-3.5 top-2.5 text-[20px] text-outline">search</span>
+<input class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-11 pr-4 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="Search by SKU, gemstone, assay batch, or collection..." type="text"/>
+</div>
+<!-- Filters Group -->
+<div class="flex flex-wrap items-center gap-space-sm shrink-0">
+<!-- Category Dropdown -->
+<div class="relative">
+<select class="appearance-none bg-surface-container-lowest text-on-surface font-body-sm text-body-sm pl-3.5 pr-9 py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer shadow-inner">
+<option>All Fine Categories</option>
+<option>Pendants &amp; Charms</option>
+<option>Earrings &amp; Drops</option>
+<option>Bracelets &amp; Bangles</option>
+<option>Rings &amp; Bands</option>
+<option>Necklaces &amp; Chokers</option>
+</select>
+<span class="material-symbols-outlined absolute right-2.5 top-2.5 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+<!-- Stock Health Filter Tabs -->
+<div class="flex items-center p-1 bg-surface-container-lowest rounded-lg">
+<button class="px-3 py-1.5 rounded font-label-md text-label-md bg-surface-container-high text-primary shadow-sm">All (1,842)</button>
+<button class="px-3 py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">In Stock</button>
+<button class="px-3 py-1.5 rounded font-label-md text-label-md text-secondary hover:text-secondary-fixed transition-colors flex items-center gap-1">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary"></span>
+            Low Stock (4)
+          </button>
+<button class="px-3 py-1.5 rounded font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors">Depleted (2)</button>
+</div>
+<!-- Density / Sorter -->
+<button class="p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface transition-colors" title="Weight Ledger Sort">
+<span class="material-symbols-outlined text-[20px]">swap_vert</span>
+</button>
+</div>
+</div>
+<!-- Comprehensive Jewelry Inventory Ledger Table -->
+<div class="rounded-xl bg-surface-container-low shadow-xl overflow-hidden flex flex-col">
+<!-- Table Header Status Bar -->
+<div class="px-space-lg py-space-sm bg-surface-container flex items-center justify-between text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<span class="font-tabular-data text-body-sm">6 active precious SKUs listed</span>
+<span class="font-body-sm text-outline">•</span>
+<span class="font-body-sm text-outline">Silver Spot: $28.40/oz reference index</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+<span class="font-label-md text-label-md text-primary uppercase">Vault Sync 14:02 IST</span>
+</div>
+</div>
+<!-- Ledger Table -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-lowest/60 text-primary-fixed-dim/80 font-label-md text-label-md tracking-wider uppercase">
+<th class="py-space-md px-space-lg font-semibold">Jewelry Piece &amp; Hallmark</th>
+<th class="py-space-md px-space-md font-semibold">SKU Identifier</th>
+<th class="py-space-md px-space-md font-semibold text-right">Net Weight</th>
+<th class="py-space-md px-space-md font-semibold text-right">Vault Stock</th>
+<th class="py-space-md px-space-md font-semibold text-right">Reorder Point</th>
+<th class="py-space-md px-space-md font-semibold text-center">Status</th>
+<th class="py-space-md px-space-md font-semibold">Last Atelier Dispatch</th>
+<th class="py-space-md px-space-lg font-semibold text-center">Adjust Stock</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container-highest/20 font-body-sm text-body-sm">
+<!-- Row 1: Heart Pendant -->
+<tr class="hover:bg-surface-container-high/40 transition-colors group">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-lg bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="A delicate 925 sterling silver heart-shaped pendant catching soft salon downlighting, highlighting brushed silver finish against dark charcoal velvet" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOfUWBuctdPKd3MR8FD7iZyezmBLL56ph6GDlBI33-NSiKKMkEmWkuj-ZYldAcNkXAdEUxPi6zaGuPeeiCNG0pPYXV26E4lsKpGsNBZhf7DURfdpl15ODXfd6dYiWSAO6yeTw6g52YhqFC5bIjeGEAQqRJofBSABObwomfpXZEX8Fw6hZpy8yYuqMXs3hEUcb14I3tivY6WW5T9mXHpVWlfEQeX9SeobTPUyu15DE"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">925 Silver Heart Pendant</span>
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary-fixed font-tabular-data">BIS 925</span>
+<span>Classic Romance Collection</span>
+</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                SRV-PND-102
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface">
+                4.80 g
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right">
+<span class="font-semibold text-on-surface text-body-md">42</span>
+<span class="text-on-surface-variant text-label-md"> units</span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface-variant">
+                10 units
+              </td>
+<td class="py-space-md px-space-md text-center">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                  In Stock
+                </span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                18 Oct, 2024
+              </td>
+<td class="py-space-md px-space-lg text-center">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest rounded-lg p-1">
+<button class="quick-decrement-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="925 Silver Heart Pendant" data-sku="SRV-PND-102" data-stock="42">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button class="open-modal-trigger px-2.5 py-0.5 rounded hover:bg-surface-container text-primary font-tabular-data text-label-md font-semibold" data-name="925 Silver Heart Pendant" data-sku="SRV-PND-102" data-stock="42" data-weight="4.80 g">
+                    Adjust
+                  </button>
+<button class="quick-increment-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="925 Silver Heart Pendant" data-sku="SRV-PND-102" data-stock="42">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Pearl Earrings -->
+<tr class="hover:bg-surface-container-high/40 transition-colors group bg-surface-container-lowest/20">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-lg bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Exquisite sterling silver drop earrings with cultured freshwater pearls glowing subtly against deep obsidian background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDujwoC5Ra203Zv3wU5mMatXqxmZGuuPi6kuGLItZ0tZhQYcNkiUTN0o2t4rWX9KgP3e4RnKN-DERw07j8RVRp9fT1xTDj8HJ5JcsHMEsyBncVds0oMn23emZvjS0M17zqAh-syarx9u4Knkip2d2sUWlKY5pnarVRRntiY58worjXk8AmiYCtZw_9MeSuo_Efj1DciN43yrnB0pZ2KvjDLCVGmsZbtedYKfeXGHKI"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">Sterling Silver Pearl Earrings</span>
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary-fixed font-tabular-data">BIS 925</span>
+<span>Lustre Pearls</span>
+</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                SRV-ERR-089
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface">
+                4.60 g
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right">
+<span class="font-semibold text-on-surface text-body-md">18</span>
+<span class="text-on-surface-variant text-label-md"> units</span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface-variant">
+                8 units
+              </td>
+<td class="py-space-md px-space-md text-center">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                  In Stock
+                </span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                22 Oct, 2024
+              </td>
+<td class="py-space-md px-space-lg text-center">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest rounded-lg p-1">
+<button class="quick-decrement-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Sterling Silver Pearl Earrings" data-sku="SRV-ERR-089" data-stock="18">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button class="open-modal-trigger px-2.5 py-0.5 rounded hover:bg-surface-container text-primary font-tabular-data text-label-md font-semibold" data-name="Sterling Silver Pearl Earrings" data-sku="SRV-ERR-089" data-stock="18" data-weight="4.60 g">
+                    Adjust
+                  </button>
+<button class="quick-increment-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Sterling Silver Pearl Earrings" data-sku="SRV-ERR-089" data-stock="18">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Tennis Bracelet (Low Stock Warning Banner) -->
+<tr class="hover:bg-secondary-container/20 transition-colors group bg-secondary-container/10">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-lg bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Detailed macro of a luxurious 925 silver tennis bracelet with prong-set cubic zirconia gemstones shimmering over reflective black stone" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDf6G7qI0-FKObzRLhIpn5rHsMAN1CHrr-8xX_CWWIj5F3NsD6BU6rUpkX9xv9UBEWmXFfLgHkNJz4fDhN7tevdxIkRc5LvjHqO30HWpCHS-Yh_hxAtN3Wf7bDN7SlzheYgvJ7CPF3lNXvg1hmauxrphPwUZxp8iVaWmJJ_phFkJQzon5lueRwApwMqCL-IrmjIEymUWTH4xOG2BEpyl5FQcoIzek0j3SU99FEDZAs"/>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-md text-title-md text-on-surface truncate group-hover:text-secondary-fixed transition-colors">Classic Silver Tennis Bracelet</span>
+<span class="px-2 py-0.5 rounded bg-secondary-container text-secondary font-label-md text-[10px] uppercase font-bold tracking-wider">Replenish Urgent</span>
+</div>
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary-fixed font-tabular-data">BIS 925</span>
+<span>Pavé Atelier Series</span>
+</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                SRV-BRC-014
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface font-semibold">
+                11.20 g
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right">
+<span class="font-bold text-secondary text-title-md">3</span>
+<span class="text-secondary/70 text-label-md"> units left</span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-secondary/80">
+                15 units
+              </td>
+<td class="py-space-md px-space-md text-center">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-secondary-container/50 text-secondary font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-secondary animate-pulse"></span>
+                  Low Stock
+                </span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                04 Oct, 2024
+              </td>
+<td class="py-space-md px-space-lg text-center">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest rounded-lg p-1">
+<button class="quick-decrement-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Classic Silver Tennis Bracelet" data-sku="SRV-BRC-014" data-stock="3">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button class="open-modal-trigger px-2.5 py-0.5 rounded hover:bg-surface-container text-secondary font-tabular-data text-label-md font-bold" data-name="Classic Silver Tennis Bracelet" data-sku="SRV-BRC-014" data-stock="3" data-weight="11.20 g">
+                    Restock
+                  </button>
+<button class="quick-increment-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Classic Silver Tennis Bracelet" data-sku="SRV-BRC-014" data-stock="3">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Minimal Band Ring -->
+<tr class="hover:bg-surface-container-high/40 transition-colors group">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-lg bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Sleek geometric minimalist sterling silver band ring displayed on raw slate stone under dramatic side lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAFGFx1bHAt6e1zKF2YFQc1dhpsJAcnYLbKiAuBbh-QPYybgGnrlBZA-4QHz5Pgr0rpvZG0DFJzmIRBu44Z5sTG-QrqnEQ_nub0-qusmywLFRNVRhWDjV-UxPNuAF2aY99blA1GAS7WGJ1XlGnBMKuob-rq7_ZWTSbhgx8K7nQteVVixOcx2UpfLBuzhiS1CDBrpkqR_jL7bbJgMKXJ_NgvxAHp8RnSLPeg8pB2FOQ"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">Minimal Silver Band Ring</span>
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary-fixed font-tabular-data">BIS 925</span>
+<span>Pure Forms Unisex</span>
+</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                SRV-RNG-003
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface">
+                2.90 g
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right">
+<span class="font-semibold text-on-surface text-body-md">65</span>
+<span class="text-on-surface-variant text-label-md"> units</span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface-variant">
+                20 units
+              </td>
+<td class="py-space-md px-space-md text-center">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                  In Stock
+                </span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                26 Oct, 2024
+              </td>
+<td class="py-space-md px-space-lg text-center">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest rounded-lg p-1">
+<button class="quick-decrement-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Minimal Silver Band Ring" data-sku="SRV-RNG-003" data-stock="65">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button class="open-modal-trigger px-2.5 py-0.5 rounded hover:bg-surface-container text-primary font-tabular-data text-label-md font-semibold" data-name="Minimal Silver Band Ring" data-sku="SRV-RNG-003" data-stock="65" data-weight="2.90 g">
+                    Adjust
+                  </button>
+<button class="quick-increment-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Minimal Silver Band Ring" data-sku="SRV-RNG-003" data-stock="65">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Filigree Necklace -->
+<tr class="hover:bg-surface-container-high/40 transition-colors group bg-surface-container-lowest/20">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-lg bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Traditional handcrafted Indian silver filigree statement necklace laid gracefully on dark burgundy silk fabric" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBTo2E6EPXjJx7ycYXqsyMaHTDE8XHaWeGrB-ipCRxcVzhF3wvnniFouYd9huRNW8XNHpfFjlMsgxoDyxSpBubxE59-7cgUFf0JP-Yo7t1gYVIyWB7YMxfWxfZrA3ZoHHAv3PQ6mUxicAjOxGoVIdSn0rSPJlRn25kh_l_4JsbiNb0vVxHg35Bvfpmk-t_xuKUszF5FQcAsDnKlteDPFJnQ83qWurr-DV3i99FqnX8"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface truncate group-hover:text-primary transition-colors">Floral Filigree Silver Necklace</span>
+<span class="font-label-md text-label-md text-on-surface-variant flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-tertiary-fixed font-tabular-data">BIS 925</span>
+<span>Heritage Curation</span>
+</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                SRV-NCK-031
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface font-semibold">
+                18.50 g
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right">
+<span class="font-semibold text-on-surface text-body-md">12</span>
+<span class="text-on-surface-variant text-label-md"> units</span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface-variant">
+                5 units
+              </td>
+<td class="py-space-md px-space-md text-center">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-high text-primary font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-primary"></span>
+                  In Stock
+                </span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                12 Oct, 2024
+              </td>
+<td class="py-space-md px-space-lg text-center">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest rounded-lg p-1">
+<button class="quick-decrement-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Floral Filigree Silver Necklace" data-sku="SRV-NCK-031" data-stock="12">
+<span class="material-symbols-outlined text-[16px]">remove</span>
+</button>
+<button class="open-modal-trigger px-2.5 py-0.5 rounded hover:bg-surface-container text-primary font-tabular-data text-label-md font-semibold" data-name="Floral Filigree Silver Necklace" data-sku="SRV-NCK-031" data-stock="12" data-weight="18.50 g">
+                    Adjust
+                  </button>
+<button class="quick-increment-btn p-1 rounded hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface" data-name="Floral Filigree Silver Necklace" data-sku="SRV-NCK-031" data-stock="12">
+<span class="material-symbols-outlined text-[16px]">add</span>
+</button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Solitaire CZ Ring (Out of Stock / Depleted) -->
+<tr class="hover:bg-surface-container-high/40 transition-colors group opacity-85">
+<td class="py-space-md px-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="relative w-12 h-12 rounded-lg bg-surface-container-lowest overflow-hidden shrink-0 shadow-sm filter grayscale contrast-125">
+<img class="w-full h-full object-cover" data-alt="Solitaire cubic zirconia ring set in clean 925 sterling silver against dark textured charcoal backdrop" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBhwc4Zk8l0RBwEOn8aEfihK9cfg7K-S9-3QAq6uAD0_QAHgC_3jPAyMEvyRPjcdB9PoiDDWmhIbZ-ER50xuIqKD6ns1R_HPavTIKDdgyiaO59D20mKx4VMO_WN41RQvTgwkGMGbjwEzjNQpFw9JmMhTAhRxKyf1ZQxlG6R8LEHNOerI0Is81j4DJuM_rTdDyQ6QI7jMoT6dQZAGs0lP4cpxIjLN1rAIILayDDe9kM"/>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-md text-title-md text-on-surface-variant truncate line-through group-hover:text-on-surface transition-colors">Solitaire CZ Silver Ring</span>
+<span class="font-label-md text-label-md text-on-surface-variant/70 flex items-center gap-1.5 mt-0.5">
+<span class="px-1.5 py-0.5 rounded bg-surface-container text-on-surface-variant font-tabular-data">BIS 925</span>
+<span>Bridal Solitaires</span>
+</span>
+</div>
+</div>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-outline">
+                SRV-RNG-088
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface-variant">
+                3.10 g
+              </td>
+<td class="py-space-md px-space-md font-tabular-data text-right">
+<span class="font-bold text-error text-title-md">0</span>
+<span class="text-error/70 text-label-md"> units</span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-right text-on-surface-variant">
+                12 units
+              </td>
+<td class="py-space-md px-space-md text-center">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-error-container/30 text-error font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-error"></span>
+                  Out of Stock
+                </span>
+</td>
+<td class="py-space-md px-space-md font-tabular-data text-on-surface-variant">
+                28 Sep, 2024
+              </td>
+<td class="py-space-md px-space-lg text-center">
+<div class="inline-flex items-center gap-1 bg-surface-container-lowest rounded-lg p-1">
+<button class="px-2.5 py-1 rounded bg-secondary-container hover:bg-secondary-container/80 text-secondary font-tabular-data text-label-md font-semibold open-modal-trigger flex items-center gap-1" data-name="Solitaire CZ Silver Ring" data-sku="SRV-RNG-088" data-stock="0" data-weight="3.10 g">
+<span class="material-symbols-outlined text-[14px]">bolt</span>
+                    Quick Restock
+                  </button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Ledger Footer & Batch Action Bar -->
+<div class="p-space-md bg-surface-container-lowest/80 flex flex-col sm:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md text-on-surface-variant font-label-md text-label-md">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">format_image_left</span>
+            BIS Master Vault Certified
+          </span>
+<span>Cumulative Net Weight: <strong class="text-on-surface font-tabular-data">7,840.40 grams</strong></span>
+</div>
+<div class="flex items-center gap-space-xs font-tabular-data text-body-sm text-on-surface-variant">
+<button class="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-container text-on-surface disabled:opacity-40" disabled="">← Prev</button>
+<span class="px-3 py-1 rounded bg-primary text-on-primary font-semibold">1</span>
+<button class="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-container text-on-surface">2</button>
+<button class="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-container text-on-surface">3</button>
+<button class="px-3 py-1 rounded bg-surface-container-high hover:bg-surface-container text-on-surface">Next →</button>
+</div>
+</div>
+</div>
+<!-- Atelier Casting & Melt Audit Summary (Asymmetric Info Tile) -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter">
+<!-- Silver Inflow Spark -->
+<div class="p-space-lg rounded-xl bg-surface-container-low shadow-xl flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Atelier Ingot Receipt</span>
+<span class="material-symbols-outlined text-primary text-[20px]">precision_manufacturing</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant my-space-sm">
+          Next hallmarking casting run scheduled for dispatch to Jaipur Hallmarking Centre.
+        </p>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between font-tabular-data">
+<span class="text-body-sm text-on-surface-variant">Batch Ref: #BIS-925-JP44</span>
+<span class="text-label-lg text-primary font-bold">1,250.0g Ingot</span>
+</div>
+</div>
+<!-- Melting & Scrap Return -->
+<div class="p-space-lg rounded-xl bg-surface-container-low shadow-xl flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Quality Reject / Melt Bin</span>
+<span class="material-symbols-outlined text-secondary text-[20px]">local_fire_department</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant my-space-sm">
+          Damaged patron returns and finishing trimming safely quarantined for secondary refining.
+        </p>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between font-tabular-data">
+<span class="text-body-sm text-on-surface-variant">Hold Quantity: 7 pcs</span>
+<span class="text-label-lg text-secondary font-bold">48.20g Scrap</span>
+</div>
+</div>
+<!-- Live Vault Guard Status -->
+<div class="p-space-lg rounded-xl bg-surface-container-low shadow-xl flex flex-col justify-between">
+<div class="flex items-center justify-between">
+<span class="font-title-md text-title-md text-on-surface">Physical Vault Reconciliation</span>
+<span class="material-symbols-outlined text-tertiary-fixed text-[20px]">lock_clock</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant my-space-sm">
+          Daily weight discrepancy: <strong>0.00g</strong>. Both physical safe and digital ledger perfectly matched.
+        </p>
+<div class="p-space-sm rounded-lg bg-surface-container flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Audit Log Signed By</span>
+<span class="font-title-md text-body-sm text-primary font-semibold">Riddhi S. (Director)</span>
+</div>
+</div>
+</div>
+</div>
+<!-- SLIDE-OVER MODAL: Adjust Stock Quantity -->
+<div class="fixed inset-0 z-50 hidden transition-opacity duration-300" id="stock-modal">
+<!-- Backdrop Velvet Scrim -->
+<div class="absolute inset-0 bg-surface-container-lowest/80 backdrop-blur-md" id="modal-backdrop"></div>
+<!-- Slide-over Drawer / Card Container -->
+<div class="fixed inset-y-0 right-0 max-w-full flex pl-10">
+<div class="w-screen max-w-md bg-surface-container-low shadow-2xl flex flex-col justify-between transform transition-transform duration-300 translate-x-0 relative">
+<div class="absolute top-0 left-0 bottom-0 w-1 bg-gradient-to-b from-primary via-primary-container to-secondary-container"></div>
+<!-- Drawer Header -->
+<div class="p-space-lg bg-surface-container flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md uppercase tracking-widest text-primary">Vault Inventory Protocol</span>
+<h2 class="font-headline-md text-headline-md text-on-surface mt-0.5">Adjust Stock Quantity</h2>
+</div>
+<button class="p-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant hover:text-on-surface transition-colors" id="close-modal-btn" title="Close drawer">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Drawer Content Form -->
+<div class="p-space-lg flex-1 overflow-y-auto flex flex-col gap-space-lg">
+<!-- Active Jewelry Piece Details Card -->
+<div class="p-space-md rounded-xl bg-surface-container flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md uppercase text-on-surface-variant tracking-wider">Target Specimen</span>
+<span class="font-tabular-data text-label-md text-primary bg-primary/10 px-2 py-0.5 rounded" id="modal-item-sku">SRV-BRC-014</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-lg text-title-lg text-on-surface" id="modal-item-name">Classic Silver Tennis Bracelet</span>
+<span class="font-tabular-data text-body-sm text-on-surface-variant mt-0.5" id="modal-item-weight">Net Ag: 11.20 g • BIS 925 Hallmark</span>
+</div>
+<div class="mt-2 pt-2 border-t border-surface-container-highest/30 flex items-center justify-between">
+<span class="font-body-sm text-on-surface-variant">Current Vault Stock:</span>
+<span class="font-tabular-data text-title-md font-bold text-primary" id="modal-item-current-stock">3 units</span>
+</div>
+</div>
+<!-- Adjustment Action Type -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface">Adjustment Type</label>
+<div class="grid grid-cols-1 gap-2">
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container hover:bg-surface-container-high cursor-pointer transition-colors">
+<input checked="" class="accent-primary h-4 w-4" name="adj-type" type="radio" value="restock"/>
+<div class="flex flex-col">
+<span class="font-title-md text-body-md text-on-surface font-semibold">Atelier Inward / Restock</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Add new pieces received from master silversmith</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container hover:bg-surface-container-high cursor-pointer transition-colors">
+<input class="accent-primary h-4 w-4" name="adj-type" type="radio" value="damaged"/>
+<div class="flex flex-col">
+<span class="font-title-md text-body-md text-secondary font-semibold">Mark Damaged / Melt Crucible</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Deduct defect pieces and route to refining balance</span>
+</div>
+</label>
+<label class="flex items-center gap-3 p-3 rounded-lg bg-surface-container hover:bg-surface-container-high cursor-pointer transition-colors">
+<input class="accent-primary h-4 w-4" name="adj-type" type="radio" value="return"/>
+<div class="flex flex-col">
+<span class="font-title-md text-body-md text-on-surface font-semibold">Return to Atelier for Rework</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Temporary dispatch for stone tightening or polish</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Quantity Stepper -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-label-lg text-label-lg text-on-surface">Adjustment Quantity</label>
+<span class="font-label-md text-label-md text-on-surface-variant">Delta units</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="w-12 h-12 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" id="modal-qty-minus" type="button">
+<span class="material-symbols-outlined text-[20px]">remove</span>
+</button>
+<input class="flex-1 bg-surface-container-lowest text-center text-title-lg font-tabular-data text-on-surface py-2.5 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="modal-qty-input" min="1" type="number" value="10"/>
+<button class="w-12 h-12 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface flex items-center justify-center transition-colors" id="modal-qty-plus" type="button">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</button>
+</div>
+</div>
+<!-- Audit Reason / Note Input -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-lg text-label-lg text-on-surface">Reason &amp; Hallmarking Batch Ref</label>
+<textarea class="w-full bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-sm text-body-sm p-3 rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" id="modal-notes" placeholder="e.g., Inward consignment from Jaipur Atelier batch #JP-925-88A. Checked for laser hallmark." rows="3"></textarea>
+</div>
+<!-- Live Projected Balance Preview -->
+<div class="p-space-md rounded-lg bg-surface-container-lowest flex items-center justify-between">
+<span class="font-body-sm text-on-surface-variant">New Vault Stock will be:</span>
+<span class="font-tabular-data text-title-lg font-bold text-primary" id="modal-projected-stock">13 units</span>
+</div>
+</div>
+<!-- Drawer Footer Actions -->
+<div class="p-space-lg bg-surface-container flex items-center gap-space-sm">
+<button class="flex-1 py-space-sm rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface font-label-lg text-label-lg transition-all text-center" id="modal-cancel-btn" type="button">
+            Cancel
+          </button>
+<button class="flex-1 py-space-sm rounded-lg bg-primary hover:bg-primary-fixed text-on-primary font-label-lg text-label-lg transition-all text-center shadow-lg font-bold" id="modal-save-btn" type="button">
+            Commit Changes
+          </button>
+</div>
+</div>
+</div>
+</div>
+<!-- Toast Notification Feedback -->
+<div class="fixed bottom-6 right-6 z-50 hidden bg-surface-container-high text-on-surface p-space-md rounded-xl shadow-2xl flex items-center gap-space-sm max-w-md" id="vault-toast">
+<span class="material-symbols-outlined text-primary text-[24px]">verified</span>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-primary">Ledger Updated</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant" id="toast-message">Stock adjustment recorded and logged in hallmarking ledger.</span>
+</div>
+</div>
+</div>
+<script>
+  (function initInventoryVault() {
+    const modal = document.getElementById('stock-modal');
+    const backdrop = document.getElementById('modal-backdrop');
+    const closeBtn = document.getElementById('close-modal-btn');
+    const cancelBtn = document.getElementById('modal-cancel-btn');
+    const saveBtn = document.getElementById('modal-save-btn');
+    const auditBtn = document.getElementById('open-audit-drawer');
+
+    const modalItemName = document.getElementById('modal-item-name');
+    const modalItemSku = document.getElementById('modal-item-sku');
+    const modalItemStock = document.getElementById('modal-item-current-stock');
+    const modalItemWeight = document.getElementById('modal-item-weight');
+    const modalQtyInput = document.getElementById('modal-qty-input');
+    const modalProjectedStock = document.getElementById('modal-projected-stock');
+    const toast = document.getElementById('vault-toast');
+    const toastMessage = document.getElementById('toast-message');
+
+    let currentStockNum = 3;
+
+    function openModalWithItem(name, sku, stock, weight) {
+      modalItemName.textContent = name || 'Classic Silver Tennis Bracelet';
+      modalItemSku.textContent = sku || 'SRV-BRC-014';
+      currentStockNum = parseInt(stock, 10) || 0;
+      modalItemStock.textContent = currentStockNum + ' units';
+      if (weight) modalItemWeight.textContent = 'Net Ag: ' + weight + ' • BIS 925 Hallmark';
+      modalQtyInput.value = 5;
+      updateProjected();
+      modal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      modal.classList.add('hidden');
+    }
+
+    function updateProjected() {
+      const delta = parseInt(modalQtyInput.value, 10) || 0;
+      const type = document.querySelector('input[name="adj-type"]:checked')?.value || 'restock';
+      let projected = currentStockNum;
+      if (type === 'restock') {
+        projected += delta;
+      } else {
+        projected = Math.max(0, projected - delta);
+      }
+      modalProjectedStock.textContent = projected + ' units';
+    }
+
+    // Attach row open handlers
+    document.querySelectorAll('.open-modal-trigger').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const target = e.currentTarget;
+        openModalWithItem(
+          target.getAttribute('data-name'),
+          target.getAttribute('data-sku'),
+          target.getAttribute('data-stock'),
+          target.getAttribute('data-weight')
+        );
+      });
+    });
+
+    // Top Manual Adjustment Button
+    if (auditBtn) {
+      auditBtn.addEventListener('click', () => {
+        openModalWithItem('Bulk Vault Recalibration', 'ALL-VAULT-BATCH', '1842', '7.84 kg');
+      });
+    }
+
+    // Stepper bindings
+    document.getElementById('modal-qty-minus')?.addEventListener('click', () => {
+      const val = parseInt(modalQtyInput.value, 10) || 1;
+      if (val > 1) {
+        modalQtyInput.value = val - 1;
+        updateProjected();
+      }
+    });
+
+    document.getElementById('modal-qty-plus')?.addEventListener('click', () => {
+      const val = parseInt(modalQtyInput.value, 10) || 0;
+      modalQtyInput.value = val + 1;
+      updateProjected();
+    });
+
+    modalQtyInput?.addEventListener('input', updateProjected);
+    document.querySelectorAll('input[name="adj-type"]').forEach(r => r.addEventListener('change', updateProjected));
+
+    // Modal Close
+    backdrop?.addEventListener('click', closeModal);
+    closeBtn?.addEventListener('click', closeModal);
+    cancelBtn?.addEventListener('click', closeModal);
+
+    // Save and Toast
+    saveBtn?.addEventListener('click', () => {
+      closeModal();
+      if (toast) {
+        toastMessage.textContent = 'Vault ledger synchronized for ' + modalItemSku.textContent + ' (' + modalProjectedStock.textContent + ').';
+        toast.classList.remove('hidden');
+        setTimeout(() => {
+          toast.classList.add('hidden');
+        }, 4000);
+      }
+    });
+
+    // Quick Increment / Decrement
+    document.querySelectorAll('.quick-increment-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const sku = e.currentTarget.getAttribute('data-sku');
+        if (toast) {
+          toastMessage.textContent = '+1 unit credited to ' + sku + ' reserve.';
+          toast.classList.remove('hidden');
+          setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+      });
+    });
+
+    document.querySelectorAll('.quick-decrement-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const sku = e.currentTarget.getAttribute('data-sku');
+        if (toast) {
+          toastMessage.textContent = '-1 unit debited from ' + sku + ' reserve.';
+          toast.classList.remove('hidden');
+          setTimeout(() => toast.classList.add('hidden'), 2500);
+        }
+      });
+    });
+  })();
+</script></main></div></body></html>

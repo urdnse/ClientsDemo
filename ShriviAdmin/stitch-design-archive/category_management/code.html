@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+
+<html class="dark" lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&amp;family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-background": "#eae1dc", "secondary-container": "#703346", "surface-dim": "#161310", "on-primary-container": "#513b09", "surface": "#161310", "on-secondary-fixed-variant": "#703346", "primary-container": "#c6a66b", "primary": "#e4c284", "surface-container-high": "#2d2926", "on-surface": "#eae1dc", "outline": "#998f81", "surface-container-low": "#1f1b18", "primary-fixed-dim": "#e4c284", "on-secondary-fixed": "#3a071b", "secondary-fixed-dim": "#ffb1c5", "surface-bright": "#3d3835", "inverse-primary": "#745a27", "on-secondary-container": "#ef9eb4", "error": "#ffb4ab", "inverse-surface": "#eae1dc", "surface-container-highest": "#383431", "inverse-on-surface": "#34302c", "primary-fixed": "#ffdea5", "on-tertiary": "#343027", "on-tertiary-fixed-variant": "#4b463d", "surface-variant": "#383431", "surface-container": "#231f1c", "on-primary-fixed-variant": "#5a4311", "error-container": "#93000a", "secondary-fixed": "#ffd9e1", "on-primary-fixed": "#261900", "secondary": "#ffb1c5", "on-surface-variant": "#d0c5b5", "surface-container-lowest": "#110e0b", "on-tertiary-container": "#433f35", "on-error-container": "#ffdad6", "on-tertiary-fixed": "#1e1b13", "tertiary": "#cdc6b9", "on-primary": "#412d00", "tertiary-fixed-dim": "#cdc6b9", "tertiary-container": "#b1aa9e", "tertiary-fixed": "#e9e1d5", "on-error": "#690005", "on-secondary": "#541d30", "outline-variant": "#4d463a", "surface-tint": "#e4c284", "background": "#161310" }, "borderRadius": { "DEFAULT": "0.125rem", "lg": "0.25rem", "xl": "0.5rem", "full": "0.75rem" }, "spacing": { "space-xl": "2.5rem", "margin-mobile": "1rem", "gutter-sm": "1rem", "space-lg": "1.5rem", "space-sm": "0.5rem", "space-md": "1rem", "space-xs": "0.25rem", "margin": "2.5rem", "gutter": "1.5rem" }, "fontFamily": { "label-lg": [ "Plus Jakarta Sans" ], "tabular-data": [ "JetBrains Mono" ], "headline-lg": [ "Playfair Display" ], "headline-md": [ "Playfair Display" ], "body-lg": [ "Plus Jakarta Sans" ], "display-lg": [ "Playfair Display" ], "label-md": [ "Plus Jakarta Sans" ], "display-lg-mobile": [ "Playfair Display" ], "body-md": [ "Plus Jakarta Sans" ], "headline-xl-mobile": [ "Playfair Display" ], "body-sm": [ "Plus Jakarta Sans" ], "title-lg": [ "Plus Jakarta Sans" ], "headline-xl": [ "Playfair Display" ], "title-md": [ "Plus Jakarta Sans" ] }, "fontSize": { "label-lg": [ "13px", { "lineHeight": "18px", "letterSpacing": "0.04em", "fontWeight": "600" } ], "tabular-data": [ "13px", { "lineHeight": "18px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "headline-lg": [ "28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "500" } ], "headline-md": [ "22px", { "lineHeight": "30px", "letterSpacing": "0em", "fontWeight": "500" } ], "body-lg": [ "16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "400" } ], "display-lg": [ "48px", { "lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "600" } ], "label-md": [ "11px", { "lineHeight": "16px", "letterSpacing": "0.06em", "fontWeight": "600" } ], "display-lg-mobile": [ "32px", { "lineHeight": "40px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "body-md": [ "14px", { "lineHeight": "20px", "letterSpacing": "0.01em", "fontWeight": "400" } ], "headline-xl-mobile": [ "26px", { "lineHeight": "34px", "letterSpacing": "0em", "fontWeight": "600" } ], "body-sm": [ "12px", { "lineHeight": "18px", "letterSpacing": "0.02em", "fontWeight": "400" } ], "title-lg": [ "18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "headline-xl": [ "36px", { "lineHeight": "44px", "letterSpacing": "-0.01em", "fontWeight": "600" } ], "title-md": [ "16px", { "lineHeight": "24px", "letterSpacing": "0em", "fontWeight": "600" } ] } } } };</script></head><body class="bg-background font-body-md text-on-surface antialiased selection:bg-primary selection:text-on-primary"><aside class="fixed left-0 top-0 h-screen w-72 bg-secondary-container z-50 flex flex-col justify-between overflow-y-auto shadow-[4px_0_24px_rgba(0,0,0,0.4)]"><div class="flex flex-col"><div class="p-space-lg flex flex-col gap-space-xs"><div class="flex items-center gap-space-md"><img alt="SHRIVI Brand Logo" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/ALJJyrAUhR3DRBCrxu_0hwqqXa4FYzVHKuQGXnYXU7ZsnN-G2HG8Zaxl1xpyj55_WPuw2VNlDfBL5Oa9zNS4azZivdZkwZ2z_SiX2SQULi7wzMWia2BDDR_mG7Sq-cUxbTwYWH0xFRxR_80TGoxHs8j3vKLqPKVmaHtkBLEQDjNxyMFsu4JDYp3mNWYjiNm_-7BN_Usrjw5p-dFnSYf2j-RsnU5DaUcx6qhNJkyitP9iSFn2"/><div class="flex flex-col"><span class="font-headline-md text-headline-md text-primary tracking-wide leading-none">SHRIVI</span><span class="font-label-md text-label-md text-on-secondary-container tracking-wider uppercase mt-1">Riddhi Jewellers</span></div></div><div class="mt-space-sm pt-space-xs"><span class="font-label-md text-label-md uppercase tracking-widest text-primary-fixed-dim/70">Store Management</span></div></div><nav class="flex flex-col gap-1 px-space-md" data-active-classes="bg-primary text-on-primary font-bold shadow-[0_0_16px_rgba(198,166,107,0.3)]"><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="dashboard-overview" href="#">Dashboard Overview</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="product-management" href="#">Product Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="add-product" href="#">Add Product</a><a aria-current="page" class="group flex items-center px-space-md py-space-sm rounded-lg transition-all bg-primary text-on-primary font-bold shadow-[0_0_16px_rgba(198,166,107,0.3)]" data-path="category-management" href="#">Category Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="inventory-management" href="#">Inventory Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="order-management" href="#">Order Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="customer-management" href="#">Customer Management</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="payments" href="#">Payments</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="coupons-offers" href="#">Coupons &amp; Offers</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="shipping" href="#">Shipping</a><a class="group flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high/60 hover:text-on-surface transition-all font-body-md text-body-md" data-path="store-settings" href="#">Store Settings</a></nav></div><div class="p-space-md flex flex-col gap-space-sm bg-surface-container-lowest/40 backdrop-blur-md"><div class="flex items-center gap-space-sm px-space-sm py-space-xs rounded bg-surface-container-low/70"><span class="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span><span class="font-label-md text-label-md text-on-surface-variant tracking-wide uppercase">Live Store • Sync Active</span></div><div class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container"><div class="flex items-center gap-space-sm min-w-0"><img alt="Profile" class="w-8 h-8 rounded-full object-cover shrink-0" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU"/><div class="flex flex-col truncate"><span class="font-title-md text-title-md text-on-surface truncate">Riddhi Sharma</span><span class="font-label-md text-label-md text-primary truncate">Store Director</span></div></div><a class="text-on-surface-variant hover:text-primary transition-colors shrink-0 p-1 flex items-center justify-center" data-path="admin-login" href="#" title="Sign out"><span class="material-symbols-outlined text-[20px]">logout</span></a></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 shadow-[0_1px_12px_rgba(0,0,0,0.15)]"><div class="h-16 w-full px-space-xl flex items-center justify-between gap-space-md"><div class="flex items-center gap-space-md min-w-0"><div class="flex items-center gap-space-xs font-body-sm text-body-sm text-on-surface-variant"><span class="text-on-surface-variant/80">SHRIVI Admin</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-primary font-semibold">Salon Overview</span></div><div class="hidden lg:flex items-center gap-2 px-space-sm py-0.5 rounded-full bg-surface-container-high"><span class="h-1.5 w-1.5 rounded-full bg-emerald-400 animate-ping"></span><span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">925 Store Online</span></div></div><div class="flex items-center gap-space-md shrink-0"><div class="relative hidden md:block w-72"><span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">search</span><input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-14 py-space-xs rounded-lg focus:outline-none focus:ring-1 focus:ring-primary shadow-inner" placeholder="Search orders, SKUs, patrons..." type="text"/><span class="absolute right-2.5 top-2 font-tabular-data text-[10px] text-outline bg-surface-container-highest px-1.5 py-0.5 rounded">⌘K</span></div><a class="hidden sm:flex items-center gap-1.5 px-space-sm py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary hover:text-primary-fixed font-label-md text-label-md transition-all shadow-sm" href="#" target="_blank"><span class="material-symbols-outlined text-[16px]">open_in_new</span><span>View Live Store</span></a><button aria-label="Notifications" class="relative p-space-xs text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-secondary-fixed-dim ring-2 ring-surface"></span></button><div class="flex items-center pl-space-xs"><img alt="Profile" class="w-8 h-8 rounded-full object-cover ring-1 ring-primary/40" src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5N7InwTfzCycEvrr0vxClcskmrHoYjPbUlNyGDy9701Fhs0FZfEZH_VZaQcARNEbIOYU9mlXmGEq296Ti0brX8imZsJai6U-UsZb4EeCnHZIyFwEqNhOBKHTnXmSaib64LSj-duqvtiMhKnaT7YGuFmRLtDShCHRf5F5IhVzmjtWQPvq_nXDeODuq-GxHQ5XcVffiyqHdcJJtG6JP9Dcptn4tz2dWqBh3GXiE5nU"/></div></div></div></header><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<!-- Atmospheric Ambient Glows -->
+<div class="relative w-full px-space-xl py-space-lg overflow-hidden">
+<div class="pointer-events-none absolute -top-40 -left-20 w-96 h-96 rounded-full bg-secondary-container/20 blur-[120px]"></div>
+<div class="pointer-events-none absolute top-1/3 -right-20 w-[420px] h-[420px] rounded-full bg-primary/10 blur-[140px]"></div>
+<!-- Editorial Header Section -->
+<div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-space-lg pb-space-lg">
+<div class="flex flex-col gap-space-xs max-w-2xl">
+<div class="flex items-center gap-2">
+<span class="font-tabular-data text-label-md text-primary uppercase tracking-[0.2em]">Haute Joaillerie Taxonomy</span>
+<span class="h-1 w-1 rounded-full bg-primary/60"></span>
+<span class="font-label-md text-label-md text-on-surface-variant">Atelier Release 4.2</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Categories</h1>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+          Curate luxury 925 sterling silver collections, visual taxonomy and showcase tiers.
+        </p>
+</div>
+<!-- Action Toolbar -->
+<div class="flex items-center gap-space-sm flex-wrap shrink-0">
+<div class="relative w-64">
+<span class="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">search</span>
+<input class="w-full bg-surface-container-low text-on-surface placeholder:text-outline font-body-sm text-body-sm pl-9 pr-4 py-2 rounded-lg focus:outline-none focus:bg-surface-container-high transition-colors shadow-inner" placeholder="Search salon collections..." type="text"/>
+</div>
+<!-- Filter Segment -->
+<div class="inline-flex p-1 bg-surface-container-low rounded-lg shadow-inner">
+<button class="px-space-md py-1.5 rounded text-on-primary bg-primary text-label-md font-label-md transition-all shadow-sm">
+            All (12)
+          </button>
+<button class="px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface text-label-md font-label-md transition-colors">
+            Active (10)
+          </button>
+<button class="px-space-md py-1.5 rounded text-on-surface-variant hover:text-on-surface text-label-md font-label-md transition-colors">
+            Draft (2)
+          </button>
+</div>
+<!-- Add Category CTA -->
+<button class="flex items-center gap-2 px-space-lg py-2.5 bg-primary text-on-primary rounded-lg font-label-lg text-label-lg tracking-wider uppercase transition-transform hover:-translate-y-0.5 active:translate-y-0 shadow-[0_4px_20px_rgba(198,166,107,0.25)]" id="openModalBtn" type="button">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+<span>Add New Category</span>
+</button>
+</div>
+</div>
+<!-- Category Summary KPI Bar -->
+<div class="grid grid-cols-2 lg:grid-cols-4 gap-space-md my-space-md relative z-10">
+<div class="p-space-lg rounded-xl bg-surface-container-low/70 backdrop-blur-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary/30 to-transparent"></div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md uppercase tracking-wider">Total Categories</span>
+<span class="material-symbols-outlined text-primary text-[20px]">category</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-space-md">
+<span class="font-tabular-data text-[32px] leading-tight font-semibold text-on-surface">12</span>
+<span class="font-body-sm text-body-sm text-primary flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[14px]">arrow_upward</span>
+            +2 this season
+          </span>
+</div>
+</div>
+<div class="p-space-lg rounded-xl bg-surface-container-low/70 backdrop-blur-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-emerald-400/40 to-transparent"></div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md uppercase tracking-wider">Active Galleries</span>
+<span class="material-symbols-outlined text-emerald-400 text-[20px]">verified</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-space-md">
+<span class="font-tabular-data text-[32px] leading-tight font-semibold text-on-surface">10</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Live in Salon Store</span>
+</div>
+</div>
+<div class="p-space-lg rounded-xl bg-surface-container-low/70 backdrop-blur-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-secondary-container/80 to-transparent"></div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md uppercase tracking-wider">In Curation / Draft</span>
+<span class="material-symbols-outlined text-secondary-fixed-dim text-[20px]">edit_note</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-space-md">
+<span class="font-tabular-data text-[32px] leading-tight font-semibold text-on-surface">02</span>
+<span class="font-body-sm text-body-sm text-secondary-fixed-dim">Solstice Preview</span>
+</div>
+</div>
+<div class="p-space-lg rounded-xl bg-surface-container-low/70 backdrop-blur-md flex flex-col justify-between shadow-sm relative overflow-hidden group">
+<div class="absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-primary/50 to-transparent"></div>
+<div class="flex items-center justify-between text-on-surface-variant">
+<span class="font-label-md text-label-md uppercase tracking-wider">Curated Pieces</span>
+<span class="material-symbols-outlined text-primary text-[20px]">diamond</span>
+</div>
+<div class="flex items-baseline gap-space-sm mt-space-md">
+<span class="font-tabular-data text-[32px] leading-tight font-semibold text-on-surface">248</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Assayed 925 Silver</span>
+</div>
+</div>
+</div>
+<!-- Luxury Category Showcase Mosaic Grid -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-lg my-space-lg relative z-10">
+<!-- Card 1: Rings -->
+<div class="group relative flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_16px_40px_rgba(198,166,107,0.15)]">
+<!-- Visual Media Anchor -->
+<div class="relative h-56 w-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Editorial close-up of sculpted 925 sterling silver rings and diamond solitaires set against dark crushed burgundy silk with soft golden chiaroscuro lighting, luxury jewelry salon aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCxxKE7X4YSmCTpLKbNH10fawt01HpS4L3G38bOU2ETDo0ZUVp3wa8by4jQDhtlNtKsFZze0pGq9Ut3cnRS4ytGjtbOHACO9gy_hWVUEM-FaR9n4V2HYU5QqAnvMjFfdEp0fMSkPHsvlIWVlRiaIfN9EGbi0Krynmy3UJVC6KZie05X5LdCah3211p8uPmVBfI7JFcvz8AJhasua8dHdXTMvsQnjyVuq8W1mBC0mOI"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
+<!-- Badges Overlay -->
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md text-tertiary-fixed tracking-wider uppercase shadow-sm">
+              925 Sterling
+            </span>
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-secondary-container/90 text-on-secondary-container backdrop-blur-md">
+              SKU: RNG
+            </span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-emerald-400 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Active
+            </span>
+</div>
+<!-- Quick Action Hover Bar -->
+<div class="absolute bottom-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" title="Reorder Tier">
+<span class="material-symbols-outlined text-[18px]">drag_indicator</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" onclick="toggleEditModal(true)" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-error-container hover:text-error text-on-surface transition-colors shadow-md" title="Archive Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<!-- Meta Content Section -->
+<div class="p-space-lg flex flex-col justify-between flex-1 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface tracking-wide">Rings</h3>
+<span class="font-tabular-data text-label-lg text-primary font-semibold">48 Pieces</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Solitaires, Eternity Bands, Cocktail Rings, and sculptural thumb bands hand-crafted in hallmarked silver.
+            </p>
+</div>
+<div class="pt-space-sm flex items-center justify-between bg-surface-container-highest/30 px-space-md py-space-xs rounded-lg">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Sub-Taxonomy</span>
+<span class="font-tabular-data text-body-sm text-on-surface font-medium">6 Subcategories</span>
+</div>
+</div>
+</div>
+<!-- Card 2: Earrings -->
+<div class="group relative flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_16px_40px_rgba(198,166,107,0.15)]">
+<div class="relative h-56 w-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Macro portrait of ornate sterling silver oxidized jhumkas and chandelier drop earrings with champagne gemstone accents lying on black obsidian stone" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDrJc4ImuR_XLfN7OSQrvEaCsE7sC2Sflm_zcsbYw-YPFZD8UYnBNnSfFX8PUYYUs7Fibb9QqWN6tt_SyMRRsOf3_kIZVmRftZZMtBYIHuxO5E9vwPSskt_M0dNzKoDBfrKS2_nKWs9yyCLSWMDXwnHrkNchbNIsoBSsAXDeQ_skzYNXhAu0R7HLNVYSPTEokXr7ETmzNeqy_bV15pecEYydoTm4ohj79IjzXxUPFE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md text-tertiary-fixed tracking-wider uppercase shadow-sm">
+              925 Sterling
+            </span>
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-secondary-container/90 text-on-secondary-container backdrop-blur-md">
+              SKU: ERR
+            </span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-emerald-400 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Active
+            </span>
+</div>
+<div class="absolute bottom-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" title="Reorder Tier">
+<span class="material-symbols-outlined text-[18px]">drag_indicator</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" onclick="toggleEditModal(true)" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-error-container hover:text-error text-on-surface transition-colors shadow-md" title="Archive Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="p-space-lg flex flex-col justify-between flex-1 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface tracking-wide">Earrings</h3>
+<span class="font-tabular-data text-label-lg text-primary font-semibold">64 Pieces</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Jhumkas, Minimalist Studs, Chandelier Drops, Chandbalis, and modern ear cuffs inspired by heritage motifs.
+            </p>
+</div>
+<div class="pt-space-sm flex items-center justify-between bg-surface-container-highest/30 px-space-md py-space-xs rounded-lg">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Sub-Taxonomy</span>
+<span class="font-tabular-data text-body-sm text-on-surface font-medium">8 Subcategories</span>
+</div>
+</div>
+</div>
+<!-- Card 3: Necklaces & Chokers -->
+<div class="group relative flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_16px_40px_rgba(198,166,107,0.15)]">
+<div class="relative h-56 w-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Editorial display of an intricate handcrafted sterling silver floral filigree collar choker and delicate layered chain necklaces resting on charcoal velvet" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCAKxK5L_Wyb0skNLnmjhH6yAXpXf69sGrAvm8bSkbr3pfF6fTOlYNo2VpA5SzJS1l0Yu7O1qud0eTP-IzgiWoGSHIqE1rWq4E6hhLA8-Yy5ZnzL2VpwLGMevrDhz1W4HjN2lTHWnJrqvY3oXALqm0QQbNZQsthtB6SRck3K6OV2lrBuN8Uglse7K6unHrTnNGcQH4q7HksQQHu0l9yd77HDCAcCg7pc2QlPo9IaXQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md text-tertiary-fixed tracking-wider uppercase shadow-sm">
+              925 Sterling
+            </span>
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-secondary-container/90 text-on-secondary-container backdrop-blur-md">
+              SKU: NCK
+            </span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-emerald-400 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Active
+            </span>
+</div>
+<div class="absolute bottom-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" title="Reorder Tier">
+<span class="material-symbols-outlined text-[18px]">drag_indicator</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" onclick="toggleEditModal(true)" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-error-container hover:text-error text-on-surface transition-colors shadow-md" title="Archive Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="p-space-lg flex flex-col justify-between flex-1 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface tracking-wide">Necklaces &amp; Chokers</h3>
+<span class="font-tabular-data text-label-lg text-primary font-semibold">42 Pieces</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Floral Filigree, Temple Chokers, Layered Chains, and bridal collars engineered with micro-clasp mechanisms.
+            </p>
+</div>
+<div class="pt-space-sm flex items-center justify-between bg-surface-container-highest/30 px-space-md py-space-xs rounded-lg">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Sub-Taxonomy</span>
+<span class="font-tabular-data text-body-sm text-on-surface font-medium">5 Subcategories</span>
+</div>
+</div>
+</div>
+<!-- Card 4: Pendants -->
+<div class="group relative flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_16px_40px_rgba(198,166,107,0.15)]">
+<div class="relative h-56 w-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Editorial still life of silver zodiac talisman amulets and solitary crystal locket pendants suspended over dark wine red silk with gold highlight glints" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB3IdlqgHwWm4dybjTKcmxBRZyQsBE8xpQmRbhZv2mx4BcVsWVVkHPDffaizCPgKdSKKEd-zdEan27zFGZCqe_A4zPz80SiCiF5g6VFH77X9QXgnHfA467wGrZmR3UQRlnYelGu-2Ga151FBkUDcT0z50Iap0SVR6lv0LeRIlVP09XhiXxRNJIEWPVjpCUh5nBeGoiG9XQ5BbRhZmUXwqIL8XG_e8NRa9alLTcRfRE"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md text-tertiary-fixed tracking-wider uppercase shadow-sm">
+              925 Sterling
+            </span>
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-secondary-container/90 text-on-secondary-container backdrop-blur-md">
+              SKU: PND
+            </span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-emerald-400 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Active
+            </span>
+</div>
+<div class="absolute bottom-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" title="Reorder Tier">
+<span class="material-symbols-outlined text-[18px]">drag_indicator</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" onclick="toggleEditModal(true)" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-error-container hover:text-error text-on-surface transition-colors shadow-md" title="Archive Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="p-space-lg flex flex-col justify-between flex-1 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface tracking-wide">Pendants</h3>
+<span class="font-tabular-data text-label-lg text-primary font-semibold">36 Pieces</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Amulets, Solitaire Lockets, Celestial Zodiac Charms, and heirloom medallion pendants with gemstone inlays.
+            </p>
+</div>
+<div class="pt-space-sm flex items-center justify-between bg-surface-container-highest/30 px-space-md py-space-xs rounded-lg">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Sub-Taxonomy</span>
+<span class="font-tabular-data text-body-sm text-on-surface font-medium">4 Subcategories</span>
+</div>
+</div>
+</div>
+<!-- Card 5: Bracelets & Bangles -->
+<div class="group relative flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_16px_40px_rgba(198,166,107,0.15)]">
+<div class="relative h-56 w-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Editorial luxury display of solid sterling silver Kada bangles and diamond bezel tennis bracelets resting on dark brushed titanium display stand" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBlvMlY1XbPDHIvMPktnIDufj3cuUbq-7S9kVBTyJMMHYWbG3mE6gE1xFHMLbmQqcM-Y8QunM65StfaGLv8xtjUHNXI1ToLtICJPL2czq7hMeQH3Uh1TGPyYH87qkIqJS0XJYddiJsKcMET6-jRtu7Aeq2DcR-Vpa_61lh4nGLdDF6cNfUqF1DcnMj9G6pX3Zs16iNcJAsbe_VyIEWcn0kANlwxwJbos1IhcaaN4kQ"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md text-tertiary-fixed tracking-wider uppercase shadow-sm">
+              925 Sterling
+            </span>
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-secondary-container/90 text-on-secondary-container backdrop-blur-md">
+              SKU: BRC
+            </span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-emerald-400 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Active
+            </span>
+</div>
+<div class="absolute bottom-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" title="Reorder Tier">
+<span class="material-symbols-outlined text-[18px]">drag_indicator</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" onclick="toggleEditModal(true)" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-error-container hover:text-error text-on-surface transition-colors shadow-md" title="Archive Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="p-space-lg flex flex-col justify-between flex-1 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface tracking-wide">Bracelets &amp; Bangles</h3>
+<span class="font-tabular-data text-label-lg text-primary font-semibold">38 Pieces</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Tennis Bracelets, Kada Bangles, Open Silhouette Cuffs, and hallmarked charm linkages with safety clasps.
+            </p>
+</div>
+<div class="pt-space-sm flex items-center justify-between bg-surface-container-highest/30 px-space-md py-space-xs rounded-lg">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Sub-Taxonomy</span>
+<span class="font-tabular-data text-body-sm text-on-surface font-medium">5 Subcategories</span>
+</div>
+</div>
+</div>
+<!-- Card 6: Jewellery Sets -->
+<div class="group relative flex flex-col rounded-xl bg-surface-container-low/80 backdrop-blur-xl overflow-hidden transition-all duration-300 hover:-translate-y-1 shadow-[0_8px_30px_rgba(0,0,0,0.5)] hover:shadow-[0_16px_40px_rgba(198,166,107,0.15)]">
+<div class="relative h-56 w-full overflow-hidden bg-surface-container-highest">
+<img class="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" data-alt="Editorial visual of an opulent bridal 925 sterling silver trousseau set arranged inside a deep burgundy velvet display box, ambient warm spotlight reflections" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD2YWtA1Y9_WlHEo7F7U86nw4TOKG6X3NLZlQVSvrHORztgFJsavlzMgu0ZAwKoEMGWbQBzm2-T4H0_X5KJmiUQMxpjxy2PWX9V2PZ-IxY5--t_gl_MznsdjNlqzgyGR5f5dwKw5OjMyN2m4rIOnciuznXIz-rGd-9oKRpcWn-Vp-eZkgZT_s6p3P-lnRHJL9eOl24pov9Z8AKA8bYXd39sfLJ5U1MbafzdTfOA7Ek"/>
+<div class="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
+<div class="absolute top-3 left-3 flex items-center gap-2">
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-surface-container-lowest/80 backdrop-blur-md text-tertiary-fixed tracking-wider uppercase shadow-sm">
+              925 Sterling
+            </span>
+<span class="font-tabular-data text-label-md px-2.5 py-1 rounded bg-secondary-container/90 text-on-secondary-container backdrop-blur-md">
+              SKU: SET
+            </span>
+</div>
+<div class="absolute top-3 right-3">
+<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-container-lowest/90 backdrop-blur-md text-emerald-400 font-label-md text-label-md">
+<span class="h-1.5 w-1.5 rounded-full bg-emerald-400"></span>
+              Active
+            </span>
+</div>
+<div class="absolute bottom-3 right-3 flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" title="Reorder Tier">
+<span class="material-symbols-outlined text-[18px]">drag_indicator</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-primary hover:text-on-primary text-on-surface transition-colors shadow-md" onclick="toggleEditModal(true)" title="Edit Category">
+<span class="material-symbols-outlined text-[18px]">edit</span>
+</button>
+<button class="p-2 rounded bg-surface-container-high/90 hover:bg-error-container hover:text-error text-on-surface transition-colors shadow-md" title="Archive Category">
+<span class="material-symbols-outlined text-[18px]">delete</span>
+</button>
+</div>
+</div>
+<div class="p-space-lg flex flex-col justify-between flex-1 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-md text-headline-md text-on-surface tracking-wide">Jewellery Sets</h3>
+<span class="font-tabular-data text-label-lg text-primary font-semibold">20 Pieces</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+              Bridal Troussier, Gifting Ensembles, Velvet Box Curations paired with matching necklace, earrings, and rings.
+            </p>
+</div>
+<div class="pt-space-sm flex items-center justify-between bg-surface-container-highest/30 px-space-md py-space-xs rounded-lg">
+<span class="font-label-md text-label-md text-outline uppercase tracking-wider">Sub-Taxonomy</span>
+<span class="font-tabular-data text-body-sm text-on-surface font-medium">3 Curated Bundles</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Salon Guidance Banner -->
+<div class="relative z-10 p-space-lg rounded-xl bg-surface-container-low/50 backdrop-blur-md flex flex-col sm:flex-row items-center justify-between gap-space-md mb-space-lg">
+<div class="flex items-center gap-space-md">
+<div class="h-10 w-10 rounded-lg bg-secondary-container flex items-center justify-center text-on-secondary-container shrink-0">
+<span class="material-symbols-outlined text-[22px]">auto_awesome</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Taxonomy Reorder &amp; Merchandising Sequence</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Active categories reflect the direct navigation hierarchy displayed to salon patrons online.</span>
+</div>
+</div>
+<button class="px-space-md py-2 bg-surface-container-high hover:bg-surface-container-highest text-primary font-label-md text-label-md rounded-lg transition-colors shrink-0">
+        Re-sequence Collections
+      </button>
+</div>
+</div>
+<!-- Interactive Add / Edit Category Modal Drawer -->
+<div class="fixed inset-0 z-50 flex items-center justify-end bg-surface-container-lowest/80 backdrop-blur-md opacity-0 pointer-events-none transition-opacity duration-300" id="categoryModal">
+<div class="absolute inset-0" id="modalBackdrop" onclick="toggleEditModal(false)"></div>
+<div class="relative z-10 w-full max-w-xl h-full bg-surface-container-low shadow-[0_0_50px_rgba(0,0,0,0.8)] flex flex-col justify-between transform translate-x-full transition-transform duration-300 overflow-y-auto" id="modalPanel">
+<!-- Modal Header -->
+<div class="p-space-lg bg-surface-container-low/90 backdrop-blur-md flex items-center justify-between sticky top-0 z-20">
+<div class="flex flex-col">
+<span class="font-tabular-data text-label-md text-primary uppercase tracking-[0.15em]">Catalog Architecture</span>
+<h2 class="font-headline-md text-headline-md text-on-surface">Curate Category</h2>
+</div>
+<button class="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-colors" onclick="toggleEditModal(false)">
+<span class="material-symbols-outlined text-[20px]">close</span>
+</button>
+</div>
+<!-- Modal Body / Form Fields -->
+<div class="p-space-lg flex flex-col gap-space-lg flex-1">
+<!-- Category Title & Parent Tier -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              Category Name <span class="text-primary">*</span>
+</label>
+<input class="w-full bg-surface-container-highest/60 text-on-surface font-body-md text-body-md px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-highest shadow-inner" placeholder="e.g. Royal Chokers" type="text" value="Solitaire Rings"/>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              SKU Prefix / Code
+            </label>
+<input class="w-full bg-surface-container-highest/60 text-on-surface font-tabular-data text-tabular-data px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-highest shadow-inner uppercase" placeholder="e.g. NCK-01" type="text" value="RNG-SOL"/>
+</div>
+</div>
+<!-- Slug & Parent Hierarchy -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              Parent Category
+            </label>
+<div class="relative">
+<select class="w-full bg-surface-container-highest/60 text-on-surface font-body-sm text-body-sm px-3.5 py-2.5 rounded-lg focus:outline-none focus:bg-surface-container-highest appearance-none cursor-pointer">
+<option value="none">None (Root Category)</option>
+<option selected="" value="rings">Rings (Root Tier)</option>
+<option value="earrings">Earrings</option>
+<option value="necklaces">Necklaces &amp; Chokers</option>
+<option value="pendants">Pendants</option>
+<option value="sets">Jewellery Sets</option>
+</select>
+<span class="material-symbols-outlined absolute right-3 top-3 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              Store URL Slug
+            </label>
+<div class="flex items-center rounded-lg bg-surface-container-highest/60 overflow-hidden px-3">
+<span class="text-outline font-tabular-data text-[12px]">/shop/</span>
+<input class="w-full bg-transparent text-primary font-tabular-data text-tabular-data py-2.5 pl-1 focus:outline-none" type="text" value="solitaire-rings"/>
+</div>
+</div>
+</div>
+<!-- Editorial Description -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+            Editorial Storytelling &amp; Showcase Copy
+          </label>
+<textarea class="w-full bg-surface-container-highest/60 text-on-surface font-body-sm text-body-sm p-3.5 rounded-lg focus:outline-none focus:bg-surface-container-highest shadow-inner resize-none" placeholder="Describe the fine metal crafting technique, stone inclusions, and atelier inspiration..." rows="3">Signature 925 sterling silver bands mounting brilliant-cut stones and pavé set solitaires, finished with protective rhodium anti-tarnish layering.</textarea>
+</div>
+<!-- Showcase Banner Upload Zone -->
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between">
+<label class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">
+              Showcase Banner Media
+            </label>
+<span class="font-label-md text-label-md text-primary">1920 × 640px Recommended</span>
+</div>
+<div class="p-space-lg rounded-xl bg-surface-container-highest/40 flex flex-col items-center justify-center text-center gap-space-sm hover:bg-surface-container-highest/60 transition-colors cursor-pointer group">
+<div class="h-12 w-12 rounded-full bg-primary/10 flex items-center justify-center text-primary group-hover:scale-110 transition-transform">
+<span class="material-symbols-outlined text-[24px]">cloud_upload</span>
+</div>
+<div class="flex flex-col">
+<span class="font-body-sm text-body-sm text-on-surface font-semibold">Drop editorial banner artwork here</span>
+<span class="font-label-md text-label-md text-outline">Supported formats: WEBP, PNG, TIFF up to 15MB</span>
+</div>
+</div>
+</div>
+<!-- Status & Visibility Toggles -->
+<div class="p-space-md rounded-xl bg-surface-container flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Publish to Salon Showcase</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Make visible to online patrons and include in mobile catalogue.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Feature in Megamenu Header</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Promote as high-priority tier with photo highlight.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-surface peer-checked:bg-primary after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-on-primary after:rounded-full after:h-5 after:w-5 after:transition-all"></div>
+</label>
+</div>
+</div>
+</div>
+<!-- Modal Footer -->
+<div class="p-space-lg bg-surface-container-low/95 backdrop-blur-md flex items-center justify-between gap-space-sm sticky bottom-0 z-20">
+<button class="px-space-lg py-2.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface-variant font-label-md text-label-md uppercase tracking-wider transition-colors" onclick="toggleEditModal(false)" type="button">
+          Cancel
+        </button>
+<button class="px-space-xl py-2.5 rounded-lg bg-primary hover:bg-primary-fixed-dim text-on-primary font-label-lg text-label-lg tracking-wider uppercase transition-all shadow-[0_4px_16px_rgba(198,166,107,0.3)] hover:-translate-y-0.5" onclick="toggleEditModal(false)" type="button">
+          Save Category
+        </button>
+</div>
+</div>
+</div>
+<script>
+    function toggleEditModal(show) {
+      const modal = document.getElementById('categoryModal');
+      const panel = document.getElementById('modalPanel');
+      if (show) {
+        modal.classList.remove('opacity-0', 'pointer-events-none');
+        modal.classList.add('opacity-100', 'pointer-events-auto');
+        panel.classList.remove('translate-x-full');
+        panel.classList.add('translate-x-0');
+      } else {
+        modal.classList.remove('opacity-100', 'pointer-events-auto');
+        modal.classList.add('opacity-0', 'pointer-events-none');
+        panel.classList.remove('translate-x-0');
+        panel.classList.add('translate-x-full');
+      }
+    }
+
+    const openBtn = document.getElementById('openModalBtn');
+    if (openBtn) {
+      openBtn.addEventListener('click', () => toggleEditModal(true));
+    }
+  </script>
+</div></main></div></body></html>
