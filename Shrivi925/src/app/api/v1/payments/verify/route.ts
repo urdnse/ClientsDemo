@@ -1,6 +1,8 @@
 import { PaymentService } from "@/server/services/paymentService";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
 }
@@ -8,17 +10,22 @@ export async function OPTIONS(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { orderId, paymentId, signature } = body;
+    const { orderId, razorpayOrderId, razorpayPaymentId, razorpaySignature } = body;
 
-    if (!orderId || !paymentId) {
+    if (!orderId || !razorpayPaymentId) {
       return jsonResponse(
-        { success: false, error: "orderId and paymentId are required" },
+        { success: false, error: "orderId and razorpayPaymentId are required" },
         400,
         request
       );
     }
 
-    const verification = PaymentService.verifyPayment(orderId, paymentId, signature);
+    const verification = await PaymentService.verifyPaymentSignature({
+      orderId,
+      razorpayOrderId: razorpayOrderId || `order_${orderId}`,
+      razorpayPaymentId,
+      razorpaySignature: razorpaySignature || "",
+    });
 
     return jsonResponse(
       {

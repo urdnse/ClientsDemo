@@ -2,6 +2,8 @@ import { InventoryService } from "@/server/services/inventoryService";
 import { authenticateRequest, requireRole } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
 }
@@ -16,7 +18,7 @@ export async function GET(request: Request) {
     );
   }
 
-  const summary = InventoryService.getInventorySummary();
+  const summary = await InventoryService.getInventorySummary();
   return jsonResponse({ success: true, data: summary }, 200, request);
 }
 
@@ -42,7 +44,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const adjusted = InventoryService.adjustStock(productId, Number(newStock));
+    const adjusted = await InventoryService.adjustStock(productId, Number(newStock));
     if (!adjusted) {
       return jsonResponse(
         { success: false, error: `Product '${productId}' not found` },

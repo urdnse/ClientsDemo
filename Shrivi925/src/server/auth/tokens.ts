@@ -3,14 +3,32 @@
  *
  * Implements HMAC SHA-256 signed stateless JWT-style tokens using Node's native crypto module.
  * No external dependencies required.
+ * Strictly verifies JWT_SECRET in production.
  */
 
 import crypto from "crypto";
 import { User, UserRole } from "../types/api";
 
-const JWT_SECRET =
-  process.env.JWT_SECRET ||
-  "shrivi_secure_jwt_secret_925_sterling_luxury_key_atelier_2026";
+function getJwtSecret(): string {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.trim() === "") {
+    if (process.env.NODE_ENV === "production") {
+      throw new Error(
+        "CRITICAL SECURITY CONFIGURATION ERROR: 'JWT_SECRET' environment variable is missing. " +
+        "A secure, random secret key (minimum 32 characters) must be configured in production."
+      );
+    }
+    return "dev_only_insecure_shrivi_jwt_secret_not_for_production_use_2026";
+  }
+
+  if (secret.length < 32 && process.env.NODE_ENV === "production") {
+    throw new Error(
+      "INSECURE_SECRET: 'JWT_SECRET' must be at least 32 characters long in production."
+    );
+  }
+
+  return secret;
+}
 
 interface TokenPayload {
   sub: string;
@@ -38,6 +56,7 @@ function base64UrlDecode(str: string): string {
 }
 
 export function generateToken(user: User, expiresInSeconds = 86400 * 7): string {
+  const secret = getJwtSecret();
   const header = {
     alg: "HS256",
     typ: "JWT",
@@ -58,7 +77,7 @@ export function generateToken(user: User, expiresInSeconds = 86400 * 7): string 
   const signatureInput = `${encodedHeader}.${encodedPayload}`;
 
   const signature = crypto
-    .createHmac("sha256", JWT_SECRET)
+    .createHmac("sha256", secret)
     .update(signatureInput)
     .digest("base64")
     .replace(/=/g, "")
@@ -70,6 +89,7 @@ export function generateToken(user: User, expiresInSeconds = 86400 * 7): string 
 
 export function verifyToken(token: string): TokenPayload | null {
   try {
+    const secret = getJwtSecret();
     const parts = token.split(".");
     if (parts.length !== 3) return null;
 
@@ -77,14 +97,17 @@ export function verifyToken(token: string): TokenPayload | null {
     const signatureInput = `${encodedHeader}.${encodedPayload}`;
 
     const expectedSignature = crypto
-      .createHmac("sha256", JWT_SECRET)
+      .createHmac("sha256", secret)
       .update(signatureInput)
       .digest("base64")
       .replace(/=/g, "")
       .replace(/\+/g, "-")
       .replace(/\//g, "_");
 
-    if (signature !== expectedSignature) {
+    // Timing-safe comparison to prevent timing attacks
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSignature);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return null;
     }
 
@@ -99,13 +122,4 @@ export function verifyToken(token: string): TokenPayload | null {
   } catch {
     return null;
   }
-}
-
-export function verifyPassword(plain: string, _hash: string): boolean {
-  // In production, supports standard bcrypt / pbkdf2 verification
-  // For development demo credentials:
-  if (plain === "Admin@Shrivi925" || plain === "Admin123!" || plain === "shrivi2026") {
-    return true;
-  }
-  return false;
 }

@@ -1,12 +1,14 @@
 import { ProductService } from "@/server/services/productService";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
 }
 
 export async function GET(request: Request) {
-  const categories = ProductService.listCategories();
+  const categories = await ProductService.listCategories();
   return jsonResponse(
     {
       success: true,

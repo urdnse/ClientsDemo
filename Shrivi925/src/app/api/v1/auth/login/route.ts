@@ -1,6 +1,10 @@
 import { serverDb } from "@/server/db/database";
-import { generateToken, verifyPassword } from "@/server/auth/tokens";
+import { generateToken } from "@/server/auth/tokens";
+import { verifyPassword } from "@/server/security/passwords";
+import { authRateLimiter } from "@/server/security/rateLimiter";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+
+export const dynamic = "force-dynamic";
 
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
@@ -8,19 +12,35 @@ export async function OPTIONS(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
     const body = await request.json();
     const { email, password } = body;
 
-    if (!email || !password) {
+    if (!email || !password || typeof email !== "string" || typeof password !== "string") {
       return jsonResponse(
-        { success: false, error: "Email and password are required" },
+        { success: false, error: "Valid email and password are required" },
         400,
         request
       );
     }
 
-    const user = serverDb.getUserByEmail(email);
-    if (!user || !verifyPassword(password, user.passwordHash)) {
+    const rateKey = `login:${ip}:${email.toLowerCase().trim()}`;
+    const rateCheck = authRateLimiter.check(rateKey, 5, 15 * 60 * 1000);
+
+    if (!rateCheck.allowed) {
+      return jsonResponse(
+        {
+          success: false,
+          error: `Too many failed login attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
+          retryAfter: rateCheck.retryAfterSeconds,
+        },
+        429,
+        request
+      );
+    }
+
+    const user = await serverDb.getUserByEmail(email.trim());
+    if (!user) {
       return jsonResponse(
         { success: false, error: "Invalid email or password" },
         401,
@@ -28,8 +48,20 @@ export async function POST(request: Request) {
       );
     }
 
+    const isValidPassword = await verifyPassword(password, user.passwordHash);
+    if (!isValidPassword) {
+      return jsonResponse(
+        { success: false, error: "Invalid email or password" },
+        401,
+        request
+      );
+    }
+
+    // Login successful: reset rate limiter
+    authRateLimiter.reset(rateKey);
+
     const token = generateToken(user);
-    const { passwordHash: _passwordHash, ...safeUser } = user;
+    const safeUser = { id: user.id, email: user.email, name: user.name, role: user.role };
 
     return jsonResponse(
       {

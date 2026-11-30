@@ -1,0 +1,269 @@
+// SHRIVI Luxury Jewellery - Neon PostgreSQL Database Schema
+// Production-Ready ORM Specification with Atomic Transactions & Strict Referential Integrity
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  ADMIN
+  STAFF
+  CUSTOMER
+}
+
+enum ProductStatus {
+  ACTIVE
+  DRAFT
+  ARCHIVED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PROCESSING
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  REFUNDED
+}
+
+enum DiscountType {
+  FLAT
+  PERCENTAGE
+}
+
+enum AddressType {
+  HOME
+  WORK
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  role         Role     @default(CUSTOMER)
+  phone        String?
+  avatar       String?
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([email])
+  @@index([role])
+}
+
+model Customer {
+  id          String    @id @default(cuid())
+  name        String
+  email       String    @unique
+  phone       String
+  totalOrders Int       @default(0)
+  totalSpent  Int       @default(0) // Stored in INR integers
+  status      String    @default("active")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  addresses   Address[]
+  orders      Order[]
+
+  @@index([email])
+  @@index([phone])
+}
+
+model Address {
+  id         String      @id @default(cuid())
+  customerId String
+  type       AddressType @default(HOME)
+  isDefault  Boolean     @default(false)
+  street     String
+  city       String
+  state      String
+  pincode    String
+  country    String      @default("India")
+  createdAt  DateTime    @default(now())
+
+  customer   Customer    @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model Category {
+  id           String    @id @default(cuid())
+  slug         String    @unique
+  name         String
+  description  String
+  image        String
+  productCount Int       @default(0)
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  products     Product[]
+
+  @@index([slug])
+  @@index([isActive])
+}
+
+model Product {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  name            String
+  categoryId      String?
+  categorySlug    String
+  collection      String?
+  badge           String?
+  price           Int           // Selling price in INR
+  originalPrice   Int           // Compare-at price in INR
+  stock           Int           @default(0)
+  sku             String        @unique
+  image           String
+  secondaryImage  String?
+  gallery         String[]      @default([])
+  description     String
+  specifications  Json          @default("{}")
+  finishOptions   String[]      @default([])
+  sizeOptions     String[]      @default([])
+  status          ProductStatus @default(ACTIVE)
+  isNewArrival    Boolean       @default(false)
+  isBestseller    Boolean       @default(false)
+  rating          Float         @default(4.8)
+  reviewCount     Int           @default(0)
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  category        Category?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  orderItems      OrderItem[]
+  adjustments     InventoryAdjustment[]
+
+  @@index([slug])
+  @@index([sku])
+  @@index([categorySlug])
+  @@index([status])
+  @@index([price])
+}
+
+model Order {
+  id              String        @id // e.g. ORD-2026-1042
+  customerId      String?
+  customerName    String
+  customerEmail   String
+  customerPhone   String
+
+  shippingStreet  String
+  shippingCity    String
+  shippingState   String
+  shippingPincode String
+  shippingCountry String        @default("India")
+
+  subtotal        Int           // INR
+  discount        Int           @default(0)
+  tax             Int           @default(0)
+  shippingFee     Int           @default(0)
+  totalAmount     Int           // Final payable in INR
+
+  couponCode      String?
+  paymentStatus   PaymentStatus @default(PENDING)
+  paymentMethod   String        @default("UPI")
+  paymentId       String?       // Razorpay payment ID (pay_xxx)
+  razorpayOrderId String?       // Razorpay order ID (order_xxx)
+  orderStatus     OrderStatus   @default(CONFIRMED)
+
+  courierName     String?
+  trackingNumber  String?
+  trackingUrl     String?
+  notes           String?
+
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  customer        Customer?     @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  items           OrderItem[]
+  transactions    PaymentTransaction[]
+
+  @@index([customerEmail])
+  @@index([orderStatus])
+  @@index([paymentStatus])
+  @@index([createdAt])
+}
+
+model OrderItem {
+  id           String   @id @default(cuid())
+  orderId      String
+  productId    String?
+  productName  String
+  productImage String
+  quantity     Int
+  unitPrice    Int      // INR
+  totalPrice   Int      // INR
+  finish       String?
+  size         String?
+
+  order        Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  @@index([orderId])
+  @@index([productId])
+}
+
+model Coupon {
+  id             String       @id @default(cuid())
+  code           String       @unique
+  discountType   DiscountType @default(FLAT)
+  discountValue  Int          // Flat rupees or percentage integer
+  minOrderValue  Int          @default(0)
+  maxDiscount    Int?
+  isActive       Boolean      @default(true)
+  validUntil     DateTime
+  usedCount      Int          @default(0)
+  createdAt      DateTime     @default(now())
+
+  @@index([code])
+  @@index([isActive])
+}
+
+model InventoryAdjustment {
+  id            String   @id @default(cuid())
+  productId     String
+  previousStock Int
+  newStock      Int
+  delta         Int
+  reason        String?
+  adjustedBy    String?  // Admin/Staff user identifier
+  createdAt     DateTime @default(now())
+
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@index([createdAt])
+}
+
+model PaymentTransaction {
+  id               String   @id @default(cuid())
+  orderId          String
+  gateway          String   @default("RAZORPAY")
+  gatewayOrderId   String?  // order_xxx
+  gatewayPaymentId String?  // pay_xxx
+  gatewaySignature String?
+  amount           Int      // INR
+  currency         String   @default("INR")
+  status           String   // CREATED, SUCCESS, FAILED
+  rawPayload       Json?
+  createdAt        DateTime @default(now())
+
+  order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+  @@index([gatewayPaymentId])
+}

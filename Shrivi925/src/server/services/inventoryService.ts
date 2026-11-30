@@ -5,8 +5,8 @@
 import { serverDb } from "../db/database";
 
 export class InventoryService {
-  public static getInventorySummary() {
-    const items = serverDb.getInventory();
+  public static async getInventorySummary() {
+    const items = await serverDb.getInventory();
 
     const inStock = items.filter((i) => i.status === "in_stock").length;
     const lowStock = items.filter((i) => i.status === "low_stock").length;
@@ -25,8 +25,8 @@ export class InventoryService {
     };
   }
 
-  public static adjustStock(productId: string, newQuantity: number) {
-    const updated = serverDb.updateProductStock(productId, newQuantity, true);
+  public static async adjustStock(productId: string, newQuantity: number) {
+    const updated = await serverDb.updateProductStock(productId, newQuantity, true);
     if (!updated) return null;
 
     let status: "in_stock" | "low_stock" | "out_of_stock" = "in_stock";

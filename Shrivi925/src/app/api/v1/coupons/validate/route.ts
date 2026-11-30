@@ -1,6 +1,8 @@
 import { CouponService } from "@/server/services/couponService";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
 }
@@ -18,7 +20,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const validation = CouponService.validateCoupon(code, Number(subtotal) || 0);
+    const validation = await CouponService.validateCoupon(code, Number(subtotal) || 0);
 
     return jsonResponse(
       {

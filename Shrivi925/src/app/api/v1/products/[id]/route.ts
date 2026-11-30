@@ -6,13 +6,15 @@ interface RouteParams {
   params: Promise<{ id: string }>;
 }
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
   const { id } = await params;
-  const product = ProductService.getProduct(id);
+  const product = await ProductService.getProduct(id);
 
   if (!product) {
     return jsonResponse(
@@ -38,7 +40,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
   const { id } = await params;
   try {
     const body = await request.json();
-    const updated = ProductService.updateProduct(id, body);
+    const updated = await ProductService.updateProduct(id, body);
 
     if (!updated) {
       return jsonResponse(
@@ -73,7 +75,7 @@ export async function DELETE(request: Request, { params }: RouteParams) {
   }
 
   const { id } = await params;
-  const deleted = ProductService.deleteProduct(id);
+  const deleted = await ProductService.deleteProduct(id);
 
   if (!deleted) {
     return jsonResponse(

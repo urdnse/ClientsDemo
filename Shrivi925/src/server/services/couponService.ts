@@ -5,16 +5,16 @@
 import { serverDb } from "../db/database";
 
 export class CouponService {
-  public static listCoupons() {
+  public static async listCoupons() {
     return serverDb.getAllCoupons();
   }
 
-  public static validateCoupon(code: string, subtotal: number) {
+  public static async validateCoupon(code: string, subtotal: number) {
     if (!code) {
       return { valid: false, message: "Coupon code is required" };
     }
 
-    const coupon = serverDb.getCouponByCode(code);
+    const coupon = await serverDb.getCouponByCode(code);
     if (!coupon || !coupon.isActive) {
       return { valid: false, message: "Invalid or expired coupon code" };
     }

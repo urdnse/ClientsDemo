@@ -2,6 +2,8 @@ import { OrderService } from "@/server/services/orderService";
 import { authenticateRequest, requireRole } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
 }
@@ -9,7 +11,7 @@ export async function OPTIONS(request: Request) {
 export async function GET(request: Request) {
   const user = authenticateRequest(request);
   // Storefront and Admin can list orders; admin sees all, customers see their own
-  const orders = OrderService.listOrders();
+  const orders = await OrderService.listOrders();
 
   if (user && requireRole(user, ["admin", "staff"])) {
     return jsonResponse(
@@ -50,7 +52,7 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const result = OrderService.createOrder(body);
+    const result = await OrderService.createOrder(body);
 
     if (result.error) {
       return jsonResponse(

@@ -2,6 +2,8 @@ import { ProductService } from "@/server/services/productService";
 import { authenticateRequest, requireRole } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
+export const dynamic = "force-dynamic";
+
 export async function OPTIONS(request: Request) {
   return handleOptions(request);
 }
@@ -14,7 +16,7 @@ export async function GET(request: Request) {
   const page = parseInt(searchParams.get("page") || "1", 10);
   const limit = parseInt(searchParams.get("limit") || "50", 10);
 
-  const result = ProductService.listProducts({
+  const result = await ProductService.listProducts({
     category,
     status,
     search,
@@ -49,7 +51,7 @@ export async function POST(request: Request) {
 
   try {
     const body = await request.json();
-    const product = ProductService.createProduct(body);
+    const product = await ProductService.createProduct(body);
 
     return jsonResponse(
       {
