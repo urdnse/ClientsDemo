@@ -1,9 +1,5 @@
 import { ProductService } from "@/server/services/productService";
-import {
-  authenticateRequest,
-  requireAuthorizedRole,
-  requireRole,
-} from "@/server/middleware/auth";
+import { requireServerAdminAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import {
   validateProductCreateInput,
@@ -19,8 +15,8 @@ export async function OPTIONS(request: Request) {
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const user = authenticateRequest(request);
-    const isPrivileged = Boolean(user && requireRole(user, ["admin", "staff"]));
+    const adminAuth = await requireServerAdminAuth(request, "products:read");
+    const isPrivileged = adminAuth.authorized;
 
     const statusParam = searchParams.get("status")?.trim().toLowerCase();
     if (
@@ -32,11 +28,12 @@ export async function GET(request: Request) {
       return jsonResponse(
         {
           success: false,
-          error: user
-            ? "Forbidden: Admin or staff privileges required to view non-active products."
-            : "Unauthorized: Admin or staff credentials required to view non-active products.",
+          error:
+            adminAuth.status === 403
+              ? "Forbidden: Admin or staff privileges required to view non-active products."
+              : "Unauthorized: Admin or staff credentials required to view non-active products.",
         },
-        user ? 403 : 401,
+        adminAuth.status,
         request
       );
     }
@@ -67,9 +64,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = requireAuthorizedRole(request, ["admin", "staff"], {
-    forbiddenMessage: "Forbidden: Admin or staff credentials required to create products",
-  });
+  const auth = await requireServerAdminAuth(request, "products:write");
   if (!auth.authorized) {
     return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }

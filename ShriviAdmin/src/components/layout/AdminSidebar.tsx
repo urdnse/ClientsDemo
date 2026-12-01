@@ -3,32 +3,63 @@
 import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { hasPermission, type AdminPermission } from "@/lib/permissions";
+import type { AdminSessionUser } from "@/lib/server-auth";
 
 interface AdminSidebarProps {
   isOpen?: boolean;
   onClose?: () => void;
+  user?: AdminSessionUser;
+  permissions?: AdminPermission[];
+  onLogout?: () => void;
 }
 
-const NAV_ITEMS = [
-  { label: "Dashboard", path: "/dashboard", icon: "dashboard" },
-  { label: "Products", path: "/products", icon: "diamond" },
-  { label: "Categories", path: "/categories", icon: "category" },
-  { label: "Inventory", path: "/inventory", icon: "inventory_2" },
-  { label: "Orders", path: "/orders", icon: "shopping_bag" },
-  { label: "Customers", path: "/customers", icon: "group" },
-  { label: "Payments", path: "/payments", icon: "payments" },
-  { label: "Coupons & Offers", path: "/coupons", icon: "loyalty" },
-  { label: "Shipping", path: "/shipping", icon: "local_shipping" },
-  { label: "Analytics", path: "/analytics", icon: "monitoring" },
-  { label: "Store Settings", path: "/settings", icon: "settings" },
+const NAV_ITEMS: Array<{
+  label: string;
+  path: string;
+  icon: string;
+  permission: AdminPermission;
+}> = [
+  { label: "Dashboard", path: "/dashboard", icon: "dashboard", permission: "dashboard:read" },
+  { label: "Products", path: "/products", icon: "diamond", permission: "products:read" },
+  { label: "Categories", path: "/categories", icon: "category", permission: "categories:read" },
+  { label: "Inventory", path: "/inventory", icon: "inventory_2", permission: "inventory:read" },
+  { label: "Orders", path: "/orders", icon: "shopping_bag", permission: "orders:read" },
+  { label: "Customers", path: "/customers", icon: "group", permission: "customers:read" },
+  { label: "Payments", path: "/payments", icon: "payments", permission: "payments:read" },
+  { label: "Coupons & Offers", path: "/coupons", icon: "loyalty", permission: "coupons:read" },
+  { label: "Shipping", path: "/shipping", icon: "local_shipping", permission: "shipping:read" },
+  { label: "Analytics", path: "/analytics", icon: "monitoring", permission: "analytics:read" },
+  { label: "Store Settings", path: "/settings", icon: "settings", permission: "settings:read" },
 ];
 
-export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
+function getInitials(name?: string): string {
+  if (!name) return "AD";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export default function AdminSidebar({
+  isOpen,
+  onClose,
+  user,
+  permissions,
+  onLogout,
+}: AdminSidebarProps) {
   const pathname = usePathname();
+
+  const visibleNavItems = NAV_ITEMS.filter((item) => {
+    if (permissions && permissions.length > 0) {
+      return permissions.includes(item.permission);
+    }
+    return hasPermission(user?.role, item.permission);
+  });
+
+  const roleLabel = user?.role === "admin" ? "Administrator" : "Staff Member";
 
   return (
     <>
-      {/* Mobile Backdrop */}
       {isOpen && (
         <div
           onClick={onClose}
@@ -58,10 +89,10 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                   </span>
                 </div>
               </Link>
-              {/* Mobile Close Button */}
               <button
                 onClick={onClose}
                 className="lg:hidden p-1.5 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high/60"
+                type="button"
               >
                 <span className="material-symbols-outlined text-[20px]">close</span>
               </button>
@@ -74,9 +105,9 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
             </div>
           </div>
 
-          {/* Navigation Items */}
+          {/* Role-Filtered Navigation Items */}
           <nav className="flex flex-col gap-1 px-space-md">
-            {NAV_ITEMS.map((item) => {
+            {visibleNavItems.map((item) => {
               const isActive =
                 pathname === item.path ||
                 (item.path !== "/dashboard" && pathname.startsWith(item.path));
@@ -93,7 +124,9 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
                   }`}
                 >
                   <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
-                  <span className="font-body-md text-body-md font-semibold tracking-wide">{item.label}</span>
+                  <span className="font-body-md text-body-md font-semibold tracking-wide">
+                    {item.label}
+                  </span>
                 </Link>
               );
             })}
@@ -102,43 +135,47 @@ export default function AdminSidebar({ isOpen, onClose }: AdminSidebarProps) {
 
         {/* Footer Actions & Profile */}
         <div className="p-space-md flex flex-col gap-space-sm bg-surface-container-lowest/40 backdrop-blur-md">
-          <Link
-            href="/settings"
-            onClick={onClose}
-            className="flex items-center gap-space-sm px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]">help</span>
-            <span className="font-body-sm text-body-sm">Help & Support</span>
-          </Link>
+          {hasPermission(user?.role, "settings:read") && (
+            <Link
+              href="/settings"
+              onClick={onClose}
+              className="flex items-center gap-space-sm px-space-sm py-space-xs text-on-surface-variant hover:text-on-surface transition-colors"
+            >
+              <span className="material-symbols-outlined text-[18px]">settings</span>
+              <span className="font-body-sm text-body-sm">Admin Settings</span>
+            </Link>
+          )}
 
           <div className="flex items-center gap-space-sm px-space-sm py-space-xs rounded bg-surface-container-low/70">
             <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse"></span>
             <span className="font-label-md text-[10px] text-on-surface-variant tracking-wider uppercase font-semibold">
-              Store Online • Demo Mode
+              Authenticated Session
             </span>
           </div>
 
           <div className="flex items-center justify-between p-space-sm rounded-lg bg-surface-container">
             <div className="flex items-center gap-space-sm min-w-0">
               <div className="w-8 h-8 rounded-full bg-surface-container-high border border-primary/40 flex items-center justify-center text-primary font-bold text-xs shrink-0">
-                RS
+                {getInitials(user?.name)}
               </div>
               <div className="flex flex-col truncate">
                 <span className="font-title-md text-body-sm text-on-surface truncate font-semibold">
-                  Riddhi Sharma
+                  {user?.name || "Admin User"}
                 </span>
                 <span className="font-label-md text-[10px] text-primary truncate">
-                  Store Manager
+                  {roleLabel}
                 </span>
               </div>
             </div>
-            <Link
-              href="/login"
+            <button
+              type="button"
+              onClick={onLogout}
               className="text-on-surface-variant hover:text-primary transition-colors shrink-0 p-1"
               title="Sign Out"
+              aria-label="Sign Out"
             >
               <span className="material-symbols-outlined text-[20px]">logout</span>
-            </Link>
+            </button>
           </div>
         </div>
       </aside>

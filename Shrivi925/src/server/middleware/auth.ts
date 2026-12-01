@@ -2,7 +2,12 @@
  * SHRIVI Server Middleware - Role-Based Access Control (RBAC)
  */
 
-import { verifyToken } from "../auth/tokens";
+import { verifyAdminToken, verifyToken } from "../auth/tokens";
+import { AdminPermission, isAdminPortalRole } from "../auth/permissions";
+import {
+  PersistentAdminAuthResult,
+  validatePersistentAdminSession,
+} from "../auth/adminSessions";
 import { UserRole } from "../types/api";
 
 export interface AuthenticatedUser {
@@ -13,6 +18,7 @@ export interface AuthenticatedUser {
 }
 
 export const SESSION_COOKIE_NAME = "shrivi_session";
+export const ADMIN_SESSION_COOKIE_NAME = "shrivi_admin_session";
 export const ORDER_RECEIPT_COOKIE_NAME = "shrivi_order_receipt";
 
 export function extractCookieValue(request: Request, cookieName: string): string | null {
@@ -98,4 +104,65 @@ export function requireAuthorizedRole(
   }
 
   return { authorized: true, user };
+}
+
+export function extractAuthToken(request: Request): string | null {
+  const authHeader = request.headers.get("Authorization");
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const bearer = authHeader.substring(7).trim();
+    if (bearer) return bearer;
+  }
+  return extractCookieValue(request, SESSION_COOKIE_NAME);
+}
+
+export function extractAdminAuthToken(request: Request): string | null {
+  const authHeader = request.headers.get("Authorization");
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    const bearer = authHeader.substring(7).trim();
+    if (bearer) return bearer;
+  }
+  return extractCookieValue(request, ADMIN_SESSION_COOKIE_NAME);
+}
+
+export type ServerAdminAuthResult = PersistentAdminAuthResult;
+
+/**
+ * Authenticates admin/staff requests against PostgreSQL AdminSession + live User role & RBAC.
+ * Fails closed (401/403/503) if the token is missing, revoked, expired, downgraded, or DB fails.
+ */
+export async function requireServerAdminAuth(
+  request: Request,
+  requiredPermission?: AdminPermission
+): Promise<ServerAdminAuthResult> {
+  const token = extractAdminAuthToken(request);
+  if (!token) {
+    return {
+      authorized: false,
+      status: 401,
+      error: "Unauthorized: Valid session required",
+    };
+  }
+
+  const payload = verifyAdminToken(token);
+  if (!payload) {
+    return {
+      authorized: false,
+      status: 401,
+      error: "Unauthorized: Valid session required",
+    };
+  }
+
+  // Verified customer tokens never have AdminSession rows; fail explicitly with 403 Forbidden
+  if (!isAdminPortalRole(payload.role)) {
+    return {
+      authorized: false,
+      status: 403,
+      error: "Forbidden: Administrator or staff privileges required",
+    };
+  }
+
+  return validatePersistentAdminSession(
+    { sub: payload.sub, jti: payload.jti },
+    requiredPermission
+  );
 }

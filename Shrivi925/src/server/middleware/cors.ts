@@ -184,6 +184,36 @@ export function clearSessionCookie(
   return response;
 }
 
+export function attachAdminSessionCookie(
+  response: NextResponse,
+  token: string,
+  request?: Request,
+  maxAgeSeconds = 8 * 60 * 60
+): NextResponse {
+  response.cookies.set("shrivi_admin_session", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: isSecureRequest(request),
+    maxAge: maxAgeSeconds,
+  });
+  return response;
+}
+
+export function clearAdminSessionCookie(
+  response: NextResponse,
+  request?: Request
+): NextResponse {
+  response.cookies.set("shrivi_admin_session", "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: isSecureRequest(request),
+    maxAge: 0,
+  });
+  return response;
+}
+
 export function attachOrderReceiptCookie(
   response: NextResponse,
   receiptToken: string,

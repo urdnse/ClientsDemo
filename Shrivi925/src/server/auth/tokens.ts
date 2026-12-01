@@ -30,13 +30,28 @@ function getJwtSecret(): string {
   return secret;
 }
 
-interface TokenPayload {
+export interface TokenPayload {
   sub: string;
   email: string;
   name: string;
   role: UserRole;
+  jti?: string;
   iat: number;
   exp: number;
+}
+
+export interface AdminTokenPayload extends TokenPayload {
+  jti: string;
+}
+
+const revokedTokenJtis = new Map<string, number>();
+
+function pruneRevokedTokens(nowSeconds: number): void {
+  for (const [jti, exp] of revokedTokenJtis.entries()) {
+    if (exp <= nowSeconds) {
+      revokedTokenJtis.delete(jti);
+    }
+  }
 }
 
 function base64UrlEncode(str: string): string {
@@ -108,10 +123,20 @@ function verifySignedPayload<T>(token: string): T | null {
       return null;
     }
 
-    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as T & { exp?: number };
+    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as T & {
+      exp?: number;
+      jti?: string;
+    };
     const now = Math.floor(Date.now() / 1000);
-    if (payload.exp && payload.exp < now) {
+    if (typeof payload.exp !== "number" || payload.exp <= now) {
       return null;
+    }
+
+    if (payload.jti) {
+      pruneRevokedTokens(now);
+      if (revokedTokenJtis.has(payload.jti)) {
+        return null;
+      }
     }
 
     return payload;
@@ -127,15 +152,98 @@ export function generateToken(user: User, expiresInSeconds = 86400 * 7): string 
     email: user.email,
     name: user.name,
     role: user.role,
+    jti: crypto.randomBytes(12).toString("hex"),
     iat: now,
     exp: now + expiresInSeconds,
   };
   return signTokenPayload(payload);
 }
 
+export function generateAdminToken(
+  user: User,
+  expiresInSeconds = 8 * 60 * 60
+): { token: string; tokenId: string; expiresAt: Date } {
+  const now = Math.floor(Date.now() / 1000);
+  const exp = now + expiresInSeconds;
+  const tokenId = crypto.randomBytes(16).toString("hex");
+  const payload: AdminTokenPayload = {
+    sub: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    jti: tokenId,
+    iat: now,
+    exp,
+  };
+  return {
+    token: signTokenPayload(payload),
+    tokenId,
+    expiresAt: new Date(exp * 1000),
+  };
+}
+
+export function verifyAdminToken(token: string): AdminTokenPayload | null {
+  try {
+    const secret = getJwtSecret();
+    const parts = token.split(".");
+    if (parts.length !== 3) return null;
+
+    const [encodedHeader, encodedPayload, signature] = parts;
+    const signatureInput = `${encodedHeader}.${encodedPayload}`;
+    const expectedSignature = crypto
+      .createHmac("sha256", secret)
+      .update(signatureInput)
+      .digest("base64")
+      .replace(/=/g, "")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_");
+
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSignature);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return null;
+    }
+
+    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as AdminTokenPayload & {
+      typ?: string;
+    };
+    const now = Math.floor(Date.now() / 1000);
+    if (
+      !payload ||
+      payload.typ === "order_receipt" ||
+      !payload.sub ||
+      !payload.role ||
+      typeof payload.jti !== "string" ||
+      !payload.jti.trim() ||
+      typeof payload.exp !== "number" ||
+      payload.exp <= now
+    ) {
+      return null;
+    }
+
+    return payload;
+  } catch {
+    return null;
+  }
+}
+
+export function revokeToken(token: string): boolean {
+  const payload = verifyToken(token);
+  if (!payload) return false;
+  const key = payload.jti || crypto.createHash("sha256").update(token).digest("hex");
+  const now = Math.floor(Date.now() / 1000);
+  pruneRevokedTokens(now);
+  revokedTokenJtis.set(key, payload.exp);
+  return true;
+}
+
 export function verifyToken(token: string): TokenPayload | null {
   const payload = verifySignedPayload<TokenPayload & { typ?: string }>(token);
   if (!payload || payload.typ === "order_receipt" || !payload.sub || !payload.role) {
+    return null;
+  }
+  const tokenKey = payload.jti || crypto.createHash("sha256").update(token).digest("hex");
+  if (revokedTokenJtis.has(tokenKey)) {
     return null;
   }
   return payload;

@@ -49,18 +49,36 @@ enum AddressType {
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  role         Role     @default(CUSTOMER)
-  phone        String?
-  avatar       String?
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id            String         @id @default(cuid())
+  name          String
+  email         String         @unique
+  role          Role           @default(CUSTOMER)
+  phone         String?
+  avatar        String?
+  passwordHash  String
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+
+  adminSessions AdminSession[]
 
   @@index([email])
   @@index([role])
+}
+
+model AdminSession {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenId    String    @unique
+  expiresAt  DateTime
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime?
+
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
 }
 
 model Customer {

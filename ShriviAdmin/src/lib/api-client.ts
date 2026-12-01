@@ -1,25 +1,41 @@
 /**
- * SHRIVI Admin Panel - API Client
+ * SHRIVI Admin Panel - Authenticated API Client
  *
- * Communicates with the shared /api/v1 REST backend.
- * Provides authenticated administration controls for products, inventory, orders, and customers.
+ * Uses same-origin HttpOnly cookie BFF routes (/api/admin/auth/*) for authentication
+ * without storing JWT tokens in browser localStorage or sessionStorage.
  */
+
+import type { AdminPermission, AdminRole } from "./permissions";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000/api/v1";
 
-interface RequestOptions extends RequestInit {
-  token?: string;
+export interface ApiResult<T> {
+  success: boolean;
+  status?: number;
+  data?: T;
+  error?: string;
+  message?: string;
+}
+
+export interface AuthUserSummary {
+  id: string;
+  name: string;
+  email: string;
+  role: AdminRole;
+  phone?: string;
+  createdAt?: string;
 }
 
 async function apiFetch<T>(
   endpoint: string,
-  options: RequestOptions = {}
-): Promise<{ success: boolean; data?: T; error?: string; message?: string }> {
+  options: RequestInit = {}
+): Promise<ApiResult<T>> {
   try {
-    const url = endpoint.startsWith("http")
-      ? endpoint
-      : `${API_BASE.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`;
+    const url =
+      endpoint.startsWith("http") || endpoint.startsWith("/")
+        ? endpoint
+        : `${API_BASE.replace(/\/$/, "")}/${endpoint.replace(/^\//, "")}`;
 
     const headers: Record<string, string> = {
       "Content-Type": "application/json",
@@ -27,23 +43,25 @@ async function apiFetch<T>(
       ...(options.headers as Record<string, string>),
     };
 
-    const token =
-      options.token ||
-      (typeof window !== "undefined"
-        ? localStorage.getItem("shrivi_admin_token")
-        : null);
-
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
-    }
-
     const res = await fetch(url, {
       ...options,
+      credentials: "include",
       headers,
     });
 
-    const json = await res.json();
-    return json;
+    const json = (await res.json().catch(() => null)) as ApiResult<T> | null;
+    if (!json) {
+      return {
+        success: false,
+        status: res.status,
+        error: `Unexpected server response (${res.status})`,
+      };
+    }
+
+    return {
+      ...json,
+      status: res.status,
+    };
   } catch (err) {
     return {
       success: false,
@@ -56,26 +74,21 @@ export const adminApi = {
   auth: {
     login: (credentials: { email: string; password: string }) =>
       apiFetch<{
-        user: { id: string; name: string; email: string; role: string };
-        token: string;
-      }>("auth/login", {
+        user: AuthUserSummary;
+        permissions: AdminPermission[];
+      }>("/api/admin/auth/login", {
         method: "POST",
         body: JSON.stringify(credentials),
       }),
     me: () =>
       apiFetch<{
-        user: { id: string; name: string; email: string; role: string };
-      }>("auth/me"),
-    setToken: (token: string) => {
-      if (typeof window !== "undefined") {
-        localStorage.setItem("shrivi_admin_token", token);
-      }
-    },
-    logout: () => {
-      if (typeof window !== "undefined") {
-        localStorage.removeItem("shrivi_admin_token");
-      }
-    },
+        user: AuthUserSummary;
+        permissions: AdminPermission[];
+      }>("/api/admin/auth/me"),
+    logout: () =>
+      apiFetch<null>("/api/admin/auth/logout", {
+        method: "POST",
+      }),
   },
 
   products: {
@@ -85,21 +98,21 @@ export const adminApi = {
       if (params?.search) qs.set("search", params.search);
       if (params?.status) qs.set("status", params.status);
       const str = qs.toString();
-      return apiFetch<any[]>(`products${str ? `?${str}` : ""}`);
+      return apiFetch<unknown[]>(`products${str ? `?${str}` : ""}`);
     },
-    get: (id: string) => apiFetch<any>(`products/${id}`),
-    create: (product: any) =>
-      apiFetch<any>("products", {
+    get: (id: string) => apiFetch<unknown>(`products/${id}`),
+    create: (product: unknown) =>
+      apiFetch<unknown>("products", {
         method: "POST",
         body: JSON.stringify(product),
       }),
-    update: (id: string, updates: any) =>
-      apiFetch<any>(`products/${id}`, {
+    update: (id: string, updates: unknown) =>
+      apiFetch<unknown>(`products/${id}`, {
         method: "PUT",
         body: JSON.stringify(updates),
       }),
     delete: (id: string) =>
-      apiFetch<any>(`products/${id}`, {
+      apiFetch<unknown>(`products/${id}`, {
         method: "DELETE",
       }),
   },
@@ -107,7 +120,7 @@ export const adminApi = {
   inventory: {
     getSummary: () =>
       apiFetch<{
-        items: any[];
+        items: unknown[];
         stats: {
           totalProducts: number;
           totalUnits: number;
@@ -116,32 +129,32 @@ export const adminApi = {
           outOfStockCount: number;
         };
       }>("inventory"),
-    adjustStock: (productId: string, newStock: number) =>
-      apiFetch<any>("inventory", {
+    adjustStock: (productId: string, newStock: number, reason?: string) =>
+      apiFetch<unknown>("inventory", {
         method: "POST",
-        body: JSON.stringify({ productId, newStock }),
+        body: JSON.stringify({ productId, newStock, reason }),
       }),
   },
 
   orders: {
-    list: () => apiFetch<any[]>("orders"),
-    get: (id: string) => apiFetch<any>(`orders/${id}`),
+    list: () => apiFetch<unknown[]>("orders"),
+    get: (id: string) => apiFetch<unknown>(`orders/${id}`),
     updateStatus: (
       id: string,
       status: string,
       courier?: { name: string; trackingNumber: string; trackingUrl?: string }
     ) =>
-      apiFetch<any>(`orders/${id}`, {
+      apiFetch<unknown>(`orders/${id}`, {
         method: "PATCH",
         body: JSON.stringify({ status, courier }),
       }),
   },
 
   customers: {
-    list: () => apiFetch<any[]>("customers"),
+    list: () => apiFetch<unknown[]>("customers"),
   },
 
   coupons: {
-    list: () => apiFetch<any[]>("coupons"),
+    list: () => apiFetch<unknown[]>("coupons"),
   },
 };

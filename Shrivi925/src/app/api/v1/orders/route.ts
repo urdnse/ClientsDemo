@@ -1,6 +1,6 @@
 import { OrderService } from "@/server/services/orderService";
 import { assertJwtConfigured, generateOrderReceiptToken } from "@/server/auth/tokens";
-import { authenticateRequest, requireRole } from "@/server/middleware/auth";
+import { authenticateRequest, requireServerAdminAuth } from "@/server/middleware/auth";
 import {
   attachOrderReceiptCookie,
   handleOptions,
@@ -15,9 +15,8 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const user = authenticateRequest(request);
-
-  if (user && requireRole(user, ["admin", "staff"])) {
+  const adminAuth = await requireServerAdminAuth(request, "orders:read");
+  if (adminAuth.authorized) {
     const orders = await OrderService.listOrders();
     return jsonResponse(
       {
@@ -30,6 +29,7 @@ export async function GET(request: Request) {
     );
   }
 
+  const user = authenticateRequest(request);
   // If customer token, query only this customer's orders directly
   if (user) {
     const customerOrders = await OrderService.listCustomerOrders(user.email);

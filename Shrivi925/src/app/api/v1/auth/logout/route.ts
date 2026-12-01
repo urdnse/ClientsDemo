@@ -1,3 +1,5 @@
+import { revokeToken } from "@/server/auth/tokens";
+import { extractAuthToken } from "@/server/middleware/auth";
 import { clearSessionCookie, handleOptions, jsonResponse } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
@@ -7,6 +9,11 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function POST(request: Request) {
+  const token = extractAuthToken(request);
+  if (token) {
+    revokeToken(token);
+  }
+
   const response = jsonResponse(
     {
       success: true,

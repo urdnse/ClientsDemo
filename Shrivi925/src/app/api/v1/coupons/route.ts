@@ -1,5 +1,5 @@
 import { CouponService } from "@/server/services/couponService";
-import { requireAuthorizedRole } from "@/server/middleware/auth";
+import { requireServerAdminAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
@@ -9,7 +9,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  const auth = await requireServerAdminAuth(request, "coupons:read");
   if (!auth.authorized) {
     return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }

@@ -1,6 +1,6 @@
 import { OrderService } from "@/server/services/orderService";
 import { authorizeOrderAccess } from "@/server/services/orderAuthorization";
-import { requireAuthorizedRole } from "@/server/middleware/auth";
+import { requireServerAdminAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { validateOrderStatusUpdateInput } from "@/server/validation/apiValidation";
 
@@ -31,7 +31,7 @@ export async function GET(request: Request, { params }: RouteParams) {
       );
     }
 
-    const access = authorizeOrderAccess(request, {
+    const access = await authorizeOrderAccess(request, {
       id: order.id,
       customerEmail: order.customer.email,
     });
@@ -47,7 +47,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 }
 
 export async function PATCH(request: Request, { params }: RouteParams) {
-  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  const auth = await requireServerAdminAuth(request, "orders:write");
   if (!auth.authorized) {
     return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }

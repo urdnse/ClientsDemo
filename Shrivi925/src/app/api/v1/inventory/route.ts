@@ -1,5 +1,5 @@
 import { InventoryService } from "@/server/services/inventoryService";
-import { requireAuthorizedRole } from "@/server/middleware/auth";
+import { requireServerAdminAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { validateInventoryAdjustmentInput } from "@/server/validation/apiValidation";
 
@@ -10,7 +10,7 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  const auth = await requireServerAdminAuth(request, "inventory:read");
   if (!auth.authorized) {
     return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
@@ -24,7 +24,7 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  const auth = await requireServerAdminAuth(request, "inventory:write");
   if (!auth.authorized) {
     return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }

@@ -2,7 +2,7 @@
  * SHRIVI Order & Payment Access Authorization Helper
  *
  * Ensures consistent customer/admin/guest-receipt ownership checks across order lookup
- * and payment lifecycle endpoints.
+ * and payment lifecycle endpoints, enforcing live DB admin session validation for staff/admin.
  */
 
 import { verifyOrderReceiptToken } from "../auth/tokens";
@@ -12,22 +12,42 @@ import {
   extractCookieValue,
   ORDER_RECEIPT_COOKIE_NAME,
   requireRole,
+  requireServerAdminAuth,
 } from "../middleware/auth";
 
 export type OrderAccessResult =
   | { authorized: true; actor: "admin" | "staff" | "customer" | "guest_receipt"; user?: AuthenticatedUser }
-  | { authorized: false; status: 401 | 403; error: string };
+  | { authorized: false; status: 401 | 403 | 503; error: string };
 
-export function authorizeOrderAccess(
+export async function authorizeOrderAccess(
   request: Request,
   order: { id: string; customerEmail: string },
   options: { allowAdmin?: boolean } = {}
-): OrderAccessResult {
+): Promise<OrderAccessResult> {
   const user = authenticateRequest(request);
 
   if (user) {
     if (options.allowAdmin !== false && requireRole(user, ["admin", "staff"])) {
-      return { authorized: true, actor: user.role === "admin" ? "admin" : "staff", user };
+      const adminAuth = await requireServerAdminAuth(request, "orders:read");
+      if (adminAuth.authorized) {
+        return {
+          authorized: true,
+          actor: adminAuth.user.role === "admin" ? "admin" : "staff",
+          user: {
+            userId: adminAuth.user.id,
+            email: adminAuth.user.email,
+            name: adminAuth.user.name,
+            role: adminAuth.user.role,
+          },
+        };
+      }
+
+      const denied = adminAuth as { authorized: false; status: 401 | 403 | 503; error: string };
+      return {
+        authorized: false,
+        status: denied.status,
+        error: denied.error,
+      };
     }
 
     if (user.email.toLowerCase() === order.customerEmail.toLowerCase()) {

@@ -46,7 +46,7 @@ export async function POST(request: Request) {
       );
     }
 
-    const access = authorizeOrderAccess(request, {
+    const access = await authorizeOrderAccess(request, {
       id: order.id,
       customerEmail: order.customerEmail,
     });

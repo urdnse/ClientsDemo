@@ -1,26 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { adminApi } from "@/lib/api-client";
 
-export default function AdminLoginPage() {
+function sanitizeRedirectTarget(raw?: string | null): string {
+  if (!raw) return "/dashboard";
+  if (raw.startsWith("/") && !raw.startsWith("//") && raw !== "/login") {
+    return raw;
+  }
+  return "/dashboard";
+}
+
+function AdminLoginForm() {
   const router = useRouter();
-  const [email, setEmail] = useState("admin@shrivi.bringx.bond");
-  const [password, setPassword] = useState("••••••••••••");
-  const [remember, setRemember] = useState(true);
+  const searchParams = useSearchParams();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
+  const [infoMsg, setInfoMsg] = useState("");
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
     setErrorMsg("");
+    setInfoMsg("");
 
-    setTimeout(() => {
+    const result = await adminApi.auth.login({
+      email: email.trim(),
+      password,
+    });
+
+    if (!result.success || !result.data?.user) {
       setIsLoading(false);
-      router.push("/dashboard");
-    }, 400);
+      setErrorMsg(result.error || "Invalid credentials or insufficient privileges.");
+      return;
+    }
+
+    const target = sanitizeRedirectTarget(searchParams.get("redirect"));
+    router.replace(target);
+    router.refresh();
   };
 
   return (
@@ -35,7 +56,6 @@ export default function AdminLoginPage() {
 
         {/* Brand Header */}
         <div className="flex flex-col items-center text-center relative z-10 w-full mb-6">
-          {/* Brand Icon Hexagon */}
           <div className="w-14 h-14 rounded-xl bg-surface-container-high shadow-lg flex items-center justify-center text-primary mb-4 border border-primary/20">
             <span className="material-symbols-outlined text-[30px]">diamond</span>
           </div>
@@ -50,7 +70,7 @@ export default function AdminLoginPage() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high/60 mt-3 border border-surface-container-highest">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
             <span className="font-tabular-data text-[11px] uppercase tracking-wider text-on-surface-variant font-semibold">
-              Admin Portal • Secure Access
+              Admin Portal • Restricted Access
             </span>
           </div>
         </div>
@@ -62,23 +82,29 @@ export default function AdminLoginPage() {
               {errorMsg}
             </div>
           )}
+          {infoMsg && (
+            <div className="p-3 rounded-lg bg-surface-container-high border border-primary/30 text-primary text-xs">
+              {infoMsg}
+            </div>
+          )}
 
           {/* Email */}
           <div className="flex flex-col gap-1.5">
             <label className="text-xs uppercase font-semibold text-outline">
-              Email Address
+              Admin Email Address
             </label>
             <div className="relative">
               <span className="material-symbols-outlined absolute left-3.5 top-3 text-[18px] text-outline">
                 mail
               </span>
               <input
-                type="text"
+                type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
+                autoComplete="email"
                 className="w-full rounded-lg bg-surface-container-low border border-outline-variant/40 focus:border-primary focus:ring-1 focus:ring-primary pl-10 pr-4 py-2.5 text-on-surface text-sm outline-none"
-                placeholder="admin@shrivi.bringx.bond"
+                placeholder="Enter administrator email"
               />
             </div>
           </div>
@@ -91,7 +117,11 @@ export default function AdminLoginPage() {
               </label>
               <button
                 type="button"
-                onClick={() => alert("Demo Mode: Click 'Sign In to Admin' to enter dashboard.")}
+                onClick={() =>
+                  setInfoMsg(
+                    "Administrator password resets must be performed by the store owner via authorized server management."
+                  )
+                }
                 className="text-xs text-primary hover:underline font-semibold"
               >
                 Forgot?
@@ -106,30 +136,18 @@ export default function AdminLoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                autoComplete="current-password"
                 className="w-full rounded-lg bg-surface-container-low border border-outline-variant/40 focus:border-primary focus:ring-1 focus:ring-primary pl-10 pr-4 py-2.5 text-on-surface text-sm outline-none"
+                placeholder="Enter password"
               />
             </div>
-          </div>
-
-          {/* Remember me */}
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="remember-me"
-              checked={remember}
-              onChange={(e) => setRemember(e.target.checked)}
-              className="accent-primary rounded"
-            />
-            <label htmlFor="remember-me" className="text-xs text-on-surface-variant cursor-pointer">
-              Remember this device
-            </label>
           </div>
 
           {/* Submit Button */}
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full py-3 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-sm font-bold shadow-lg transition-all flex items-center justify-center gap-2 border border-primary/20"
+            className="w-full py-3 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-sm font-bold shadow-lg transition-all flex items-center justify-center gap-2 border border-primary/20 mt-1"
           >
             {isLoading ? (
               <span className="flex items-center gap-2">
@@ -158,5 +176,13 @@ export default function AdminLoginPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function AdminLoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <AdminLoginForm />
+    </Suspense>
   );
 }

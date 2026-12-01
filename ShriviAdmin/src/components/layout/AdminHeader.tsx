@@ -4,11 +4,21 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
+import type { AdminSessionUser } from "@/lib/server-auth";
+
 interface AdminHeaderProps {
   onMenuToggle?: () => void;
+  user?: AdminSessionUser;
 }
 
-export default function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
+function getInitials(name?: string): string {
+  if (!name) return "AD";
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+}
+
+export default function AdminHeader({ onMenuToggle, user }: AdminHeaderProps) {
   const pathname = usePathname();
   const [showNotifications, setShowNotifications] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -154,8 +164,11 @@ export default function AdminHeader({ onMenuToggle }: AdminHeaderProps) {
         </div>
 
         {/* User Avatar Badge */}
-        <div className="w-8 h-8 rounded-full bg-surface-container border border-primary/30 flex items-center justify-center text-primary font-bold text-xs">
-          RS
+        <div
+          className="w-8 h-8 rounded-full bg-surface-container border border-primary/30 flex items-center justify-center text-primary font-bold text-xs"
+          title={user ? `${user.name} (${user.role})` : "Admin"}
+        >
+          {getInitials(user?.name)}
         </div>
       </div>
     </header>

@@ -1,9 +1,5 @@
 import { ProductService } from "@/server/services/productService";
-import {
-  authenticateRequest,
-  requireAuthorizedRole,
-  requireRole,
-} from "@/server/middleware/auth";
+import { requireServerAdminAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { validateProductUpdateInput } from "@/server/validation/apiValidation";
 
@@ -35,20 +31,9 @@ export async function GET(request: Request, { params }: RouteParams) {
     }
 
     if (product.status !== "active") {
-      const user = authenticateRequest(request);
-      if (!user) {
-        return jsonResponse(
-          { success: false, error: "Unauthorized: Admin or staff credentials required" },
-          401,
-          request
-        );
-      }
-      if (!requireRole(user, ["admin", "staff"])) {
-        return jsonResponse(
-          { success: false, error: "Forbidden: Insufficient permissions to view non-active product" },
-          403,
-          request
-        );
+      const auth = await requireServerAdminAuth(request, "products:read");
+      if (!auth.authorized) {
+        return jsonResponse({ success: false, error: auth.error }, auth.status, request);
       }
     }
 
@@ -59,7 +44,7 @@ export async function GET(request: Request, { params }: RouteParams) {
 }
 
 export async function PUT(request: Request, { params }: RouteParams) {
-  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  const auth = await requireServerAdminAuth(request, "products:write");
   if (!auth.authorized) {
     return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
@@ -98,9 +83,7 @@ export async function PUT(request: Request, { params }: RouteParams) {
 }
 
 export async function DELETE(request: Request, { params }: RouteParams) {
-  const auth = requireAuthorizedRole(request, ["admin"], {
-    forbiddenMessage: "Forbidden: Administrator privileges required",
-  });
+  const auth = await requireServerAdminAuth(request, "products:delete");
   if (!auth.authorized) {
     return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
