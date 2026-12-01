@@ -65,3 +65,37 @@ export function requireRole(
   if (!user) return false;
   return allowedRoles.includes(user.role);
 }
+
+export type RoleAuthResult =
+  | { authorized: true; user: AuthenticatedUser }
+  | { authorized: false; status: 401 | 403; error: string };
+
+export function requireAuthorizedRole(
+  request: Request,
+  allowedRoles: UserRole[],
+  options: {
+    unauthorizedMessage?: string;
+    forbiddenMessage?: string;
+  } = {}
+): RoleAuthResult {
+  const user = authenticateRequest(request);
+  if (!user) {
+    return {
+      authorized: false,
+      status: 401,
+      error: options.unauthorizedMessage || "Unauthorized: Missing or invalid credentials",
+    };
+  }
+
+  if (!requireRole(user, allowedRoles)) {
+    return {
+      authorized: false,
+      status: 403,
+      error:
+        options.forbiddenMessage ||
+        "Forbidden: Administrator or staff privileges required",
+    };
+  }
+
+  return { authorized: true, user };
+}

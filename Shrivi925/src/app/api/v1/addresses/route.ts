@@ -1,5 +1,5 @@
 import { authenticateRequest } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { AddressService } from "@/server/services/addressService";
 
 export const dynamic = "force-dynamic";
@@ -30,14 +30,7 @@ export async function GET(request: Request) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to load addresses",
-      },
-      500,
-      request
-    );
+    return safeApiError("GET /api/v1/addresses", error, "Failed to load addresses", 500, request);
   }
 }
 
@@ -52,7 +45,10 @@ export async function POST(request: Request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonResponse({ success: false, error: "Invalid address payload." }, 400, request);
+    }
     const result = await AddressService.createForUser(user, body);
 
     if (result.error || !result.address) {
@@ -73,13 +69,6 @@ export async function POST(request: Request) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to save address",
-      },
-      500,
-      request
-    );
+    return safeApiError("POST /api/v1/addresses", error, "Failed to save address", 500, request);
   }
 }

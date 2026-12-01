@@ -1,5 +1,5 @@
 import { authenticateRequest } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { AddressService } from "@/server/services/addressService";
 
 interface RouteParams {
@@ -24,7 +24,10 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 
   try {
     const { id } = await params;
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonResponse({ success: false, error: "Invalid address update payload." }, 400, request);
+    }
     const result = await AddressService.updateForUser(user, id, body);
 
     if (result.error || !result.address) {
@@ -45,14 +48,7 @@ export async function PATCH(request: Request, { params }: RouteParams) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to update address",
-      },
-      500,
-      request
-    );
+    return safeApiError("PATCH /api/v1/addresses/[id]", error, "Failed to update address", 500, request);
   }
 }
 
@@ -87,13 +83,6 @@ export async function DELETE(request: Request, { params }: RouteParams) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to delete address",
-      },
-      500,
-      request
-    );
+    return safeApiError("DELETE /api/v1/addresses/[id]", error, "Failed to delete address", 500, request);
   }
 }

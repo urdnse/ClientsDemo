@@ -5,8 +5,8 @@
 import { serverDb } from "../db/database";
 
 export class CouponService {
-  public static async listCoupons() {
-    return serverDb.getAllCoupons();
+  public static async listCoupons(includeInactive = false) {
+    return serverDb.getAllCoupons(includeInactive);
   }
 
   public static async validateCoupon(code: string, subtotal: number) {

@@ -37,6 +37,20 @@ export class ProductService {
   }
 
   public static async createProduct(input: Partial<Product>): Promise<Product> {
+    const price = input.price ?? 1499;
+    const originalPrice = input.originalPrice ?? price;
+    const stock = input.stock ?? 0;
+
+    if (!Number.isInteger(price) || price <= 0) {
+      throw new Error("Product price must be a positive integer.");
+    }
+    if (!Number.isInteger(originalPrice) || originalPrice <= 0 || originalPrice < price) {
+      throw new Error("Product originalPrice must be a positive integer >= price.");
+    }
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("Product stock must be a non-negative integer.");
+    }
+
     const id = `shr-${Date.now().toString().slice(-6)}`;
     const slug =
       input.slug ||
@@ -52,9 +66,9 @@ export class ProductService {
       category: input.category || "rings",
       collection: input.collection || "timeless-classics",
       badge: input.badge,
-      price: Number(input.price) || 1499,
-      originalPrice: Number(input.originalPrice) || 2999,
-      stock: Number(input.stock) || 10,
+      price,
+      originalPrice,
+      stock,
       sku:
         input.sku ||
         `SHR-${(input.category || "JEW").substring(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`,
@@ -96,16 +110,28 @@ export class ProductService {
     const existing = await serverDb.getProductByIdOrSlug(id);
     if (!existing) return null;
 
+    const price = updates.price !== undefined ? updates.price : existing.price;
+    const originalPrice =
+      updates.originalPrice !== undefined ? updates.originalPrice : existing.originalPrice;
+    const stock = updates.stock !== undefined ? updates.stock : existing.stock;
+
+    if (!Number.isInteger(price) || price <= 0) {
+      throw new Error("Product price must be a positive integer.");
+    }
+    if (!Number.isInteger(originalPrice) || originalPrice <= 0) {
+      throw new Error("Product originalPrice must be a positive integer.");
+    }
+    if (!Number.isInteger(stock) || stock < 0) {
+      throw new Error("Product stock must be a non-negative integer.");
+    }
+
     const updated: Product = {
       ...existing,
       ...updates,
       id: existing.id,
-      price: updates.price !== undefined ? Number(updates.price) : existing.price,
-      originalPrice:
-        updates.originalPrice !== undefined
-          ? Number(updates.originalPrice)
-          : existing.originalPrice,
-      stock: updates.stock !== undefined ? Number(updates.stock) : existing.stock,
+      price,
+      originalPrice,
+      stock,
       updatedAt: new Date().toISOString(),
     };
 

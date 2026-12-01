@@ -1,6 +1,11 @@
 import { ProductService } from "@/server/services/productService";
-import { authenticateRequest, requireRole } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import {
+  authenticateRequest,
+  requireAuthorizedRole,
+  requireRole,
+} from "@/server/middleware/auth";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
+import { validateProductUpdateInput } from "@/server/validation/apiValidation";
 
 interface RouteParams {
   params: Promise<{ id: string }>;
@@ -13,38 +18,70 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request, { params }: RouteParams) {
-  const { id } = await params;
-  const product = await ProductService.getProduct(id);
+  try {
+    const { id } = await params;
+    const cleanId = id?.trim();
+    if (!cleanId) {
+      return jsonResponse({ success: false, error: "Valid product identifier is required" }, 400, request);
+    }
 
-  if (!product) {
-    return jsonResponse(
-      { success: false, error: `Product '${id}' not found` },
-      404,
-      request
-    );
+    const product = await ProductService.getProduct(cleanId);
+    if (!product) {
+      return jsonResponse(
+        { success: false, error: `Product '${cleanId}' not found` },
+        404,
+        request
+      );
+    }
+
+    if (product.status !== "active") {
+      const user = authenticateRequest(request);
+      if (!user) {
+        return jsonResponse(
+          { success: false, error: "Unauthorized: Admin or staff credentials required" },
+          401,
+          request
+        );
+      }
+      if (!requireRole(user, ["admin", "staff"])) {
+        return jsonResponse(
+          { success: false, error: "Forbidden: Insufficient permissions to view non-active product" },
+          403,
+          request
+        );
+      }
+    }
+
+    return jsonResponse({ success: true, data: product }, 200, request);
+  } catch (error) {
+    return safeApiError("GET /api/v1/products/[id]", error, "Failed to load product", 500, request);
   }
-
-  return jsonResponse({ success: true, data: product }, 200, request);
 }
 
 export async function PUT(request: Request, { params }: RouteParams) {
-  const user = authenticateRequest(request);
-  if (!user || !requireRole(user, ["admin", "staff"])) {
-    return jsonResponse(
-      { success: false, error: "Forbidden: Admin or staff credentials required" },
-      403,
-      request
-    );
+  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  if (!auth.authorized) {
+    return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
 
-  const { id } = await params;
   try {
-    const body = await request.json();
-    const updated = await ProductService.updateProduct(id, body);
+    const { id } = await params;
+    const cleanId = id?.trim();
+    if (!cleanId) {
+      return jsonResponse({ success: false, error: "Valid product identifier is required" }, 400, request);
+    }
+
+    const body = await request.json().catch(() => null);
+    const validated = validateProductUpdateInput(body);
+    if (!validated.valid) {
+      return jsonResponse({ success: false, error: validated.error }, validated.status, request);
+    }
+
+    const updated = await ProductService.updateProduct(cleanId, validated.data);
 
     if (!updated) {
       return jsonResponse(
-        { success: false, error: `Product '${id}' not found` },
+        { success: false, error: `Product '${cleanId}' not found` },
         404,
         request
       );
@@ -56,38 +93,41 @@ export async function PUT(request: Request, { params }: RouteParams) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      { success: false, error: "Failed to update product", details: String(error) },
-      400,
-      request
-    );
+    return safeApiError("PUT /api/v1/products/[id]", error, "Failed to update product", 500, request);
   }
 }
 
 export async function DELETE(request: Request, { params }: RouteParams) {
-  const user = authenticateRequest(request);
-  if (!user || !requireRole(user, ["admin"])) {
-    return jsonResponse(
-      { success: false, error: "Forbidden: Administrator privileges required" },
-      403,
-      request
-    );
+  const auth = requireAuthorizedRole(request, ["admin"], {
+    forbiddenMessage: "Forbidden: Administrator privileges required",
+  });
+  if (!auth.authorized) {
+    return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
 
-  const { id } = await params;
-  const deleted = await ProductService.deleteProduct(id);
+  try {
+    const { id } = await params;
+    const cleanId = id?.trim();
+    if (!cleanId) {
+      return jsonResponse({ success: false, error: "Valid product identifier is required" }, 400, request);
+    }
 
-  if (!deleted) {
+    const deleted = await ProductService.deleteProduct(cleanId);
+
+    if (!deleted) {
+      return jsonResponse(
+        { success: false, error: `Product '${cleanId}' not found` },
+        404,
+        request
+      );
+    }
+
     return jsonResponse(
-      { success: false, error: `Product '${id}' not found` },
-      404,
+      { success: true, message: `Product '${cleanId}' successfully removed` },
+      200,
       request
     );
+  } catch (error) {
+    return safeApiError("DELETE /api/v1/products/[id]", error, "Failed to delete product", 500, request);
   }
-
-  return jsonResponse(
-    { success: true, message: `Product '${id}' successfully removed` },
-    200,
-    request
-  );
 }

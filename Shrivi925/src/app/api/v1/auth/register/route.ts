@@ -2,7 +2,12 @@ import { prisma } from "@/server/db/prisma";
 import { assertJwtConfigured, generateToken } from "@/server/auth/tokens";
 import { hashPassword } from "@/server/security/passwords";
 import { authRateLimiter } from "@/server/security/rateLimiter";
-import { attachSessionCookie, handleOptions, jsonResponse } from "@/server/middleware/cors";
+import {
+  attachSessionCookie,
+  handleOptions,
+  jsonResponse,
+  safeApiError,
+} from "@/server/middleware/cors";
 import { User } from "@/server/types/api";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +36,10 @@ export async function POST(request: Request) {
       );
     }
 
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonResponse({ success: false, error: "Invalid JSON registration payload." }, 400, request);
+    }
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
@@ -148,13 +156,6 @@ export async function POST(request: Request) {
 
     return attachSessionCookie(response, token, request, 86400 * 7);
   } catch (error) {
-    return jsonResponse(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Registration failed",
-      },
-      500,
-      request
-    );
+    return safeApiError("POST /api/v1/auth/register", error, "Registration failed", 500, request);
   }
 }

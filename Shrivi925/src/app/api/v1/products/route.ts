@@ -1,6 +1,14 @@
 import { ProductService } from "@/server/services/productService";
-import { authenticateRequest, requireRole } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import {
+  authenticateRequest,
+  requireAuthorizedRole,
+  requireRole,
+} from "@/server/middleware/auth";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
+import {
+  validateProductCreateInput,
+  validateProductQueryParams,
+} from "@/server/validation/apiValidation";
 
 export const dynamic = "force-dynamic";
 
@@ -9,49 +17,71 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const category = searchParams.get("category") || undefined;
-  const status = searchParams.get("status") || undefined;
-  const search = searchParams.get("search") || undefined;
-  const page = parseInt(searchParams.get("page") || "1", 10);
-  const limit = parseInt(searchParams.get("limit") || "50", 10);
+  try {
+    const { searchParams } = new URL(request.url);
+    const user = authenticateRequest(request);
+    const isPrivileged = Boolean(user && requireRole(user, ["admin", "staff"]));
 
-  const result = await ProductService.listProducts({
-    category,
-    status,
-    search,
-    page,
-    limit,
-  });
+    const statusParam = searchParams.get("status")?.trim().toLowerCase();
+    if (
+      statusParam &&
+      statusParam !== "active" &&
+      (statusParam === "draft" || statusParam === "archived") &&
+      !isPrivileged
+    ) {
+      return jsonResponse(
+        {
+          success: false,
+          error: user
+            ? "Forbidden: Admin or staff privileges required to view non-active products."
+            : "Unauthorized: Admin or staff credentials required to view non-active products.",
+        },
+        user ? 403 : 401,
+        request
+      );
+    }
 
-  return jsonResponse(
-    {
-      success: true,
-      data: result.products,
-      meta: {
-        total: result.total,
-        page: result.page,
-        limit: result.limit,
+    const queryCheck = validateProductQueryParams(searchParams, isPrivileged);
+    if (!queryCheck.valid) {
+      return jsonResponse({ success: false, error: queryCheck.error }, queryCheck.status, request);
+    }
+
+    const result = await ProductService.listProducts(queryCheck.data);
+
+    return jsonResponse(
+      {
+        success: true,
+        data: result.products,
+        meta: {
+          total: result.total,
+          page: result.page,
+          limit: result.limit,
+        },
       },
-    },
-    200,
-    request
-  );
+      200,
+      request
+    );
+  } catch (error) {
+    return safeApiError("GET /api/v1/products", error, "Failed to load products", 500, request);
+  }
 }
 
 export async function POST(request: Request) {
-  const user = authenticateRequest(request);
-  if (!user || !requireRole(user, ["admin", "staff"])) {
-    return jsonResponse(
-      { success: false, error: "Forbidden: Admin or staff credentials required to create products" },
-      403,
-      request
-    );
+  const auth = requireAuthorizedRole(request, ["admin", "staff"], {
+    forbiddenMessage: "Forbidden: Admin or staff credentials required to create products",
+  });
+  if (!auth.authorized) {
+    return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
 
   try {
-    const body = await request.json();
-    const product = await ProductService.createProduct(body);
+    const body = await request.json().catch(() => null);
+    const validated = validateProductCreateInput(body);
+    if (!validated.valid) {
+      return jsonResponse({ success: false, error: validated.error }, validated.status, request);
+    }
+
+    const product = await ProductService.createProduct(validated.data);
 
     return jsonResponse(
       {
@@ -63,10 +93,6 @@ export async function POST(request: Request) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      { success: false, error: "Failed to create product", details: String(error) },
-      400,
-      request
-    );
+    return safeApiError("POST /api/v1/products", error, "Failed to create product", 500, request);
   }
 }

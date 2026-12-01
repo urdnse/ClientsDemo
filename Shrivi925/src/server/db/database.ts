@@ -391,11 +391,11 @@ export class ProductionDatabase {
     }
   }
 
-  public async getAllCoupons(): Promise<Coupon[]> {
+  public async getAllCoupons(includeInactive = false): Promise<Coupon[]> {
     this.verifyDatabaseConfig();
     try {
       const rows = await prisma.coupon.findMany({
-        where: { isActive: true },
+        ...(includeInactive ? {} : { where: { isActive: true } }),
         orderBy: { code: "asc" },
       });
       return rows.map((c) => ({

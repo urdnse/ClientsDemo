@@ -1,6 +1,6 @@
 import { serverDb } from "@/server/db/database";
-import { authenticateRequest, requireRole } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { requireAuthorizedRole } from "@/server/middleware/auth";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
 
@@ -9,23 +9,23 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const user = authenticateRequest(request);
-  if (!user || !requireRole(user, ["admin", "staff"])) {
-    return jsonResponse(
-      { success: false, error: "Forbidden: Admin or staff credentials required" },
-      403,
-      request
-    );
+  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  if (!auth.authorized) {
+    return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
 
-  const customers = await serverDb.getAllCustomers();
-  return jsonResponse(
-    {
-      success: true,
-      data: customers,
-      meta: { total: customers.length },
-    },
-    200,
-    request
-  );
+  try {
+    const customers = await serverDb.getAllCustomers();
+    return jsonResponse(
+      {
+        success: true,
+        data: customers,
+        meta: { total: customers.length },
+      },
+      200,
+      request
+    );
+  } catch (error) {
+    return safeApiError("GET /api/v1/customers", error, "Failed to load customers", 500, request);
+  }
 }

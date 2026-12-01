@@ -1,6 +1,7 @@
 import { InventoryService } from "@/server/services/inventoryService";
-import { authenticateRequest, requireRole } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { requireAuthorizedRole } from "@/server/middleware/auth";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
+import { validateInventoryAdjustmentInput } from "@/server/validation/apiValidation";
 
 export const dynamic = "force-dynamic";
 
@@ -9,45 +10,45 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const user = authenticateRequest(request);
-  if (!user || !requireRole(user, ["admin", "staff"])) {
-    return jsonResponse(
-      { success: false, error: "Forbidden: Admin or staff credentials required" },
-      403,
-      request
-    );
-  }
-
-  const summary = await InventoryService.getInventorySummary();
-  return jsonResponse({ success: true, data: summary }, 200, request);
-}
-
-export async function POST(request: Request) {
-  const user = authenticateRequest(request);
-  if (!user || !requireRole(user, ["admin", "staff"])) {
-    return jsonResponse(
-      { success: false, error: "Forbidden: Admin or staff credentials required" },
-      403,
-      request
-    );
+  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  if (!auth.authorized) {
+    return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
 
   try {
-    const body = await request.json();
-    const { productId, newStock } = body;
+    const summary = await InventoryService.getInventorySummary();
+    return jsonResponse({ success: true, data: summary }, 200, request);
+  } catch (error) {
+    return safeApiError("GET /api/v1/inventory", error, "Failed to load inventory", 500, request);
+  }
+}
 
-    if (!productId || newStock === undefined) {
-      return jsonResponse(
-        { success: false, error: "productId and newStock are required" },
-        400,
-        request
-      );
+export async function POST(request: Request) {
+  const auth = requireAuthorizedRole(request, ["admin", "staff"]);
+  if (!auth.authorized) {
+    return jsonResponse({ success: false, error: auth.error }, auth.status, request);
+  }
+
+  try {
+    const body = await request.json().catch(() => null);
+    const validated = validateInventoryAdjustmentInput(body);
+
+    if (!validated.valid) {
+      return jsonResponse({ success: false, error: validated.error }, validated.status, request);
     }
 
-    const adjusted = await InventoryService.adjustStock(productId, Number(newStock));
+    const adjusted = await InventoryService.adjustStock(
+      validated.data.productId,
+      validated.data.newStock,
+      {
+        reason: validated.data.reason,
+        adjustedBy: auth.user.email,
+      }
+    );
+
     if (!adjusted) {
       return jsonResponse(
-        { success: false, error: `Product '${productId}' not found` },
+        { success: false, error: `Product '${validated.data.productId}' not found` },
         404,
         request
       );
@@ -63,10 +64,6 @@ export async function POST(request: Request) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      { success: false, error: "Failed to adjust stock", details: String(error) },
-      400,
-      request
-    );
+    return safeApiError("POST /api/v1/inventory", error, "Failed to adjust stock", 500, request);
   }
 }

@@ -1,5 +1,5 @@
 import { ProductService } from "@/server/services/productService";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
 
@@ -8,14 +8,18 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const categories = await ProductService.listCategories();
-  return jsonResponse(
-    {
-      success: true,
-      data: categories,
-      meta: { total: categories.length },
-    },
-    200,
-    request
-  );
+  try {
+    const categories = await ProductService.listCategories();
+    return jsonResponse(
+      {
+        success: true,
+        data: categories,
+        meta: { total: categories.length },
+      },
+      200,
+      request
+    );
+  } catch (error) {
+    return safeApiError("GET /api/v1/categories", error, "Failed to load categories", 500, request);
+  }
 }

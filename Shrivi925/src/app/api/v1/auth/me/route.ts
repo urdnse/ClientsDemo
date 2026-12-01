@@ -1,5 +1,5 @@
 import { authenticateRequest } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { serverDb } from "@/server/db/database";
 import { prisma } from "@/server/db/prisma";
 
@@ -54,7 +54,10 @@ export async function PATCH(request: Request) {
   }
 
   try {
-    const body = await request.json();
+    const body = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return jsonResponse({ success: false, error: "Invalid profile update payload." }, 400, request);
+    }
     const name = typeof body?.name === "string" ? body.name.trim() : "";
     const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
 
@@ -117,13 +120,6 @@ export async function PATCH(request: Request) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      {
-        success: false,
-        error: error instanceof Error ? error.message : "Failed to update profile",
-      },
-      500,
-      request
-    );
+    return safeApiError("PATCH /api/v1/auth/me", error, "Failed to update profile", 500, request);
   }
 }

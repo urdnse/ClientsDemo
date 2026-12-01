@@ -1,5 +1,6 @@
 import { CouponService } from "@/server/services/couponService";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
+import { validateCouponValidationInput } from "@/server/validation/apiValidation";
 
 export const dynamic = "force-dynamic";
 
@@ -9,18 +10,17 @@ export async function OPTIONS(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
-    const { code, subtotal } = body;
+    const body = await request.json().catch(() => null);
+    const validated = validateCouponValidationInput(body);
 
-    if (!code) {
-      return jsonResponse(
-        { success: false, error: "Coupon code is required" },
-        400,
-        request
-      );
+    if (!validated.valid) {
+      return jsonResponse({ success: false, error: validated.error }, validated.status, request);
     }
 
-    const validation = await CouponService.validateCoupon(code, Number(subtotal) || 0);
+    const validation = await CouponService.validateCoupon(
+      validated.data.code,
+      validated.data.subtotal
+    );
 
     return jsonResponse(
       {
@@ -31,9 +31,11 @@ export async function POST(request: Request) {
       request
     );
   } catch (error) {
-    return jsonResponse(
-      { success: false, error: "Coupon validation failed", details: String(error) },
-      400,
+    return safeApiError(
+      "POST /api/v1/coupons/validate",
+      error,
+      "Coupon validation failed",
+      500,
       request
     );
   }

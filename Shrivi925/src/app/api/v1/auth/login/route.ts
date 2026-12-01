@@ -2,7 +2,7 @@ import { serverDb } from "@/server/db/database";
 import { assertJwtConfigured, generateToken } from "@/server/auth/tokens";
 import { verifyPassword } from "@/server/security/passwords";
 import { authRateLimiter } from "@/server/security/rateLimiter";
-import { attachSessionCookie, handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { attachSessionCookie, handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
 
@@ -13,10 +13,11 @@ export async function OPTIONS(request: Request) {
 export async function POST(request: Request) {
   try {
     const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
-    const body = await request.json();
-    const { email, password } = body;
+    const body = await request.json().catch(() => null);
+    const email = typeof body?.email === "string" ? body.email : "";
+    const password = typeof body?.password === "string" ? body.password : "";
 
-    if (!email || !password || typeof email !== "string" || typeof password !== "string") {
+    if (!email.trim() || !password) {
       return jsonResponse(
         { success: false, error: "Valid email and password are required" },
         400,
@@ -86,10 +87,6 @@ export async function POST(request: Request) {
     );
     return attachSessionCookie(response, token, request, 86400 * 7);
   } catch (error) {
-    return jsonResponse(
-      { success: false, error: "Authentication failed", details: String(error) },
-      500,
-      request
-    );
+    return safeApiError("POST /api/v1/auth/login", error, "Authentication failed", 500, request);
   }
 }

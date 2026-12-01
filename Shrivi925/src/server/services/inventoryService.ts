@@ -25,8 +25,22 @@ export class InventoryService {
     };
   }
 
-  public static async adjustStock(productId: string, newQuantity: number) {
-    const updated = await serverDb.updateProductStock(productId, newQuantity, true);
+  public static async adjustStock(
+    productId: string,
+    newQuantity: number,
+    options?: { reason?: string; adjustedBy?: string }
+  ) {
+    if (!Number.isInteger(newQuantity) || newQuantity < 0) {
+      throw new Error("Stock quantity must be a non-negative integer.");
+    }
+
+    const updated = await serverDb.updateProductStock(
+      productId,
+      newQuantity,
+      true,
+      options?.reason,
+      options?.adjustedBy
+    );
     if (!updated) return null;
 
     let status: "in_stock" | "low_stock" | "out_of_stock" = "in_stock";
