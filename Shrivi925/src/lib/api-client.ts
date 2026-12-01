@@ -221,14 +221,37 @@ export const shriviApi = {
   },
 
   payments: {
-    createIntent: (orderId: string, amount: number) =>
-      apiFetch<{ intentId: string; clientSecret: string }>("payments/create-intent", {
+    createIntent: (orderId: string, receiptToken?: string) =>
+      apiFetch<{
+        orderId: string;
+        razorpayOrderId: string;
+        amount: number;
+        amountInPaise: number;
+        currency: "INR";
+        keyId: string;
+        reused?: boolean;
+      }>("payments/create-intent", {
         method: "POST",
-        body: JSON.stringify({ orderId, amount }),
+        headers: receiptToken ? { "X-Order-Receipt": receiptToken } : undefined,
+        body: JSON.stringify({ orderId }),
       }),
-    verify: (payload: { orderId: string; paymentId: string; signature?: string }) =>
-      apiFetch<{ message: string }>("payments/verify", {
+    verify: (
+      payload: {
+        orderId: string;
+        razorpayOrderId: string;
+        razorpayPaymentId: string;
+        razorpaySignature: string;
+      },
+      receiptToken?: string
+    ) =>
+      apiFetch<{
+        orderId: string;
+        paymentId?: string;
+        paymentStatus?: string;
+        alreadyVerified?: boolean;
+      }>("payments/verify", {
         method: "POST",
+        headers: receiptToken ? { "X-Order-Receipt": receiptToken } : undefined,
         body: JSON.stringify(payload),
       }),
   },

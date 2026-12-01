@@ -176,7 +176,7 @@ model Order {
   paymentStatus   PaymentStatus @default(PENDING)
   paymentMethod   String        @default("UPI")
   paymentId       String?       // Razorpay payment ID (pay_xxx)
-  razorpayOrderId String?       // Razorpay order ID (order_xxx)
+  razorpayOrderId String?       @unique // Razorpay order ID (order_xxx)
   orderStatus     OrderStatus   @default(CONFIRMED)
 
   courierName     String?
@@ -255,6 +255,7 @@ model PaymentTransaction {
   gatewayOrderId   String?  // order_xxx
   gatewayPaymentId String?  // pay_xxx
   gatewaySignature String?
+  webhookEventId   String?  @unique // Razorpay x-razorpay-event-id header
   amount           Int      // INR
   currency         String   @default("INR")
   status           String   // CREATED, SUCCESS, FAILED
@@ -264,5 +265,6 @@ model PaymentTransaction {
   order            Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
 
   @@index([orderId])
+  @@index([gatewayOrderId])
   @@index([gatewayPaymentId])
 }

@@ -1,11 +1,6 @@
 import { OrderService } from "@/server/services/orderService";
-import { verifyOrderReceiptToken } from "@/server/auth/tokens";
-import {
-  authenticateRequest,
-  extractCookieValue,
-  ORDER_RECEIPT_COOKIE_NAME,
-  requireRole,
-} from "@/server/middleware/auth";
+import { authorizeOrderAccess } from "@/server/services/orderAuthorization";
+import { authenticateRequest, requireRole } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
 interface RouteParams {
@@ -30,53 +25,13 @@ export async function GET(request: Request, { params }: RouteParams) {
     );
   }
 
-  // Security & Privacy Enforcement: Prevent unauthorized customers from viewing other orders
-  const user = authenticateRequest(request);
+  const access = authorizeOrderAccess(request, {
+    id: order.id,
+    customerEmail: order.customer.email,
+  });
 
-  if (user) {
-    // Admin and staff can view any order
-    if (requireRole(user, ["admin", "staff"])) {
-      return jsonResponse({ success: true, data: order }, 200, request);
-    }
-
-    // Customer can only view their own order
-    if (user.email.toLowerCase() === order.customer.email.toLowerCase()) {
-      return jsonResponse({ success: true, data: order }, 200, request);
-    }
-
-    return jsonResponse(
-      { success: false, error: "Forbidden: You are not authorized to view this order manifest" },
-      403,
-      request
-    );
-  }
-
-  // Unauthenticated guest confirmation: require HMAC-signed receipt token (header or HttpOnly cookie), never email alone
-  const receiptToken =
-    request.headers.get("X-Order-Receipt")?.trim() ||
-    extractCookieValue(request, ORDER_RECEIPT_COOKIE_NAME);
-
-  if (!receiptToken) {
-    return jsonResponse(
-      {
-        success: false,
-        error: "Unauthorized: Sign in or present a verified order receipt token to view this order",
-      },
-      401,
-      request
-    );
-  }
-
-  const verifiedReceipt = verifyOrderReceiptToken(receiptToken, order.id);
-  if (!verifiedReceipt || verifiedReceipt.email !== order.customer.email.toLowerCase()) {
-    return jsonResponse(
-      {
-        success: false,
-        error: "Forbidden: Invalid or expired order receipt token",
-      },
-      403,
-      request
-    );
+  if (!access.authorized) {
+    return jsonResponse({ success: false, error: access.error }, access.status, request);
   }
 
   return jsonResponse({ success: true, data: order }, 200, request);
