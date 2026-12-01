@@ -1,28 +1,52 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { STITCH_IMAGES } from "@/data/images";
 import { useStore } from "@/context/StoreContext";
 
-export default function LoginPage() {
+function sanitizeRedirect(raw: string | null): string {
+  if (!raw) return "/account";
+  if (raw.startsWith("/") && !raw.startsWith("//")) return raw;
+  return "/account";
+}
+
+function LoginFormContent() {
   const router = useRouter();
-  const { signInDemo } = useStore();
+  const searchParams = useSearchParams();
+  const redirectTarget = sanitizeRedirect(searchParams.get("redirect"));
+  const { login, isAuthenticated, authLoading } = useStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.replace(redirectTarget);
+    }
+  }, [authLoading, isAuthenticated, redirectTarget, router]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.includes("@") || password.length < 4) {
-      setError("Please enter a valid email and password.");
+    if (!email.includes("@") || !password) {
+      setError("Please enter a valid email address and password.");
       return;
     }
+
+    setSubmitting(true);
     setError("");
-    signInDemo();
-    router.push("/account");
+    const result = await login(email.trim(), password);
+    setSubmitting(false);
+
+    if (!result.success) {
+      setError(result.error || "Invalid email or password.");
+      return;
+    }
+
+    router.push(redirectTarget);
   };
 
   return (
@@ -51,7 +75,7 @@ export default function LoginPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ananya.sharma@example.com"
+            placeholder="you@example.com"
             className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
           />
         </div>
@@ -82,9 +106,10 @@ export default function LoginPage() {
 
         <button
           type="submit"
-          className="bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors"
+          disabled={submitting}
+          className="bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          Sign In
+          {submitting ? "Signing In..." : "Sign In"}
         </button>
 
         <p className="font-body text-body-sm text-on-surface-variant text-center pt-sm">
@@ -95,5 +120,19 @@ export default function LoginPage() {
         </p>
       </form>
     </AuthShell>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="shrivi-container py-2xl text-center text-body-sm text-on-surface-variant">
+          Loading sign-in...
+        </div>
+      }
+    >
+      <LoginFormContent />
+    </Suspense>
   );
 }

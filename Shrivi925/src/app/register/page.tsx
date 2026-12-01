@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AuthShell } from "@/components/auth/AuthShell";
@@ -9,16 +9,47 @@ import { useStore } from "@/context/StoreContext";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { signInDemo } = useStore();
+  const { register, isAuthenticated, authLoading } = useStore();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  useEffect(() => {
+    if (!authLoading && isAuthenticated) {
+      router.replace("/account");
+    }
+  }, [authLoading, isAuthenticated, router]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    signInDemo();
-    router.push("/otp-verification");
+    if (name.trim().length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError("");
+    const result = await register({
+      name: name.trim(),
+      email: email.trim(),
+      phone: phone.trim(),
+      password,
+    });
+    setSubmitting(false);
+
+    if (!result.success) {
+      setError(result.error || "Unable to create account.");
+      return;
+    }
+
+    router.push("/account");
   };
 
   return (
@@ -60,7 +91,7 @@ export default function RegisterPage() {
             required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ananya.sharma@example.com"
+            placeholder="you@example.com"
             className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
           />
         </div>
@@ -84,19 +115,22 @@ export default function RegisterPage() {
           <input
             type="password"
             required
-            minLength={6}
+            minLength={8}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            placeholder="Minimum 6 characters"
+            placeholder="Minimum 8 characters"
             className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
           />
         </div>
 
+        {error && <p className="font-body text-body-sm text-error">{error}</p>}
+
         <button
           type="submit"
-          className="bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors"
+          disabled={submitting}
+          className="bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest transition-colors disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          Create Account
+          {submitting ? "Creating Account..." : "Create Account"}
         </button>
 
         <p className="font-body text-body-sm text-on-surface-variant text-center pt-sm">

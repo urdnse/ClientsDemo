@@ -106,7 +106,13 @@ export function CartDrawer() {
                           </Link>
                           <button
                             type="button"
-                            onClick={() => removeFromCart(item.product.id)}
+                            onClick={() =>
+                              removeFromCart(
+                                item.product.id,
+                                item.selectedFinish,
+                                item.selectedSize
+                              )
+                            }
                             className="text-muted-grey hover:text-error p-xs"
                             aria-label={`Remove ${item.product.name}`}
                           >
@@ -124,7 +130,12 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() =>
-                              updateQuantity(item.product.id, item.quantity - 1)
+                              updateQuantity(
+                                item.product.id,
+                                item.quantity - 1,
+                                item.selectedFinish,
+                                item.selectedSize
+                              )
                             }
                             className="p-xs px-sm text-on-surface hover:text-primary"
                             aria-label="Decrease quantity"
@@ -137,7 +148,12 @@ export function CartDrawer() {
                           <button
                             type="button"
                             onClick={() =>
-                              updateQuantity(item.product.id, item.quantity + 1)
+                              updateQuantity(
+                                item.product.id,
+                                item.quantity + 1,
+                                item.selectedFinish,
+                                item.selectedSize
+                              )
                             }
                             disabled={
                               typeof item.product.stock === "number" &&

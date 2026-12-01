@@ -1,19 +1,49 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { AccountShell } from "@/components/account/AccountShell";
 import { useStore } from "@/context/StoreContext";
 
-export default function MyProfilePage() {
-  const { demoUser, showToast } = useStore();
-  const [firstName, setFirstName] = useState(demoUser.firstName);
-  const [lastName, setLastName] = useState(demoUser.lastName);
-  const [email, setEmail] = useState(demoUser.email);
-  const [phone, setPhone] = useState(demoUser.phone);
+function splitName(fullName?: string): [string, string] {
+  if (!fullName) return ["", ""];
+  const parts = fullName.trim().split(/\s+/);
+  const first = parts[0] || "";
+  const last = parts.slice(1).join(" ");
+  return [first, last];
+}
 
-  const handleSave = (e: React.FormEvent) => {
+export default function MyProfilePage() {
+  const { user, updateProfile } = useStore();
+  const [firstName, setFirstName] = useState("");
+  const [lastName, setLastName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    if (!user) return;
+    const [first, last] = splitName(user.name);
+    setFirstName(first);
+    setLastName(last);
+    setPhone(user.phone || "");
+  }, [user]);
+
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    showToast("Profile updated successfully");
+    const fullName = [firstName.trim(), lastName.trim()].filter(Boolean).join(" ");
+    if (fullName.length < 2) {
+      setError("Please enter a valid name.");
+      return;
+    }
+
+    setSaving(true);
+    setError("");
+    const result = await updateProfile({ name: fullName, phone: phone.trim() });
+    setSaving(false);
+
+    if (!result.success) {
+      setError(result.error || "Unable to update profile.");
+    }
   };
 
   return (
@@ -39,7 +69,6 @@ export default function MyProfilePage() {
               </label>
               <input
                 type="text"
-                required
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
@@ -53,10 +82,9 @@ export default function MyProfilePage() {
             </label>
             <input
               type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
+              readOnly
+              value={user?.email || ""}
+              className="w-full bg-surface-container-low text-on-surface-variant border border-outline rounded-sm px-md py-sm text-body-md cursor-not-allowed"
             />
           </div>
 
@@ -73,12 +101,15 @@ export default function MyProfilePage() {
             />
           </div>
 
+          {error && <p className="font-body text-body-sm text-error">{error}</p>}
+
           <div className="pt-sm">
             <button
               type="submit"
-              className="bg-primary text-on-primary hover:bg-primary-hover px-xl py-md rounded-sm font-label text-label-md uppercase tracking-widest"
+              disabled={saving}
+              className="bg-primary text-on-primary hover:bg-primary-hover px-xl py-md rounded-sm font-label text-label-md uppercase tracking-widest disabled:opacity-60 disabled:cursor-not-allowed"
             >
-              Save Changes
+              {saving ? "Saving..." : "Save Changes"}
             </button>
           </div>
         </form>

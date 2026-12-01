@@ -1,5 +1,11 @@
 import { OrderService } from "@/server/services/orderService";
-import { authenticateRequest, requireRole } from "@/server/middleware/auth";
+import { verifyOrderReceiptToken } from "@/server/auth/tokens";
+import {
+  authenticateRequest,
+  extractCookieValue,
+  ORDER_RECEIPT_COOKIE_NAME,
+  requireRole,
+} from "@/server/middleware/auth";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 
 interface RouteParams {
@@ -34,10 +40,7 @@ export async function GET(request: Request, { params }: RouteParams) {
     }
 
     // Customer can only view their own order
-    if (
-      user.email.toLowerCase() === order.customer.email.toLowerCase() ||
-      user.userId === order.customer.id
-    ) {
+    if (user.email.toLowerCase() === order.customer.email.toLowerCase()) {
       return jsonResponse({ success: true, data: order }, 200, request);
     }
 
@@ -48,22 +51,35 @@ export async function GET(request: Request, { params }: RouteParams) {
     );
   }
 
-  // Unauthenticated requests: require customerEmail query param matching order email
-  const { searchParams } = new URL(request.url);
-  const emailParam = searchParams.get("email");
+  // Unauthenticated guest confirmation: require HMAC-signed receipt token (header or HttpOnly cookie), never email alone
+  const receiptToken =
+    request.headers.get("X-Order-Receipt")?.trim() ||
+    extractCookieValue(request, ORDER_RECEIPT_COOKIE_NAME);
 
-  if (emailParam && emailParam.toLowerCase().trim() === order.customer.email.toLowerCase()) {
-    return jsonResponse({ success: true, data: order }, 200, request);
+  if (!receiptToken) {
+    return jsonResponse(
+      {
+        success: false,
+        error: "Unauthorized: Sign in or present a verified order receipt token to view this order",
+      },
+      401,
+      request
+    );
   }
 
-  return jsonResponse(
-    {
-      success: false,
-      error: "Unauthorized: Please provide bearer token or verified email parameter to view order",
-    },
-    401,
-    request
-  );
+  const verifiedReceipt = verifyOrderReceiptToken(receiptToken, order.id);
+  if (!verifiedReceipt || verifiedReceipt.email !== order.customer.email.toLowerCase()) {
+    return jsonResponse(
+      {
+        success: false,
+        error: "Forbidden: Invalid or expired order receipt token",
+      },
+      403,
+      request
+    );
+  }
+
+  return jsonResponse({ success: true, data: order }, 200, request);
 }
 
 export async function PATCH(request: Request, { params }: RouteParams) {

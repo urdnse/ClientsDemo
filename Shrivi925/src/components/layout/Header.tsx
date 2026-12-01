@@ -43,7 +43,7 @@ export function Header() {
   const pathname = usePathname();
   const isProductPage = pathname?.startsWith("/products/");
   const [isScrolledOnPDP, setIsScrolledOnPDP] = useState(false);
-  const { cartCount, wishlist, setCartOpen, setSearchOpen } = useStore();
+  const { cartCount, wishlist, setCartOpen, setSearchOpen, isAuthenticated, user } = useStore();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [searchPlaceholderIndex, setSearchPlaceholderIndex] = useState(0);
@@ -196,14 +196,14 @@ export function Header() {
               </Link>
 
               <Link
-                href="/account"
+                href={isAuthenticated ? "/account" : "/login"}
                 prefetch={true}
                 className="flex flex-col items-center gap-0.5 text-on-surface hover:text-primary transition-colors p-1"
-                title="Account"
+                title={isAuthenticated ? `Account (${user?.name || "Member"})` : "Sign In"}
               >
                 <User className="w-5 h-5" strokeWidth={1.6} />
                 <span className="text-[10px] font-label uppercase tracking-wider text-on-surface-variant">
-                  Account
+                  {isAuthenticated ? (user?.name?.split(" ")[0] || "Account") : "Sign In"}
                 </span>
               </Link>
 
@@ -606,11 +606,11 @@ export function Header() {
                     🎁 Gifting Store
                   </Link>
                   <Link
-                    href="/account"
+                    href={isAuthenticated ? "/account" : "/login"}
                     onClick={() => setMobileMenuOpen(false)}
                     className="py-2 px-3 rounded-md text-sm text-on-surface hover:bg-surface-container"
                   >
-                    My Account & Orders
+                    {isAuthenticated ? "My Account & Orders" : "Sign In / Create Account"}
                   </Link>
                   <Link
                     href="/wishlist"

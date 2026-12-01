@@ -1,6 +1,7 @@
 import { OrderService } from "@/server/services/orderService";
+import { assertJwtConfigured, generateOrderReceiptToken } from "@/server/auth/tokens";
 import { authenticateRequest, requireRole } from "@/server/middleware/auth";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { attachOrderReceiptCookie, handleOptions, jsonResponse } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
 
@@ -10,10 +11,9 @@ export async function OPTIONS(request: Request) {
 
 export async function GET(request: Request) {
   const user = authenticateRequest(request);
-  // Storefront and Admin can list orders; admin sees all, customers see their own
-  const orders = await OrderService.listOrders();
 
   if (user && requireRole(user, ["admin", "staff"])) {
+    const orders = await OrderService.listOrders();
     return jsonResponse(
       {
         success: true,
@@ -25,11 +25,9 @@ export async function GET(request: Request) {
     );
   }
 
-  // If customer token, filter by customer email
+  // If customer token, query only this customer's orders directly
   if (user) {
-    const customerOrders = orders.filter(
-      (o) => o.customer.email.toLowerCase() === user.email.toLowerCase()
-    );
+    const customerOrders = await OrderService.listCustomerOrders(user.email);
     return jsonResponse(
       {
         success: true,
@@ -51,26 +49,48 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    assertJwtConfigured();
+    const authUser = authenticateRequest(request);
     const body = await request.json();
-    const result = await OrderService.createOrder(body);
 
-    if (result.error) {
+    // Enforce authenticated customer identity when signed in so orders bind strictly to the verified user
+    const payload = authUser
+      ? {
+          ...body,
+          customer: {
+            ...body?.customer,
+            email: authUser.email,
+            name: body?.customer?.name || authUser.name,
+          },
+        }
+      : body;
+
+    const result = await OrderService.createOrder(payload);
+
+    if (result.error || !result.order) {
       return jsonResponse(
-        { success: false, error: result.error },
+        { success: false, error: result.error || "Order placement failed" },
         400,
         request
       );
     }
 
-    return jsonResponse(
+    const receiptToken = generateOrderReceiptToken(
+      result.order.id,
+      result.order.customer.email
+    );
+
+    const response = jsonResponse(
       {
         success: true,
         message: "Order placed successfully",
         data: result.order,
+        receiptToken,
       },
       201,
       request
     );
+    return attachOrderReceiptCookie(response, receiptToken, request);
   } catch (error) {
     return jsonResponse(
       { success: false, error: "Order placement failed", details: String(error) },

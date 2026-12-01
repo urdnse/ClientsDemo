@@ -43,3 +43,56 @@ export function jsonResponse<T>(
     },
   });
 }
+
+function isSecureRequest(request?: Request): boolean {
+  if (!request) return process.env.NODE_ENV === "production";
+  const proto = request.headers.get("x-forwarded-proto");
+  if (proto) return proto.split(",")[0].trim().toLowerCase() === "https";
+  return request.url.startsWith("https://");
+}
+
+export function attachSessionCookie(
+  response: NextResponse,
+  token: string,
+  request?: Request,
+  maxAgeSeconds = 86400 * 7
+): NextResponse {
+  response.cookies.set("shrivi_session", token, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: isSecureRequest(request),
+    maxAge: maxAgeSeconds,
+  });
+  return response;
+}
+
+export function clearSessionCookie(
+  response: NextResponse,
+  request?: Request
+): NextResponse {
+  response.cookies.set("shrivi_session", "", {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: isSecureRequest(request),
+    maxAge: 0,
+  });
+  return response;
+}
+
+export function attachOrderReceiptCookie(
+  response: NextResponse,
+  receiptToken: string,
+  request?: Request,
+  maxAgeSeconds = 86400 * 7
+): NextResponse {
+  response.cookies.set("shrivi_order_receipt", receiptToken, {
+    httpOnly: true,
+    sameSite: "lax",
+    path: "/",
+    secure: isSecureRequest(request),
+    maxAge: maxAgeSeconds,
+  });
+  return response;
+}

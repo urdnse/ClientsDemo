@@ -1,6 +1,7 @@
 import { authenticateRequest } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 import { serverDb } from "@/server/db/database";
+import { prisma } from "@/server/db/prisma";
 
 export const dynamic = "force-dynamic";
 
@@ -23,7 +24,14 @@ export async function GET(request: Request) {
     return jsonResponse({ success: false, error: "User not found" }, 404, request);
   }
 
-  const safeUser = { id: user.id, email: user.email, name: user.name, role: user.role };
+  const safeUser = {
+    id: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    phone: user.phone,
+    createdAt: user.createdAt,
+  };
 
   return jsonResponse(
     {
@@ -33,4 +41,89 @@ export async function GET(request: Request) {
     200,
     request
   );
+}
+
+export async function PATCH(request: Request) {
+  const authUser = authenticateRequest(request);
+  if (!authUser) {
+    return jsonResponse(
+      { success: false, error: "Unauthorized: Missing or invalid bearer token" },
+      401,
+      request
+    );
+  }
+
+  try {
+    const body = await request.json();
+    const name = typeof body?.name === "string" ? body.name.trim() : "";
+    const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
+
+    if (name.length < 2) {
+      return jsonResponse(
+        { success: false, error: "Name must be at least 2 characters." },
+        400,
+        request
+      );
+    }
+
+    const phoneDigits = phone.replace(/\D/g, "");
+    if (phone && phoneDigits.length < 10) {
+      return jsonResponse(
+        { success: false, error: "Please enter a valid 10-digit phone number." },
+        400,
+        request
+      );
+    }
+
+    const updated = await prisma.$transaction(
+      async (tx) => {
+        const userRecord = await tx.user.update({
+          where: { id: authUser.userId },
+          data: {
+            name,
+            phone: phone || null,
+          },
+        });
+
+        await tx.customer.updateMany({
+          where: { email: userRecord.email.toLowerCase() },
+          data: {
+            name,
+            ...(phone ? { phone } : {}),
+          },
+        });
+
+        return userRecord;
+      },
+      { maxWait: 10000, timeout: 20000 }
+    );
+
+    const safeUser = {
+      id: updated.id,
+      email: updated.email,
+      name: updated.name,
+      role: updated.role.toLowerCase(),
+      phone: updated.phone || undefined,
+      createdAt: updated.createdAt.toISOString(),
+    };
+
+    return jsonResponse(
+      {
+        success: true,
+        message: "Profile updated successfully",
+        data: { user: safeUser },
+      },
+      200,
+      request
+    );
+  } catch (error) {
+    return jsonResponse(
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Failed to update profile",
+      },
+      500,
+      request
+    );
+  }
 }

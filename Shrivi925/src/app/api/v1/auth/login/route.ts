@@ -1,8 +1,8 @@
 import { serverDb } from "@/server/db/database";
-import { generateToken } from "@/server/auth/tokens";
+import { assertJwtConfigured, generateToken } from "@/server/auth/tokens";
 import { verifyPassword } from "@/server/security/passwords";
 import { authRateLimiter } from "@/server/security/rateLimiter";
-import { handleOptions, jsonResponse } from "@/server/middleware/cors";
+import { attachSessionCookie, handleOptions, jsonResponse } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
 
@@ -58,12 +58,20 @@ export async function POST(request: Request) {
     }
 
     // Login successful: reset rate limiter
+    assertJwtConfigured();
     authRateLimiter.reset(rateKey);
 
     const token = generateToken(user);
-    const safeUser = { id: user.id, email: user.email, name: user.name, role: user.role };
+    const safeUser = {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      phone: user.phone,
+      createdAt: user.createdAt,
+    };
 
-    return jsonResponse(
+    const response = jsonResponse(
       {
         success: true,
         message: "Authentication successful",
@@ -76,6 +84,7 @@ export async function POST(request: Request) {
       200,
       request
     );
+    return attachSessionCookie(response, token, request, 86400 * 7);
   } catch (error) {
     return jsonResponse(
       { success: false, error: "Authentication failed", details: String(error) },

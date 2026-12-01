@@ -5,6 +5,7 @@
  */
 
 import { Product, Category, Coupon, Order, User } from "@/server/types/api";
+import type { AddressInput, CustomerAddress } from "@/types";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ||
@@ -18,7 +19,9 @@ interface RequestOptions extends RequestInit {
 
 export interface ApiResponse<T> {
   success: boolean;
+  status?: number;
   data?: T;
+  receiptToken?: string;
   meta?: {
     total?: number;
     page?: number;
@@ -51,6 +54,7 @@ async function apiFetch<T>(
     }
 
     const res = await fetch(url, {
+      credentials: "include",
       ...options,
       headers,
     });
@@ -68,6 +72,7 @@ async function apiFetch<T>(
     if (!res.ok) {
       return {
         success: false,
+        status: res.status,
         error: json?.error || `Request failed with status ${res.status}`,
       };
     }
@@ -75,11 +80,12 @@ async function apiFetch<T>(
     if (!json) {
       return {
         success: false,
+        status: res.status,
         error: "Invalid server response",
       };
     }
 
-    return json;
+    return { ...json, status: res.status };
   } catch (err) {
     return {
       success: false,
@@ -93,24 +99,68 @@ export const shriviApi = {
 
   auth: {
     login: (credentials: { email: string; password: string }) =>
-      apiFetch<{ user: Omit<User, "passwordHash">; token: string }>(
+      apiFetch<{ user: Omit<User, "passwordHash">; token: string; expiresIn: number }>(
         "auth/login",
         {
           method: "POST",
           body: JSON.stringify(credentials),
         }
       ),
-    me: () => apiFetch<{ user: Omit<User, "passwordHash"> }>("auth/me"),
+    register: (payload: { name: string; email: string; phone: string; password: string }) =>
+      apiFetch<{ user: Omit<User, "passwordHash">; token: string; expiresIn: number }>(
+        "auth/register",
+        {
+          method: "POST",
+          body: JSON.stringify(payload),
+        }
+      ),
+    me: () => apiFetch<{ user: Omit<User, "passwordHash"> }>("auth/me", { cache: "no-store" }),
+    updateProfile: (payload: { name: string; phone?: string }) =>
+      apiFetch<{ user: Omit<User, "passwordHash"> }>("auth/me", {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }),
     setToken: (token: string) => {
       if (typeof window !== "undefined") {
         localStorage.setItem("shrivi_auth_token", token);
       }
     },
-    logout: () => {
+    getToken: () =>
+      typeof window !== "undefined" ? localStorage.getItem("shrivi_auth_token") : null,
+    clearToken: () => {
       if (typeof window !== "undefined") {
         localStorage.removeItem("shrivi_auth_token");
       }
     },
+    logout: async () => {
+      try {
+        return await apiFetch<{ message: string }>("auth/logout", {
+          method: "POST",
+        });
+      } finally {
+        if (typeof window !== "undefined") {
+          localStorage.removeItem("shrivi_auth_token");
+        }
+      }
+    },
+  },
+
+  addresses: {
+    list: () => apiFetch<CustomerAddress[]>("addresses", { cache: "no-store" }),
+    create: (payload: AddressInput) =>
+      apiFetch<CustomerAddress>("addresses", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      }),
+    update: (id: string, payload: Partial<AddressInput>) =>
+      apiFetch<CustomerAddress>(`addresses/${encodeURIComponent(id)}`, {
+        method: "PATCH",
+        body: JSON.stringify(payload),
+      }),
+    remove: (id: string) =>
+      apiFetch<{ message?: string }>(`addresses/${encodeURIComponent(id)}`, {
+        method: "DELETE",
+      }),
   },
 
   products: {
@@ -149,8 +199,12 @@ export const shriviApi = {
   },
 
   orders: {
-    list: () => apiFetch<Order[]>("orders"),
-    get: (id: string) => apiFetch<Order>(`orders/${id}`),
+    list: () => apiFetch<Order[]>("orders", { cache: "no-store" }),
+    get: (id: string, receiptToken?: string) =>
+      apiFetch<Order>(`orders/${encodeURIComponent(id)}`, {
+        cache: "no-store",
+        headers: receiptToken ? { "X-Order-Receipt": receiptToken } : undefined,
+      }),
     create: (orderInput: {
       customer: { name: string; email: string; phone: string };
       items: Array<{ productId: string; quantity: number; finish?: string; size?: string }>;
@@ -158,6 +212,7 @@ export const shriviApi = {
       couponCode?: string;
       paymentMethod: string;
       notes?: string;
+      idempotencyKey?: string;
     }) =>
       apiFetch<Order>("orders", {
         method: "POST",

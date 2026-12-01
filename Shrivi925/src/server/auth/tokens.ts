@@ -55,23 +55,21 @@ function base64UrlDecode(str: string): string {
   return Buffer.from(base64, "base64").toString("utf-8");
 }
 
-export function generateToken(user: User, expiresInSeconds = 86400 * 7): string {
+export function assertJwtConfigured(): void {
+  getJwtSecret();
+}
+
+interface ReceiptTokenPayload {
+  typ: "order_receipt";
+  orderId: string;
+  email: string;
+  iat: number;
+  exp: number;
+}
+
+function signTokenPayload(payload: object): string {
   const secret = getJwtSecret();
-  const header = {
-    alg: "HS256",
-    typ: "JWT",
-  };
-
-  const now = Math.floor(Date.now() / 1000);
-  const payload: TokenPayload = {
-    sub: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    iat: now,
-    exp: now + expiresInSeconds,
-  };
-
+  const header = { alg: "HS256", typ: "JWT" };
   const encodedHeader = base64UrlEncode(JSON.stringify(header));
   const encodedPayload = base64UrlEncode(JSON.stringify(payload));
   const signatureInput = `${encodedHeader}.${encodedPayload}`;
@@ -87,7 +85,7 @@ export function generateToken(user: User, expiresInSeconds = 86400 * 7): string 
   return `${signatureInput}.${signature}`;
 }
 
-export function verifyToken(token: string): TokenPayload | null {
+function verifySignedPayload<T>(token: string): T | null {
   try {
     const secret = getJwtSecret();
     const parts = token.split(".");
@@ -104,22 +102,74 @@ export function verifyToken(token: string): TokenPayload | null {
       .replace(/\+/g, "-")
       .replace(/\//g, "_");
 
-    // Timing-safe comparison to prevent timing attacks
     const sigBuf = Buffer.from(signature);
     const expBuf = Buffer.from(expectedSignature);
     if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return null;
     }
 
-    const payload: TokenPayload = JSON.parse(base64UrlDecode(encodedPayload));
+    const payload = JSON.parse(base64UrlDecode(encodedPayload)) as T & { exp?: number };
     const now = Math.floor(Date.now() / 1000);
-
     if (payload.exp && payload.exp < now) {
-      return null; // Expired
+      return null;
     }
 
     return payload;
   } catch {
     return null;
   }
+}
+
+export function generateToken(user: User, expiresInSeconds = 86400 * 7): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload: TokenPayload = {
+    sub: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    iat: now,
+    exp: now + expiresInSeconds,
+  };
+  return signTokenPayload(payload);
+}
+
+export function verifyToken(token: string): TokenPayload | null {
+  const payload = verifySignedPayload<TokenPayload & { typ?: string }>(token);
+  if (!payload || payload.typ === "order_receipt" || !payload.sub || !payload.role) {
+    return null;
+  }
+  return payload;
+}
+
+export function generateOrderReceiptToken(
+  orderId: string,
+  email: string,
+  expiresInSeconds = 86400 * 7
+): string {
+  const now = Math.floor(Date.now() / 1000);
+  const payload: ReceiptTokenPayload = {
+    typ: "order_receipt",
+    orderId,
+    email: email.toLowerCase().trim(),
+    iat: now,
+    exp: now + expiresInSeconds,
+  };
+  return signTokenPayload(payload);
+}
+
+export function verifyOrderReceiptToken(
+  token: string,
+  expectedOrderId: string
+): { email: string } | null {
+  const payload = verifySignedPayload<ReceiptTokenPayload>(token);
+  if (
+    !payload ||
+    payload.typ !== "order_receipt" ||
+    !payload.orderId ||
+    !payload.email ||
+    payload.orderId !== expectedOrderId
+  ) {
+    return null;
+  }
+  return { email: payload.email.toLowerCase().trim() };
 }

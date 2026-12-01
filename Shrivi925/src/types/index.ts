@@ -90,6 +90,41 @@ export interface CartItem {
   selectedSize?: string;
 }
 
+export interface AuthCustomer {
+  id: string;
+  name: string;
+  email: string;
+  phone?: string;
+  role: "admin" | "staff" | "customer";
+  createdAt?: string;
+}
+
+export interface CustomerAddress {
+  id: string;
+  type: "home" | "work";
+  label: string;
+  recipient: string;
+  street: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country: string;
+  phone: string;
+  isDefault: boolean;
+  createdAt?: string;
+}
+
+export interface AddressInput {
+  type?: "home" | "work";
+  label?: string;
+  street: string;
+  city: string;
+  state: string;
+  pincode: string;
+  country?: string;
+  isDefault?: boolean;
+}
+
 export interface DemoAddress {
   id: string;
   label: string;

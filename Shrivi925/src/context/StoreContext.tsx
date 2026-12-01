@@ -8,8 +8,14 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { CartItem, DemoAddress, Product, StoreCategory } from "@/types";
-import { DEMO_ADDRESSES, DEMO_CUSTOMER } from "@/data/account";
+import {
+  AddressInput,
+  AuthCustomer,
+  CartItem,
+  CustomerAddress,
+  Product,
+  StoreCategory,
+} from "@/types";
 import { shriviApi } from "@/lib/api-client";
 import {
   isProductInStock,
@@ -20,33 +26,58 @@ import {
   mapApiProductToStorefront,
 } from "@/lib/catalog-mapper";
 
+const CART_STORAGE_KEY = "shrivi_cart";
+const LEGACY_CART_STORAGE_KEY = "shrivi_preview_cart";
+const WISHLIST_STORAGE_KEY = "shrivi_preview_wishlist";
+
+interface ActionResult {
+  success: boolean;
+  error?: string;
+}
+
 interface StoreContextValue {
   products: Product[];
   categories: StoreCategory[];
   catalogLoading: boolean;
   catalogError: string | null;
-  refreshCatalog: () => Promise<void>;
+  refreshCatalog: () => Promise<Product[]>;
   cart: CartItem[];
   wishlist: string[];
-  addresses: DemoAddress[];
-  demoUser: typeof DEMO_CUSTOMER;
-  isSignedIn: boolean;
+  addresses: CustomerAddress[];
+  addressesLoading: boolean;
+  user: AuthCustomer | null;
+  authLoading: boolean;
+  isAuthenticated: boolean;
   isCartOpen: boolean;
   isSearchOpen: boolean;
   toastMessage: string | null;
   setCartOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
   addToCart: (product: Product, quantity?: number, finish?: string, size?: string) => boolean;
-  removeFromCart: (productId: string) => void;
-  updateQuantity: (productId: string, quantity: number) => void;
+  removeFromCart: (productId: string, selectedFinish?: string, selectedSize?: string) => void;
+  updateQuantity: (
+    productId: string,
+    quantity: number,
+    selectedFinish?: string,
+    selectedSize?: string
+  ) => void;
   clearCart: () => void;
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
-  addAddress: (address: Omit<DemoAddress, "id">) => void;
-  removeAddress: (id: string) => void;
-  setDefaultAddress: (id: string) => void;
-  signInDemo: () => void;
-  signOutDemo: () => void;
+  refreshAddresses: () => Promise<void>;
+  addAddress: (address: AddressInput) => Promise<ActionResult>;
+  updateAddress: (id: string, address: Partial<AddressInput>) => Promise<ActionResult>;
+  removeAddress: (id: string) => Promise<ActionResult>;
+  setDefaultAddress: (id: string) => Promise<ActionResult>;
+  login: (email: string, password: string) => Promise<ActionResult>;
+  register: (payload: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }) => Promise<ActionResult>;
+  logout: () => Promise<void>;
+  updateProfile: (payload: { name: string; phone?: string }) => Promise<ActionResult>;
   showToast: (msg: string) => void;
   cartCount: number;
   cartSubtotal: number;
@@ -54,17 +85,30 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
+function isSameCartLine(
+  item: CartItem,
+  productId: string,
+  selectedFinish?: string,
+  selectedSize?: string
+): boolean {
+  if (item.product.id !== productId) return false;
+  if (selectedFinish === undefined && selectedSize === undefined) return true;
+  return item.selectedFinish === selectedFinish && item.selectedSize === selectedSize;
+}
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [products, setProducts] = useState<Product[]>([]);
   const [categories, setCategories] = useState<StoreCategory[]>([]);
   const [catalogLoading, setCatalogLoading] = useState<boolean>(true);
   const [catalogError, setCatalogError] = useState<string | null>(null);
-  const inFlightRef = useRef<Promise<void> | null>(null);
+  const inFlightRef = useRef<Promise<Product[]> | null>(null);
 
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
-  const [addresses, setAddresses] = useState<DemoAddress[]>(DEMO_ADDRESSES);
-  const [isSignedIn, setIsSignedIn] = useState<boolean>(true);
+  const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+  const [addressesLoading, setAddressesLoading] = useState<boolean>(false);
+  const [user, setUser] = useState<AuthCustomer | null>(null);
+  const [authLoading, setAuthLoading] = useState<boolean>(true);
   const [isCartOpen, setCartOpen] = useState<boolean>(false);
   const [isSearchOpen, setSearchOpen] = useState<boolean>(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -74,10 +118,24 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     setToastMessage(msg);
     setTimeout(() => {
       setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 2400);
+    }, 2600);
   }, []);
 
-  const refreshCatalog = useCallback(async () => {
+  const refreshAddresses = useCallback(async () => {
+    setAddressesLoading(true);
+    try {
+      const res = await shriviApi.addresses.list();
+      if (res.success && Array.isArray(res.data)) {
+        setAddresses(res.data);
+      } else {
+        setAddresses([]);
+      }
+    } finally {
+      setAddressesLoading(false);
+    }
+  }, []);
+
+  const refreshCatalog = useCallback(async (): Promise<Product[]> => {
     if (inFlightRef.current) {
       return inFlightRef.current;
     }
@@ -113,28 +171,47 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           setCategories(mappedCategories);
         }
 
-        // Synchronize cart items with live DB pricing, active status, and stock
+        // Synchronize cart items with live DB pricing, active status, and combined product stock
         const productById = new Map(mappedProducts.map((p) => [p.id, p]));
-        setCart((prevCart) =>
-          prevCart.reduce<CartItem[]>((acc, item) => {
+        let adjustmentMessage: string | null = null;
+
+        setCart((prevCart) => {
+          const remainingStockByProduct = new Map<string, number>();
+          return prevCart.reduce<CartItem[]>((acc, item) => {
             const live = productById.get(item.product.id);
             if (!live || !isProductInStock(live)) {
+              adjustmentMessage = `${item.product.name} is no longer available and was removed from your bag.`;
               return acc;
             }
-            const maxQty = live.stock ?? 0;
-            const nextQty = Math.min(Math.max(1, item.quantity), maxQty);
+            const remaining = remainingStockByProduct.get(live.id) ?? live.stock ?? 0;
+            if (remaining <= 0) {
+              adjustmentMessage = `Adjusted ${live.name} quantity to match available stock.`;
+              return acc;
+            }
+            const safeQty = Math.min(Math.max(1, Math.floor(item.quantity)), remaining);
+            if (safeQty < item.quantity) {
+              adjustmentMessage = `Updated ${live.name} quantity to ${safeQty} based on live stock.`;
+            }
+            remainingStockByProduct.set(live.id, remaining - safeQty);
             acc.push({
               ...item,
               product: live,
-              quantity: nextQty,
+              quantity: safeQty,
             });
             return acc;
-          }, [])
-        );
+          }, []);
+        });
+
+        if (adjustmentMessage) {
+          showToast(adjustmentMessage);
+        }
+
+        return mappedProducts;
       } catch (err) {
         setCatalogError(
           err instanceof Error ? err.message : "Failed to load catalogue."
         );
+        return [];
       } finally {
         setCatalogLoading(false);
         inFlightRef.current = null;
@@ -143,16 +220,51 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
     inFlightRef.current = request;
     return request;
-  }, []);
+  }, [showToast]);
+
+  const hydrateAuthSession = useCallback(async () => {
+    const token = shriviApi.auth.getToken();
+    if (!token) {
+      setUser(null);
+      setAddresses([]);
+      setAuthLoading(false);
+      return;
+    }
+
+    try {
+      const res = await shriviApi.auth.me();
+      if (res.success && res.data?.user) {
+        setUser(res.data.user);
+        void refreshAddresses();
+      } else if (res.status === 401 || res.status === 403 || res.status === 404) {
+        shriviApi.auth.clearToken();
+        setUser(null);
+        setAddresses([]);
+      }
+    } catch {
+      // Preserve token across aborted navigations / transient network blips
+    } finally {
+      setAuthLoading(false);
+    }
+  }, [refreshAddresses]);
 
   useEffect(() => {
     try {
-      const savedCart = localStorage.getItem("shrivi_preview_cart");
-      const savedWish = localStorage.getItem("shrivi_preview_wishlist");
+      const savedCart =
+        localStorage.getItem(CART_STORAGE_KEY) ||
+        localStorage.getItem(LEGACY_CART_STORAGE_KEY);
+      const savedWish = localStorage.getItem(WISHLIST_STORAGE_KEY);
       if (savedCart) {
         const parsed = JSON.parse(savedCart) as CartItem[];
         if (Array.isArray(parsed)) {
-          setCart(parsed.filter((item) => item?.product?.id && item.quantity > 0));
+          setCart(
+            parsed.filter(
+              (item) =>
+                item?.product?.id &&
+                Number.isInteger(item.quantity) &&
+                item.quantity > 0
+            )
+          );
         }
       }
       if (savedWish) {
@@ -164,12 +276,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
     setHydrated(true);
     void refreshCatalog();
-  }, [refreshCatalog]);
+    void hydrateAuthSession();
+  }, [refreshCatalog, hydrateAuthSession]);
 
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem("shrivi_preview_cart", JSON.stringify(cart));
+      const serialized = JSON.stringify(cart);
+      localStorage.setItem(CART_STORAGE_KEY, serialized);
+      localStorage.removeItem(LEGACY_CART_STORAGE_KEY);
     } catch {
       // Ignore storage write errors
     }
@@ -178,7 +293,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem("shrivi_preview_wishlist", JSON.stringify(wishlist));
+      localStorage.setItem(WISHLIST_STORAGE_KEY, JSON.stringify(wishlist));
     } catch {
       // Ignore storage write errors
     }
@@ -192,6 +307,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   ): boolean => {
     if (!isPubliclyAvailableProduct(product)) {
       showToast("This piece is currently unavailable");
+      return false;
+    }
+
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      showToast("Please select a valid quantity");
       return false;
     }
 
@@ -242,27 +362,47 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     return true;
   };
 
-  const removeFromCart = (productId: string) => {
-    setCart((prev) => prev.filter((item) => item.product.id !== productId));
+  const removeFromCart = (
+    productId: string,
+    selectedFinish?: string,
+    selectedSize?: string
+  ) => {
+    setCart((prev) =>
+      prev.filter((item) => !isSameCartLine(item, productId, selectedFinish, selectedSize))
+    );
   };
 
-  const updateQuantity = (productId: string, quantity: number) => {
-    if (quantity <= 0) {
-      removeFromCart(productId);
+  const updateQuantity = (
+    productId: string,
+    quantity: number,
+    selectedFinish?: string,
+    selectedSize?: string
+  ) => {
+    if (!Number.isInteger(quantity) || quantity <= 0) {
+      removeFromCart(productId, selectedFinish, selectedSize);
       return;
     }
-    setCart((prev) =>
-      prev.map((item) => {
-        if (item.product.id !== productId) return item;
-        const maxStock = item.product.stock ?? 0;
-        if (maxStock <= 0) return item;
-        if (quantity > maxStock) {
-          showToast(`Only ${maxStock} available in stock`);
-          return { ...item, quantity: maxStock };
+
+    setCart((prev) => {
+      const otherLinesQty = prev
+        .filter(
+          (item) =>
+            item.product.id === productId &&
+            !isSameCartLine(item, productId, selectedFinish, selectedSize)
+        )
+        .reduce((sum, item) => sum + item.quantity, 0);
+
+      return prev.map((item) => {
+        if (!isSameCartLine(item, productId, selectedFinish, selectedSize)) return item;
+        const maxForProduct = Math.max(0, (item.product.stock ?? 0) - otherLinesQty);
+        if (maxForProduct <= 0) return item;
+        if (quantity > maxForProduct) {
+          showToast(`Only ${item.product.stock ?? 0} available in stock`);
+          return { ...item, quantity: maxForProduct };
         }
         return { ...item, quantity };
-      })
-    );
+      });
+    });
   };
 
   const clearCart = () => setCart([]);
@@ -280,39 +420,97 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const isWishlisted = (productId: string) => wishlist.includes(productId);
 
-  const addAddress = (address: Omit<DemoAddress, "id">) => {
-    const newAddr: DemoAddress = {
-      ...address,
-      id: `addr-${Date.now()}`,
-    };
-    setAddresses((prev) =>
-      address.isDefault
-        ? [newAddr, ...prev.map((a) => ({ ...a, isDefault: false }))]
-        : [...prev, newAddr]
-    );
-    showToast("Address saved successfully");
-  };
-
-  const removeAddress = (id: string) => {
-    setAddresses((prev) => prev.filter((a) => a.id !== id));
-    showToast("Address removed");
-  };
-
-  const setDefaultAddress = (id: string) => {
-    setAddresses((prev) =>
-      prev.map((a) => ({ ...a, isDefault: a.id === id }))
-    );
-    showToast("Default address updated");
-  };
-
-  const signInDemo = () => {
-    setIsSignedIn(true);
+  const login = async (email: string, password: string): Promise<ActionResult> => {
+    const res = await shriviApi.auth.login({ email, password });
+    if (!res.success || !res.data?.token || !res.data?.user) {
+      return { success: false, error: res.error || "Invalid email or password" };
+    }
+    shriviApi.auth.setToken(res.data.token);
+    setUser(res.data.user);
+    void refreshAddresses();
     showToast("Signed in successfully");
+    return { success: true };
   };
 
-  const signOutDemo = () => {
-    setIsSignedIn(false);
+  const register = async (payload: {
+    name: string;
+    email: string;
+    phone: string;
+    password: string;
+  }): Promise<ActionResult> => {
+    const res = await shriviApi.auth.register(payload);
+    if (!res.success || !res.data?.token || !res.data?.user) {
+      return { success: false, error: res.error || "Unable to create account" };
+    }
+    shriviApi.auth.setToken(res.data.token);
+    setUser(res.data.user);
+    setAddresses([]);
+    showToast("Account created successfully");
+    return { success: true };
+  };
+
+  const logout = async () => {
+    await shriviApi.auth.logout();
+    setUser(null);
+    setAddresses([]);
     showToast("Signed out successfully");
+  };
+
+  const updateProfile = async (payload: {
+    name: string;
+    phone?: string;
+  }): Promise<ActionResult> => {
+    const res = await shriviApi.auth.updateProfile(payload);
+    if (!res.success || !res.data?.user) {
+      return { success: false, error: res.error || "Unable to update profile" };
+    }
+    setUser(res.data.user);
+    void refreshAddresses();
+    showToast("Profile updated successfully");
+    return { success: true };
+  };
+
+  const addAddress = async (address: AddressInput): Promise<ActionResult> => {
+    const res = await shriviApi.addresses.create(address);
+    if (!res.success || !res.data) {
+      return { success: false, error: res.error || "Failed to save address" };
+    }
+    await refreshAddresses();
+    showToast("Address saved successfully");
+    return { success: true };
+  };
+
+  const updateAddress = async (
+    id: string,
+    address: Partial<AddressInput>
+  ): Promise<ActionResult> => {
+    const res = await shriviApi.addresses.update(id, address);
+    if (!res.success || !res.data) {
+      return { success: false, error: res.error || "Failed to update address" };
+    }
+    await refreshAddresses();
+    showToast("Address updated successfully");
+    return { success: true };
+  };
+
+  const removeAddress = async (id: string): Promise<ActionResult> => {
+    const res = await shriviApi.addresses.remove(id);
+    if (!res.success) {
+      return { success: false, error: res.error || "Failed to delete address" };
+    }
+    await refreshAddresses();
+    showToast("Address removed");
+    return { success: true };
+  };
+
+  const setDefaultAddress = async (id: string): Promise<ActionResult> => {
+    const res = await shriviApi.addresses.update(id, { isDefault: true });
+    if (!res.success) {
+      return { success: false, error: res.error || "Failed to update default address" };
+    }
+    await refreshAddresses();
+    showToast("Default address updated");
+    return { success: true };
   };
 
   const cartCount = cart.reduce((sum, item) => sum + item.quantity, 0);
@@ -332,8 +530,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         cart,
         wishlist,
         addresses,
-        demoUser: DEMO_CUSTOMER,
-        isSignedIn,
+        addressesLoading,
+        user,
+        authLoading,
+        isAuthenticated: Boolean(user),
         isCartOpen,
         isSearchOpen,
         toastMessage,
@@ -345,11 +545,15 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         clearCart,
         toggleWishlist,
         isWishlisted,
+        refreshAddresses,
         addAddress,
+        updateAddress,
         removeAddress,
         setDefaultAddress,
-        signInDemo,
-        signOutDemo,
+        login,
+        register,
+        logout,
+        updateProfile,
         showToast,
         cartCount,
         cartSubtotal,
@@ -362,6 +566,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
 export function useStore() {
   const ctx = useContext(StoreContext);
-  if (!ctx) throw new Error("useStore must be used inside StoreProvider");
+  if (!ctx) {
+    throw new Error("useStore must be used within a StoreProvider");
+  }
   return ctx;
 }

@@ -12,13 +12,40 @@ export interface AuthenticatedUser {
   role: UserRole;
 }
 
+export const SESSION_COOKIE_NAME = "shrivi_session";
+export const ORDER_RECEIPT_COOKIE_NAME = "shrivi_order_receipt";
+
+export function extractCookieValue(request: Request, cookieName: string): string | null {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) return null;
+
+  const cookies = cookieHeader.split(";");
+  for (const entry of cookies) {
+    const idx = entry.indexOf("=");
+    if (idx === -1) continue;
+    const name = entry.slice(0, idx).trim();
+    if (name === cookieName) {
+      const value = entry.slice(idx + 1).trim();
+      return value ? decodeURIComponent(value) : null;
+    }
+  }
+  return null;
+}
+
 export function authenticateRequest(request: Request): AuthenticatedUser | null {
   const authHeader = request.headers.get("Authorization");
-  if (!authHeader || !authHeader.startsWith("Bearer ")) {
+  let token: string | null = null;
+
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    token = authHeader.substring(7).trim();
+  } else {
+    token = extractCookieValue(request, SESSION_COOKIE_NAME);
+  }
+
+  if (!token) {
     return null;
   }
 
-  const token = authHeader.substring(7).trim();
   const payload = verifyToken(token);
 
   if (!payload) return null;

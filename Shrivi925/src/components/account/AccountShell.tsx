@@ -1,8 +1,8 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   Heart,
   LogOut,
@@ -31,7 +31,32 @@ export function AccountShell({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { signOutDemo } = useStore();
+  const router = useRouter();
+  const { user, authLoading, logout } = useStore();
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      const target = pathname ? `?redirect=${encodeURIComponent(pathname)}` : "";
+      router.replace(`/login${target}`);
+    }
+  }, [authLoading, user, pathname, router]);
+
+  const handleLogout = async () => {
+    await logout();
+    router.push("/login");
+  };
+
+  if (authLoading || !user) {
+    return (
+      <div className="shrivi-container py-xl md:py-2xl">
+        <div className="bg-surface-container border border-outline rounded-sm p-xl animate-pulse space-y-md">
+          <div className="h-4 w-32 bg-surface-container-low rounded" />
+          <div className="h-8 w-56 bg-surface-container-low rounded" />
+          <div className="h-40 w-full bg-surface-container-low rounded" />
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="shrivi-container py-xl md:py-2xl">
@@ -49,13 +74,13 @@ export function AccountShell({
             </p>
           )}
         </div>
-        <Link
-          href="/login"
-          onClick={signOutDemo}
+        <button
+          type="button"
+          onClick={handleLogout}
           className="inline-flex items-center gap-xs font-label text-label-sm uppercase text-on-surface-variant hover:text-primary self-start md:self-auto"
         >
           <LogOut className="w-4 h-4" /> Sign Out
-        </Link>
+        </button>
       </div>
 
       {/* Mobile Horizontal Nav */}

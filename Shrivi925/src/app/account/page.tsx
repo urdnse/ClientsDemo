@@ -1,21 +1,49 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AccountShell } from "@/components/account/AccountShell";
-import { DEMO_ORDERS } from "@/data/account";
 import { useStore } from "@/context/StoreContext";
+import { shriviApi } from "@/lib/api-client";
+import { formatInr } from "@/lib/catalog-mapper";
+import type { Order } from "@/server/types/api";
 
 export default function AccountDashboardPage() {
-  const { products, demoUser, wishlist, addresses } = useStore();
-  const latestOrder = DEMO_ORDERS[0];
+  const { products, user, wishlist, addresses, addressesLoading } = useStore();
+  const [orders, setOrders] = useState<Order[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(true);
+
+  useEffect(() => {
+    if (!user) return;
+    let active = true;
+    setOrdersLoading(true);
+    shriviApi.orders
+      .list()
+      .then((res) => {
+        if (!active) return;
+        if (res.success && Array.isArray(res.data)) {
+          setOrders(res.data);
+        } else {
+          setOrders([]);
+        }
+      })
+      .finally(() => {
+        if (active) setOrdersLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  const latestOrder = orders[0];
   const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
   const wishlistProducts = products.filter((p) => wishlist.includes(p.id)).slice(0, 2);
+  const firstName = user?.name?.split(" ")[0] || "Member";
 
   return (
     <AccountShell
-      title={`Hello, ${demoUser.firstName}`}
+      title={`Hello, ${firstName}`}
       subtitle="Welcome to your SHRIVI account dashboard."
     >
       <div className="flex flex-col gap-lg">
@@ -32,22 +60,44 @@ export default function AccountDashboardPage() {
               View All Orders <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
-            <div>
-              <p className="font-title text-title-md text-on-surface tabular-nums">
-                Order #{latestOrder.id}
-              </p>
+          {ordersLoading ? (
+            <div className="h-12 bg-surface-container-low rounded animate-pulse" />
+          ) : !latestOrder ? (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
               <p className="font-body text-body-sm text-on-surface-variant">
-                Placed on {latestOrder.date} · {latestOrder.status}
+                You have not placed an order yet.
               </p>
+              <Link
+                href="/collections"
+                className="border border-primary text-primary hover:bg-primary hover:text-on-primary px-md py-sm rounded-sm font-label text-label-sm uppercase tracking-wider self-start sm:self-auto transition-colors"
+              >
+                Explore Jewellery
+              </Link>
             </div>
-            <Link
-              href={`/account/orders/${latestOrder.id}`}
-              className="border border-primary text-primary hover:bg-primary hover:text-on-primary px-md py-sm rounded-sm font-label text-label-sm uppercase tracking-wider self-start sm:self-auto transition-colors"
-            >
-              Order Details
-            </Link>
-          </div>
+          ) : (
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+              <div>
+                <p className="font-title text-title-md text-on-surface tabular-nums">
+                  Order #{latestOrder.id}
+                </p>
+                <p className="font-body text-body-sm text-on-surface-variant capitalize">
+                  Placed on{" "}
+                  {new Date(latestOrder.createdAt).toLocaleDateString("en-IN", {
+                    day: "2-digit",
+                    month: "short",
+                    year: "numeric",
+                  })}{" "}
+                  · {latestOrder.orderStatus} · {formatInr(latestOrder.totalAmount)}
+                </p>
+              </div>
+              <Link
+                href={`/account/orders/${latestOrder.id}`}
+                className="border border-primary text-primary hover:bg-primary hover:text-on-primary px-md py-sm rounded-sm font-label text-label-sm uppercase tracking-wider self-start sm:self-auto transition-colors"
+              >
+                Order Details
+              </Link>
+            </div>
+          )}
         </section>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-lg">
@@ -111,15 +161,28 @@ export default function AccountDashboardPage() {
                   Manage
                 </Link>
               </div>
-              {defaultAddress && (
+              {addressesLoading ? (
+                <div className="h-20 bg-surface-container-low rounded animate-pulse" />
+              ) : !defaultAddress ? (
+                <div className="flex flex-col gap-sm">
+                  <p className="font-body text-body-sm text-on-surface-variant">
+                    No saved addresses yet.
+                  </p>
+                  <Link
+                    href="/account/addresses"
+                    className="self-start font-label text-label-sm uppercase text-primary hover:underline"
+                  >
+                    + Add Delivery Address
+                  </Link>
+                </div>
+              ) : (
                 <div className="font-body text-body-sm text-on-surface-variant flex flex-col gap-xs">
                   <p className="font-title text-title-md text-on-surface">
                     {defaultAddress.recipient} ({defaultAddress.label})
                   </p>
-                  <p>{defaultAddress.line1}</p>
-                  <p>{defaultAddress.line2}</p>
+                  <p>{defaultAddress.street}</p>
                   <p>
-                    {defaultAddress.city}, {defaultAddress.state} {defaultAddress.postalCode}
+                    {defaultAddress.city}, {defaultAddress.state} {defaultAddress.pincode}
                   </p>
                   <p>{defaultAddress.phone}</p>
                 </div>
