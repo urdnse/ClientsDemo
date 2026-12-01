@@ -5,14 +5,13 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { AccountShell } from "@/components/account/AccountShell";
 import { DEMO_ORDERS } from "@/data/account";
-import { PRODUCTS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 
 export default function AccountDashboardPage() {
-  const { demoUser, wishlist, addresses } = useStore();
+  const { products, demoUser, wishlist, addresses } = useStore();
   const latestOrder = DEMO_ORDERS[0];
   const defaultAddress = addresses.find((a) => a.isDefault) ?? addresses[0];
-  const wishlistProducts = PRODUCTS.filter((p) => wishlist.includes(p.id)).slice(0, 2);
+  const wishlistProducts = products.filter((p) => wishlist.includes(p.id)).slice(0, 2);
 
   return (
     <AccountShell

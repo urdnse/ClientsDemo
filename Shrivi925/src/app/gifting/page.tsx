@@ -3,8 +3,7 @@ import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Gift, Award } from "lucide-react";
 import { STITCH_IMAGES } from "@/data/images";
-import { PRODUCTS } from "@/data/products";
-import { ProductCard } from "@/components/products/ProductCard";
+import { GiftingRecommendations } from "@/components/products/GiftingRecommendations";
 
 export const metadata: Metadata = {
   title: "Jewellery Gifting",
@@ -44,8 +43,6 @@ const GIFT_OCCASIONS = [
 ];
 
 export default function GiftingPage() {
-  const recommended = [PRODUCTS[2], PRODUCTS[4], PRODUCTS[5], PRODUCTS[0]];
-
   return (
     <>
       {/* Hero */}
@@ -152,11 +149,7 @@ export default function GiftingPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-md md:gap-lg">
-            {recommended.map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          <GiftingRecommendations />
         </div>
       </section>
     </>

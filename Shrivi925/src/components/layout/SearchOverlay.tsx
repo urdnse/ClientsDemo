@@ -5,31 +5,40 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { ArrowRight, Search, X } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 
 const POPULAR_SEARCHES = [
   "Silver Earrings",
   "Solitaire Ring",
-  "Heart Pendant",
+  "Heart",
   "Bracelet",
-  "Gifting",
+  "Anklet",
 ];
 
 export function SearchOverlay() {
-  const { isSearchOpen, setSearchOpen } = useStore();
+  const {
+    products,
+    catalogLoading,
+    catalogError,
+    refreshCatalog,
+    isSearchOpen,
+    setSearchOpen,
+  } = useStore();
   const [query, setQuery] = useState("");
   const router = useRouter();
 
   const trimmed = query.trim().toLowerCase();
   const matches = trimmed
-    ? PRODUCTS.filter(
-        (p) =>
-          p.name.toLowerCase().includes(trimmed) ||
-          p.category.toLowerCase().includes(trimmed) ||
-          p.description.toLowerCase().includes(trimmed)
-      ).slice(0, 4)
-    : PRODUCTS.slice(0, 4);
+    ? products
+        .filter(
+          (p) =>
+            p.name.toLowerCase().includes(trimmed) ||
+            p.category.toLowerCase().includes(trimmed) ||
+            p.description.toLowerCase().includes(trimmed) ||
+            (p.sku && p.sku.toLowerCase().includes(trimmed))
+        )
+        .slice(0, 4)
+    : products.slice(0, 4);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -123,32 +132,66 @@ export function SearchOverlay() {
                   View All <ArrowRight className="w-3.5 h-3.5" />
                 </Link>
               </div>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-md">
-                {matches.map((item) => (
-                  <Link
-                    key={item.id}
-                    href={`/products/${item.slug}`}
-                    onClick={() => setSearchOpen(false)}
-                    className="group block border border-outline rounded-sm overflow-hidden bg-surface"
+              {catalogLoading && products.length === 0 ? (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-md">
+                  {Array.from({ length: 4 }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="border border-outline rounded-sm overflow-hidden bg-surface animate-pulse"
+                    >
+                      <div className="aspect-square bg-neutral-100" />
+                      <div className="p-sm space-y-1.5">
+                        <div className="h-3.5 w-3/4 bg-neutral-100 rounded" />
+                        <div className="h-3 w-1/3 bg-neutral-100 rounded" />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : catalogError && products.length === 0 ? (
+                <div className="p-md border border-rose-200 bg-surface rounded-sm text-center">
+                  <p className="font-body text-body-sm text-on-surface-variant mb-sm">
+                    {catalogError}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => void refreshCatalog()}
+                    className="px-md py-xs bg-primary text-on-primary rounded-sm font-label text-label-sm uppercase"
                   >
-                    <div className="aspect-square bg-surface-container-low overflow-hidden">
-                      <img
-                        src={item.image}
-                        alt={item.name}
-                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-image-zoom"
-                      />
-                    </div>
-                    <div className="p-sm">
-                      <p className="font-title text-body-sm text-on-surface truncate">
-                        {item.name}
-                      </p>
-                      <p className="font-body text-label-sm text-on-surface-variant tabular-nums">
-                        {item.priceDisplay}
-                      </p>
-                    </div>
-                  </Link>
-                ))}
-              </div>
+                    Retry
+                  </button>
+                </div>
+              ) : matches.length === 0 ? (
+                <p className="font-body text-body-sm text-on-surface-variant py-md">
+                  No matching 925 silver pieces found. Try another keyword.
+                </p>
+              ) : (
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-md">
+                  {matches.map((item) => (
+                    <Link
+                      key={item.id}
+                      href={`/products/${item.slug}`}
+                      onClick={() => setSearchOpen(false)}
+                      className="group block border border-outline rounded-sm overflow-hidden bg-surface"
+                    >
+                      <div className="aspect-square bg-surface-container-low overflow-hidden">
+                        <img
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-image-zoom"
+                        />
+                      </div>
+                      <div className="p-sm">
+                        <p className="font-title text-body-sm text-on-surface truncate">
+                          {item.name}
+                        </p>
+                        <p className="font-body text-label-sm text-on-surface-variant tabular-nums">
+                          {item.priceDisplay}
+                        </p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              )}
             </div>
           </motion.div>
         </motion.div>

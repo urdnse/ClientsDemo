@@ -21,7 +21,12 @@ import {
   X,
 } from "lucide-react";
 import { Product } from "@/types";
-import { PRODUCTS } from "@/data/products";
+import { shriviApi } from "@/lib/api-client";
+import {
+  isPubliclyAvailableProduct,
+  isValidApiProduct,
+  mapApiProductToStorefront,
+} from "@/lib/catalog-mapper";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "./ProductCard";
 import { ShriviImage } from "@/components/ui/ShriviImage";
@@ -30,18 +35,12 @@ interface ProductDetailClientProps {
   product: Product;
 }
 
-const SPECIFICATION_ACCORDIONS = [
+const STATIC_ACCORDIONS = [
   {
     id: "details",
     title: "Product Details & Craftsmanship",
     content:
       "Meticulously handcrafted in pure 925 sterling silver and finished with a micro-thin layer of rhodium for superior tarnish resistance and high-mirror brilliance. Embellished with hand-set AAA+ grade Swiss cubic zirconia stones cut to emulate natural diamond brilliance.",
-  },
-  {
-    id: "specifications",
-    title: "Specifications & Dimensions",
-    content:
-      "• Material: 925 Sterling Silver\n• Plating: Rhodium / 18K Gold Plated\n• Stone: Flawless AAA+ Cubic Zirconia\n• Stamp: 925 Stamped & BIS Hallmarked\n• Hypoallergenic: 100% Nickel & Lead-free for sensitive skin",
   },
   {
     id: "packaging",
@@ -59,19 +58,58 @@ const SPECIFICATION_ACCORDIONS = [
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
-  const { addToCart, toggleWishlist, isWishlisted, setCartOpen } = useStore();
+  const {
+    products: catalogProducts,
+    addToCart,
+    toggleWishlist,
+    isWishlisted,
+    setCartOpen,
+  } = useStore();
+
+  const [liveProduct, setLiveProduct] = useState<Product>(product);
+  const [isUnavailable, setIsUnavailable] = useState<boolean>(
+    !isPubliclyAvailableProduct(product)
+  );
+
+  useEffect(() => {
+    setLiveProduct(product);
+    setIsUnavailable(!isPubliclyAvailableProduct(product));
+
+    let active = true;
+    void shriviApi.products.get(product.slug).then((res) => {
+      if (!active) return;
+      if (res.success && isValidApiProduct(res.data)) {
+        const mapped = mapApiProductToStorefront(res.data);
+        if (!isPubliclyAvailableProduct(mapped)) {
+          setIsUnavailable(true);
+          return;
+        }
+        setLiveProduct(mapped);
+        setIsUnavailable(false);
+      } else if (res.error && res.error.toLowerCase().includes("not found")) {
+        setIsUnavailable(true);
+      }
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [product]);
 
   const [selectedImage, setSelectedImage] = useState(
-    product.gallery[0] || product.image
+    liveProduct.gallery[0] || liveProduct.image
   );
 
   // Sync selectedImage whenever product changes (fixes route changes and resets to first photo)
   useEffect(() => {
-    setSelectedImage(product.gallery[0] || product.image);
-  }, [product.id, product.gallery, product.image]);
+    setSelectedImage(liveProduct.gallery[0] || liveProduct.image);
+  }, [liveProduct.id, liveProduct.gallery, liveProduct.image]);
 
   // Gallery swipe handlers for mobile
-  const gallery = product.gallery && product.gallery.length > 0 ? product.gallery : [product.image];
+  const gallery =
+    liveProduct.gallery && liveProduct.gallery.length > 0
+      ? liveProduct.gallery
+      : [liveProduct.image];
   const galleryIndex = gallery.indexOf(selectedImage);
   const currentIdx = galleryIndex >= 0 ? galleryIndex : 0;
 
@@ -104,10 +142,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     touchStartY.current = null;
   };
   const [selectedFinish, setSelectedFinish] = useState(
-    product.finishOptions[0] || "925 Sterling Silver"
+    liveProduct.finishOptions[0] || "925 Sterling Silver"
   );
   const [selectedSize, setSelectedSize] = useState(
-    product.sizeOptions?.[0] || "Free Size / Adjustable"
+    liveProduct.sizeOptions?.[0] || "Free Size / Adjustable"
   );
   const [quantity, setQuantity] = useState(1);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
@@ -124,25 +162,40 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
 
-  const wishlisted = isWishlisted(product.id);
-  const relatedProducts = PRODUCTS.filter(
-    (p) => p.id !== product.id && p.category === product.category
-  ).slice(0, 4);
+  const stockCount = typeof liveProduct.stock === "number" ? liveProduct.stock : 0;
+  const isOutOfStock = isUnavailable || stockCount <= 0;
+
+  useEffect(() => {
+    if (stockCount > 0 && quantity > stockCount) {
+      setQuantity(stockCount);
+    }
+  }, [stockCount, quantity]);
+
+  const wishlisted = isWishlisted(liveProduct.id);
+  const relatedProducts = catalogProducts
+    .filter((p) => p.id !== liveProduct.id && p.category === liveProduct.category)
+    .slice(0, 4);
 
   const toggleAccordion = (id: string) => {
     setOpenAccordions((prev) => ({ ...prev, [id]: !prev[id] }));
   };
 
   const handleAddToCart = () => {
-    addToCart(product, quantity, selectedFinish, selectedSize);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 2000);
-    setCartOpen(true);
+    if (isOutOfStock) return;
+    const added = addToCart(liveProduct, quantity, selectedFinish, selectedSize);
+    if (added) {
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 2000);
+      setCartOpen(true);
+    }
   };
 
   const handleBuyNow = () => {
-    addToCart(product, quantity, selectedFinish, selectedSize);
-    router.push("/checkout");
+    if (isOutOfStock) return;
+    const added = addToCart(liveProduct, quantity, selectedFinish, selectedSize);
+    if (added) {
+      router.push("/checkout");
+    }
   };
 
   const handleCopyCoupon = () => {
@@ -158,12 +211,55 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     }
   };
 
-  const rating = product.rating || 4.9;
-  const reviewCount = product.reviewCount || 790;
-  const originalPrice = product.originalPriceDisplay || "₹3,599";
-  const discount = product.discountPercent || 45;
+  const rating = liveProduct.rating || 4.8;
+  const reviewCount = liveProduct.reviewCount || 0;
+  const originalPrice = liveProduct.originalPriceDisplay;
+  const discount = liveProduct.discountPercent;
   const couponPrice =
-    product.couponPrice || Math.round(product.illustrativeAmount * 0.9);
+    liveProduct.couponPrice || Math.round(liveProduct.illustrativeAmount * 0.9);
+
+  const specs = liveProduct.specifications;
+  const specificationAccordions = [
+    STATIC_ACCORDIONS[0],
+    {
+      id: "specifications",
+      title: "Specifications & Dimensions",
+      content: [
+        `• Metal: ${specs?.metal || "925 Sterling Silver"}`,
+        `• Purity: ${specs?.purity || "92.5% Pure Silver"}`,
+        `• Plating: ${specs?.plating || "Rhodium Anti-Tarnish Coating"}`,
+        `• Weight: ${specs?.weight || "3.5 grams (approx)"}`,
+        `• Stone: ${specs?.stone || "AAA+ Cubic Zirconia"}`,
+        `• Stamp: ${specs?.hallmark || "BIS Hallmarked"}`,
+        liveProduct.sku ? `• SKU: ${liveProduct.sku}` : null,
+      ]
+        .filter(Boolean)
+        .join("\n"),
+    },
+    STATIC_ACCORDIONS[1],
+    STATIC_ACCORDIONS[2],
+  ];
+
+  if (isUnavailable) {
+    return (
+      <div className="bg-[#FAF8F5] min-h-[60vh] flex items-center justify-center px-4 py-16">
+        <div className="bg-white border border-neutral-200 rounded-xl p-8 max-w-md w-full text-center space-y-4 shadow-sm">
+          <h1 className="font-headline text-2xl font-bold text-[#430F22]">
+            Piece Currently Unavailable
+          </h1>
+          <p className="text-sm text-neutral-600">
+            This 925 sterling silver piece is no longer active in our live catalogue.
+          </p>
+          <Link
+            href="/collections"
+            className="inline-block bg-[#430F22] text-[#F8F5EF] px-6 py-2.5 rounded text-xs font-bold uppercase tracking-wider"
+          >
+            Browse Active Jewellery
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="bg-[#FAF8F5] min-h-screen text-[#292522]">
@@ -194,14 +290,14 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
           </Link>
           <ChevronRight className="w-3 h-3 text-neutral-400" />
           <Link
-            href={`/collections/${product.category}`}
+            href={`/collections/${liveProduct.category}`}
             className="hover:text-[#430F22] transition-colors capitalize"
           >
-            {product.category}
+            {liveProduct.category}
           </Link>
           <ChevronRight className="w-3 h-3 text-neutral-400" />
           <span className="text-[#292522] font-medium truncate max-w-xs sm:max-w-md">
-            {product.name}
+            {liveProduct.name}
           </span>
         </nav>
 
@@ -225,7 +321,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 >
                   <ShriviImage
                     src={img}
-                    alt={`${product.name} thumbnail ${idx + 1}`}
+                    alt={`${liveProduct.name} thumbnail ${idx + 1}`}
                     className="w-full h-full object-cover"
                   />
                 </button>
@@ -241,7 +337,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <ShriviImage
                 key={selectedImage}
                 src={selectedImage}
-                alt={product.name}
+                alt={liveProduct.name}
                 className="w-full h-full object-cover transition-transform duration-500 hover:scale-105"
               />
 
@@ -254,7 +350,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               {/* Wishlist Button */}
               <button
                 type="button"
-                onClick={() => toggleWishlist(product.id)}
+                onClick={() => toggleWishlist(liveProduct.id)}
                 aria-label={wishlisted ? "Remove from wishlist" : "Add to wishlist"}
                 className={`absolute top-3 right-3 w-9 h-9 rounded-full bg-white/90 backdrop-blur-xs border border-neutral-200 flex items-center justify-center transition-all shadow-sm ${
                   wishlisted
@@ -291,21 +387,21 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             <div className="border-b border-neutral-200 pb-4">
               <div className="flex items-center justify-between mb-1.5">
                 <span className="text-[11px] font-semibold uppercase tracking-widest text-[#430F22]">
-                  SHRIVI 925 JEWELLERY
+                  SHRIVI 925 JEWELLERY {liveProduct.sku ? `· ${liveProduct.sku}` : ""}
                 </span>
-                {product.badge && (
+                {liveProduct.badge && (
                   <span className="text-[10px] font-bold uppercase tracking-wider bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded">
-                    {product.badge}
+                    {liveProduct.badge}
                   </span>
                 )}
               </div>
 
               <h1 className="font-headline text-2xl sm:text-3xl text-[#292522] font-bold leading-tight">
-                {product.name}
+                {liveProduct.name}
               </h1>
 
-              {/* Star Rating & Verified Reviews */}
-              <div className="flex items-center gap-2 mt-2">
+              {/* Star Rating & Live Stock Availability */}
+              <div className="flex items-center flex-wrap gap-2 mt-2">
                 <div className="inline-flex items-center gap-1 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded text-emerald-800 text-xs font-semibold">
                   <Star className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
                   <span>{rating}</span>
@@ -314,25 +410,42 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   {reviewCount} Verified Buyer Reviews
                 </span>
                 <span className="text-xs text-neutral-300">|</span>
-                <span className="text-xs text-rose-700 font-medium">
-                  ⚡ 14 ordered today
-                </span>
+                {isOutOfStock ? (
+                  <span className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded">
+                    Out of Stock
+                  </span>
+                ) : stockCount <= 5 ? (
+                  <span className="text-xs font-semibold text-amber-800 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded">
+                    Only {stockCount} left in stock
+                  </span>
+                ) : (
+                  <span className="text-xs font-semibold text-emerald-700">
+                    In Stock ({stockCount} available)
+                  </span>
+                )}
               </div>
 
               {/* Pricing Line (GIVA style) */}
               <div className="flex items-baseline gap-3 mt-3">
                 <span className="font-bold text-2xl sm:text-3xl text-[#292522] tabular-nums">
-                  {product.priceDisplay}
+                  {liveProduct.priceDisplay}
                 </span>
-                <span className="text-sm text-neutral-400 line-through tabular-nums">
-                  MRP {originalPrice}
-                </span>
-                <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
-                  {discount}% OFF
-                </span>
+                {originalPrice && (
+                  <span className="text-sm text-neutral-400 line-through tabular-nums">
+                    MRP {originalPrice}
+                  </span>
+                )}
+                {discount && (
+                  <span className="text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-1.5 py-0.5 rounded">
+                    {discount}% OFF
+                  </span>
+                )}
               </div>
               <p className="text-[11px] text-neutral-500 mt-0.5">
                 Inclusive of all taxes · Free insured express shipping
+              </p>
+              <p className="text-xs text-neutral-600 mt-2 leading-relaxed">
+                {liveProduct.description}
               </p>
             </div>
 
@@ -383,7 +496,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 </span>
               </div>
               <div className="flex flex-wrap gap-2">
-                {product.finishOptions.map((finish) => (
+                {liveProduct.finishOptions.map((finish) => (
                   <button
                     key={finish}
                     type="button"
@@ -400,7 +513,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             </div>
 
             {/* Size Options (with Size Guide link modal) */}
-            {product.sizeOptions && product.sizeOptions.length > 0 && (
+            {liveProduct.sizeOptions && liveProduct.sizeOptions.length > 0 && (
               <div>
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-neutral-700">
@@ -417,7 +530,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   </button>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {product.sizeOptions.map((size) => (
+                  {liveProduct.sizeOptions.map((size) => (
                     <button
                       key={size}
                       type="button"
@@ -442,18 +555,20 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <div className="inline-flex items-center border border-neutral-300 bg-white rounded">
                 <button
                   type="button"
+                  disabled={isOutOfStock || quantity <= 1}
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="px-2.5 py-1 text-neutral-600 hover:text-[#430F22] transition-colors"
+                  className="px-2.5 py-1 text-neutral-600 hover:text-[#430F22] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Minus className="w-3.5 h-3.5" />
                 </button>
                 <span className="px-3 text-xs font-bold tabular-nums">
-                  {quantity}
+                  {isOutOfStock ? 0 : quantity}
                 </span>
                 <button
                   type="button"
-                  onClick={() => setQuantity((q) => q + 1)}
-                  className="px-2.5 py-1 text-neutral-600 hover:text-[#430F22] transition-colors"
+                  disabled={isOutOfStock || quantity >= stockCount}
+                  onClick={() => setQuantity((q) => Math.min(stockCount, q + 1))}
+                  className="px-2.5 py-1 text-neutral-600 hover:text-[#430F22] transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   <Plus className="w-3.5 h-3.5" />
                 </button>
@@ -464,21 +579,30 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
             <div className="grid grid-cols-2 gap-3 pt-2">
               <button
                 type="button"
+                disabled={isOutOfStock}
                 onClick={handleAddToCart}
-                className={`w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider transition-all duration-200 border-2 ${justAdded
-                  ? "bg-emerald-700 border-emerald-700 text-white"
-                  : "border-[#430F22] bg-white text-[#430F22] hover:bg-[#430F22]/5"
-                  }`}
+                className={`w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider transition-all duration-200 border-2 ${
+                  isOutOfStock
+                    ? "border-neutral-300 bg-neutral-200 text-neutral-500 cursor-not-allowed"
+                    : justAdded
+                    ? "bg-emerald-700 border-emerald-700 text-white"
+                    : "border-[#430F22] bg-white text-[#430F22] hover:bg-[#430F22]/5"
+                }`}
               >
-                {justAdded ? "Added to Bag ✓" : "Add to Cart"}
+                {isOutOfStock ? "Out of Stock" : justAdded ? "Added to Bag ✓" : "Add to Cart"}
               </button>
 
               <button
                 type="button"
+                disabled={isOutOfStock}
                 onClick={handleBuyNow}
-                className="w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider bg-[#430F22] text-white hover:bg-[#430F22]/90 shadow-sm transition-all"
+                className={`w-full py-3 px-4 rounded text-xs font-bold uppercase tracking-wider shadow-sm transition-all ${
+                  isOutOfStock
+                    ? "bg-neutral-300 text-neutral-500 cursor-not-allowed"
+                    : "bg-[#430F22] text-white hover:bg-[#430F22]/90"
+                }`}
               >
-                Buy Now
+                {isOutOfStock ? "Unavailable" : "Buy Now"}
               </button>
             </div>
 
@@ -549,7 +673,7 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
 
             {/* Product Specification Accordions */}
             <div className="divide-y divide-neutral-200 border-t border-neutral-200">
-              {SPECIFICATION_ACCORDIONS.map((acc) => (
+              {specificationAccordions.map((acc) => (
                 <div key={acc.id} className="py-3">
                   <button
                     type="button"
@@ -586,10 +710,10 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 </p>
               </div>
               <Link
-                href={`/collections/${product.category}`}
+                href={`/collections/${liveProduct.category}`}
                 className="text-xs text-[#430F22] font-semibold uppercase tracking-wider hover:underline"
               >
-                View all {product.category} →
+                View all {liveProduct.category} →
               </Link>
             </div>
 

@@ -139,7 +139,11 @@ export function CartDrawer() {
                             onClick={() =>
                               updateQuantity(item.product.id, item.quantity + 1)
                             }
-                            className="p-xs px-sm text-on-surface hover:text-primary"
+                            disabled={
+                              typeof item.product.stock === "number" &&
+                              item.quantity >= item.product.stock
+                            }
+                            className="p-xs px-sm text-on-surface hover:text-primary disabled:opacity-40 disabled:cursor-not-allowed"
                             aria-label="Increase quantity"
                           >
                             <Plus className="w-3.5 h-3.5" />

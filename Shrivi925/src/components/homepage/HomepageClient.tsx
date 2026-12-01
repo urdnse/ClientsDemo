@@ -20,9 +20,12 @@ import {
   SHOP_BY_BOND_ARCHES,
   SHOP_BY_COLOUR,
 } from "@/data/categories";
-import { PRODUCTS } from "@/data/products";
 import { STITCH_IMAGES } from "@/data/images";
 import { ProductCard } from "@/components/products/ProductCard";
+import {
+  CatalogErrorBanner,
+  ProductGridSkeleton,
+} from "@/components/products/ProductGridStates";
 import { ShriviImage } from "@/components/ui/ShriviImage";
 import { useStore } from "@/context/StoreContext";
 import { MobileWeddingCampaign } from "./MobileWeddingCampaign";
@@ -103,7 +106,14 @@ const EXPLORE_TABS = [
 ];
 
 export function HomepageClient() {
-  const { showToast } = useStore();
+  const {
+    products,
+    categories,
+    catalogLoading,
+    catalogError,
+    refreshCatalog,
+    showToast,
+  } = useStore();
   const [heroIndex, setHeroIndex] = useState(0);
   const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
@@ -166,11 +176,19 @@ export function HomepageClient() {
     }, 100);
   };
 
-  // Filter products for "Explore Now" tabbed showcase
-  const filteredProducts = PRODUCTS.filter((p) => {
+  const exploreTabs =
+    categories.length > 0
+      ? [
+          { id: "all", label: "All" },
+          { id: "bestsellers", label: "Bestsellers" },
+          ...categories.map((cat) => ({ id: cat.slug, label: cat.name })),
+        ]
+      : EXPLORE_TABS;
+
+  // Filter live products for "Explore Now" tabbed showcase
+  const filteredProducts = products.filter((p) => {
     if (activeTab === "all") return true;
     if (activeTab === "bestsellers") return p.isBestseller;
-    if (activeTab === "necklaces") return p.category === "necklaces";
     return p.category === activeTab;
   });
 
@@ -481,7 +499,7 @@ export function HomepageClient() {
 
         {/* Category Tabs Filter */}
         <div className="flex items-center justify-start sm:justify-center gap-1.5 sm:gap-2 overflow-x-auto scrollbar-none pb-2 mb-6">
-          {EXPLORE_TABS.map((tab) => (
+          {exploreTabs.map((tab) => (
             <button
               key={tab.id}
               type="button"
@@ -498,11 +516,38 @@ export function HomepageClient() {
         </div>
 
         {/* Dense 4-5 Column Responsive Product Grid (Matches GIVA) */}
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
-          {filteredProducts.map((product) => (
-            <ProductCard key={product.id} product={product} showWishlist={false} />
-          ))}
-        </div>
+        {catalogLoading && products.length === 0 ? (
+          <ProductGridSkeleton count={10} />
+        ) : catalogError && products.length === 0 ? (
+          <CatalogErrorBanner
+            message={catalogError}
+            onRetry={() => void refreshCatalog()}
+          />
+        ) : filteredProducts.length === 0 ? (
+          <div className="bg-surface-container border border-outline rounded-xl p-10 text-center flex flex-col items-center gap-3">
+            <p className="font-headline text-lg font-bold text-primary">
+              No pieces found in this category yet
+            </p>
+            <p className="text-xs sm:text-sm text-on-surface-variant max-w-md">
+              Explore our full 925 sterling silver collection or switch category tabs above.
+            </p>
+            {activeTab !== "all" && (
+              <button
+                type="button"
+                onClick={() => setActiveTab("all")}
+                className="px-4 py-2 bg-primary text-on-primary rounded text-xs font-semibold uppercase tracking-wider"
+              >
+                Show All Jewellery
+              </button>
+            )}
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-2.5 sm:gap-4 lg:gap-5">
+            {filteredProducts.map((product) => (
+              <ProductCard key={product.id} product={product} showWishlist={false} />
+            ))}
+          </div>
+        )}
 
         {/* View All Products CTA */}
         <div className="text-center mt-8">

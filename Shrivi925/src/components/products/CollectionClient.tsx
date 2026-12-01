@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
@@ -16,9 +16,12 @@ import {
   Truck,
   RotateCw,
 } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
-import { CATEGORIES } from "@/data/categories";
 import { ProductCard } from "@/components/products/ProductCard";
+import {
+  CatalogErrorBanner,
+  ProductGridSkeleton,
+} from "@/components/products/ProductGridStates";
+import { useStore } from "@/context/StoreContext";
 
 type SortOption =
   | "recommended"
@@ -116,6 +119,13 @@ export function CollectionClient({
   customDescription,
 }: CollectionClientProps) {
   const searchParams = useSearchParams();
+  const {
+    products,
+    categories,
+    catalogLoading,
+    catalogError,
+    refreshCatalog,
+  } = useStore();
 
   const urlCategory = categorySlug || searchParams.get("category") || "all";
   const initialOccasion = searchParams.get("occasion") || "all";
@@ -130,6 +140,10 @@ export function CollectionClient({
   const [selectedPrice, setSelectedPrice] = useState<string>(initialPrice);
   const [selectedGender, setSelectedGender] = useState<string>("all");
   const [sortBy, setSortBy] = useState<SortOption>(initialSort);
+
+  useEffect(() => {
+    setSelectedCategory(urlCategory);
+  }, [urlCategory]);
 
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -146,7 +160,7 @@ export function CollectionClient({
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
   };
 
-  const currentCategoryObj = CATEGORIES.find((c) => c.slug === selectedCategory);
+  const currentCategoryObj = categories.find((c) => c.slug === selectedCategory);
 
   // Dynamic Header Title & Breadcrumb Details
   let categoryTitle = customTitle || "All 925 Silver Jewellery";
@@ -238,9 +252,9 @@ export function CollectionClient({
     }
   };
 
-  // Filter and sort products
+  // Filter and sort live products
   const filteredProducts = useMemo(() => {
-    let list = [...PRODUCTS];
+    let list = [...products];
 
     // Wedding Occasion filtering
     if (weddingOccasion) {
@@ -413,6 +427,7 @@ export function CollectionClient({
 
     return list;
   }, [
+    products,
     weddingOccasion,
     categorySlug,
     selectedCategory,
@@ -619,7 +634,7 @@ export function CollectionClient({
                     >
                       All Categories
                     </button>
-                    {CATEGORIES.map((cat) => (
+                    {categories.map((cat) => (
                       <button
                         key={cat.slug}
                         type="button"
@@ -798,7 +813,17 @@ export function CollectionClient({
 
           {/* Right Column: Product Cards Grid */}
           <main className="lg:col-span-9">
-            {filteredProducts.length === 0 ? (
+            {catalogLoading && products.length === 0 ? (
+              <ProductGridSkeleton
+                count={8}
+                gridClassName="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-2.5 sm:gap-4 lg:gap-4"
+              />
+            ) : catalogError && products.length === 0 ? (
+              <CatalogErrorBanner
+                message={catalogError}
+                onRetry={() => void refreshCatalog()}
+              />
+            ) : filteredProducts.length === 0 ? (
               <div className="bg-white rounded-lg border border-neutral-200 p-12 text-center my-6">
                 <Tag className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
                 <h3 className="text-lg font-headline font-bold text-[#430F22]">
@@ -909,7 +934,7 @@ export function CollectionClient({
                   >
                     All Categories
                   </button>
-                  {CATEGORIES.map((c) => (
+                  {categories.map((c) => (
                     <button
                       key={c.slug}
                       type="button"

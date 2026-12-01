@@ -2,16 +2,29 @@ export type CategorySlug =
   | "earrings"
   | "rings"
   | "necklaces"
+  | "pendants"
   | "bracelets"
+  | "sets"
   | "anklets"
   | "men"
-  | "kids";
+  | "kids"
+  | (string & {});
 
 export type CollectionSlug =
   | "everyday-elegance"
   | "timeless-classics"
   | "statement-silver"
-  | "modern-essentials";
+  | "modern-essentials"
+  | (string & {});
+
+export interface ProductSpecifications {
+  metal: string;
+  purity: string;
+  plating: string;
+  weight: string;
+  stone: string;
+  hallmark: string;
+}
 
 export interface Product {
   id: string;
@@ -38,6 +51,20 @@ export interface Product {
   isNewArrival?: boolean;
   occasions?: string[];
   colourTags?: string[];
+  sku?: string;
+  stock?: number;
+  status?: "active" | "draft" | "archived";
+  specifications?: ProductSpecifications;
+}
+
+export interface StoreCategory {
+  id: string;
+  slug: string;
+  name: string;
+  description: string;
+  image: string;
+  productCount: number;
+  isActive: boolean;
 }
 
 export interface CategoryItem {

@@ -1,11 +1,31 @@
 "use client";
 
-import React, { createContext, useContext, useEffect, useState } from "react";
-import { CartItem, DemoAddress, Product } from "@/types";
-import { PRODUCTS } from "@/data/products";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+import { CartItem, DemoAddress, Product, StoreCategory } from "@/types";
 import { DEMO_ADDRESSES, DEMO_CUSTOMER } from "@/data/account";
+import { shriviApi } from "@/lib/api-client";
+import {
+  isProductInStock,
+  isPubliclyAvailableProduct,
+  isValidApiCategory,
+  isValidApiProduct,
+  mapApiCategoryToStorefront,
+  mapApiProductToStorefront,
+} from "@/lib/catalog-mapper";
 
 interface StoreContextValue {
+  products: Product[];
+  categories: StoreCategory[];
+  catalogLoading: boolean;
+  catalogError: string | null;
+  refreshCatalog: () => Promise<void>;
   cart: CartItem[];
   wishlist: string[];
   addresses: DemoAddress[];
@@ -16,7 +36,7 @@ interface StoreContextValue {
   toastMessage: string | null;
   setCartOpen: (open: boolean) => void;
   setSearchOpen: (open: boolean) => void;
-  addToCart: (product: Product, quantity?: number, finish?: string, size?: string) => void;
+  addToCart: (product: Product, quantity?: number, finish?: string, size?: string) => boolean;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
@@ -34,25 +54,15 @@ interface StoreContextValue {
 
 const StoreContext = createContext<StoreContextValue | undefined>(undefined);
 
-const DEFAULT_CART: CartItem[] = [
-  {
-    product: PRODUCTS[0],
-    quantity: 1,
-    selectedFinish: PRODUCTS[0].finishOptions[0],
-  },
-  {
-    product: PRODUCTS[2],
-    quantity: 1,
-    selectedFinish: PRODUCTS[2].finishOptions[0],
-    selectedSize: "18 in",
-  },
-];
-
-const DEFAULT_WISHLIST: string[] = [PRODUCTS[2].id, PRODUCTS[1].id];
-
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [cart, setCart] = useState<CartItem[]>(DEFAULT_CART);
-  const [wishlist, setWishlist] = useState<string[]>(DEFAULT_WISHLIST);
+  const [products, setProducts] = useState<Product[]>([]);
+  const [categories, setCategories] = useState<StoreCategory[]>([]);
+  const [catalogLoading, setCatalogLoading] = useState<boolean>(true);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
+  const inFlightRef = useRef<Promise<void> | null>(null);
+
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [wishlist, setWishlist] = useState<string[]>([]);
   const [addresses, setAddresses] = useState<DemoAddress[]>(DEMO_ADDRESSES);
   const [isSignedIn, setIsSignedIn] = useState<boolean>(true);
   const [isCartOpen, setCartOpen] = useState<boolean>(false);
@@ -60,23 +70,101 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [hydrated, setHydrated] = useState(false);
 
+  const showToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    setTimeout(() => {
+      setToastMessage((prev) => (prev === msg ? null : prev));
+    }, 2400);
+  }, []);
+
+  const refreshCatalog = useCallback(async () => {
+    if (inFlightRef.current) {
+      return inFlightRef.current;
+    }
+
+    const request = (async () => {
+      setCatalogLoading(true);
+      setCatalogError(null);
+      try {
+        const [prodRes, catRes] = await Promise.all([
+          shriviApi.products.list({ status: "active", limit: 100 }),
+          shriviApi.categories.list(),
+        ]);
+
+        if (!prodRes.success || !Array.isArray(prodRes.data)) {
+          throw new Error(prodRes.error || "Unable to load live jewellery catalogue.");
+        }
+
+        const mappedProducts = prodRes.data
+          .filter(isValidApiProduct)
+          .map(mapApiProductToStorefront)
+          .filter(isPubliclyAvailableProduct);
+
+        const mappedCategories =
+          catRes.success && Array.isArray(catRes.data)
+            ? catRes.data
+                .filter(isValidApiCategory)
+                .map(mapApiCategoryToStorefront)
+                .filter((c) => c.isActive)
+            : [];
+
+        setProducts(mappedProducts);
+        if (catRes.success) {
+          setCategories(mappedCategories);
+        }
+
+        // Synchronize cart items with live DB pricing, active status, and stock
+        const productById = new Map(mappedProducts.map((p) => [p.id, p]));
+        setCart((prevCart) =>
+          prevCart.reduce<CartItem[]>((acc, item) => {
+            const live = productById.get(item.product.id);
+            if (!live || !isProductInStock(live)) {
+              return acc;
+            }
+            const maxQty = live.stock ?? 0;
+            const nextQty = Math.min(Math.max(1, item.quantity), maxQty);
+            acc.push({
+              ...item,
+              product: live,
+              quantity: nextQty,
+            });
+            return acc;
+          }, [])
+        );
+      } catch (err) {
+        setCatalogError(
+          err instanceof Error ? err.message : "Failed to load catalogue."
+        );
+      } finally {
+        setCatalogLoading(false);
+        inFlightRef.current = null;
+      }
+    })();
+
+    inFlightRef.current = request;
+    return request;
+  }, []);
+
   useEffect(() => {
     try {
       const savedCart = localStorage.getItem("shrivi_preview_cart");
       const savedWish = localStorage.getItem("shrivi_preview_wishlist");
       if (savedCart) {
         const parsed = JSON.parse(savedCart) as CartItem[];
-        if (Array.isArray(parsed)) setCart(parsed);
+        if (Array.isArray(parsed)) {
+          setCart(parsed.filter((item) => item?.product?.id && item.quantity > 0));
+        }
       }
       if (savedWish) {
         const parsed = JSON.parse(savedWish) as string[];
         if (Array.isArray(parsed)) setWishlist(parsed);
       }
     } catch {
-      // Ignore storage read errors in preview mode
+      // Ignore storage read errors
     }
     setHydrated(true);
-  }, []);
+    void refreshCatalog();
+  }, [refreshCatalog]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -96,21 +184,27 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
   }, [wishlist, hydrated]);
 
-  const showToast = (msg: string) => {
-    setToastMessage(msg);
-    setTimeout(() => {
-      setToastMessage((prev) => (prev === msg ? null : prev));
-    }, 2400);
-  };
-
   const addToCart = (
     product: Product,
     quantity = 1,
     finish?: string,
     size?: string
-  ) => {
-    const selectedFinish = finish ?? product.finishOptions[0];
+  ): boolean => {
+    if (!isPubliclyAvailableProduct(product)) {
+      showToast("This piece is currently unavailable");
+      return false;
+    }
+
+    const availableStock = product.stock ?? 0;
+    if (availableStock <= 0) {
+      showToast(`${product.name} is currently out of stock`);
+      return false;
+    }
+
+    const selectedFinish = finish ?? product.finishOptions[0] ?? "925 Sterling Silver";
     const selectedSize = size ?? product.sizeOptions?.[0];
+
+    let blockedByStock = false;
     setCart((prev) => {
       const idx = prev.findIndex(
         (item) =>
@@ -118,14 +212,34 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           item.selectedFinish === selectedFinish &&
           item.selectedSize === selectedSize
       );
+      const currentQtyInCart = prev
+        .filter((item) => item.product.id === product.id)
+        .reduce((sum, item) => sum + item.quantity, 0);
+
+      if (currentQtyInCart + quantity > availableStock) {
+        blockedByStock = true;
+        return prev;
+      }
+
       if (idx > -1) {
         const next = [...prev];
-        next[idx] = { ...next[idx], quantity: next[idx].quantity + quantity };
+        next[idx] = {
+          ...next[idx],
+          product,
+          quantity: next[idx].quantity + quantity,
+        };
         return next;
       }
       return [...prev, { product, quantity, selectedFinish, selectedSize }];
     });
+
+    if (blockedByStock) {
+      showToast(`Only ${availableStock} available in stock`);
+      return false;
+    }
+
     showToast(`${product.name} added to bag`);
+    return true;
   };
 
   const removeFromCart = (productId: string) => {
@@ -138,9 +252,16 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       return;
     }
     setCart((prev) =>
-      prev.map((item) =>
-        item.product.id === productId ? { ...item, quantity } : item
-      )
+      prev.map((item) => {
+        if (item.product.id !== productId) return item;
+        const maxStock = item.product.stock ?? 0;
+        if (maxStock <= 0) return item;
+        if (quantity > maxStock) {
+          showToast(`Only ${maxStock} available in stock`);
+          return { ...item, quantity: maxStock };
+        }
+        return { ...item, quantity };
+      })
     );
   };
 
@@ -203,6 +324,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return (
     <StoreContext.Provider
       value={{
+        products,
+        categories,
+        catalogLoading,
+        catalogError,
+        refreshCatalog,
         cart,
         wishlist,
         addresses,

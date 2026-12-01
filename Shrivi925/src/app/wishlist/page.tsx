@@ -3,13 +3,22 @@
 import React from "react";
 import Link from "next/link";
 import { Heart } from "lucide-react";
-import { PRODUCTS } from "@/data/products";
 import { useStore } from "@/context/StoreContext";
 import { ProductCard } from "@/components/products/ProductCard";
+import {
+  CatalogErrorBanner,
+  ProductGridSkeleton,
+} from "@/components/products/ProductGridStates";
 
 export default function WishlistPage() {
-  const { wishlist } = useStore();
-  const savedProducts = PRODUCTS.filter((p) => wishlist.includes(p.id));
+  const {
+    products,
+    catalogLoading,
+    catalogError,
+    refreshCatalog,
+    wishlist,
+  } = useStore();
+  const savedProducts = products.filter((p) => wishlist.includes(p.id));
 
   return (
     <div className="shrivi-container py-xl md:py-2xl">
@@ -30,7 +39,17 @@ export default function WishlistPage() {
         </Link>
       </div>
 
-      {savedProducts.length === 0 ? (
+      {catalogLoading && products.length === 0 ? (
+        <ProductGridSkeleton
+          count={4}
+          gridClassName="grid grid-cols-2 lg:grid-cols-4 gap-md md:gap-lg"
+        />
+      ) : catalogError && products.length === 0 ? (
+        <CatalogErrorBanner
+          message={catalogError}
+          onRetry={() => void refreshCatalog()}
+        />
+      ) : savedProducts.length === 0 ? (
         <div className="bg-surface-container border border-outline rounded-sm p-2xl text-center flex flex-col items-center gap-md">
           <Heart className="w-10 h-10 text-muted-grey" strokeWidth={1.3} />
           <h2 className="font-headline text-headline-sm text-on-surface">

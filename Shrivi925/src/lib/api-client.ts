@@ -16,10 +16,21 @@ interface RequestOptions extends RequestInit {
   token?: string;
 }
 
+export interface ApiResponse<T> {
+  success: boolean;
+  data?: T;
+  meta?: {
+    total?: number;
+    page?: number;
+    limit?: number;
+  };
+  error?: string;
+}
+
 async function apiFetch<T>(
   endpoint: string,
   options: RequestOptions = {}
-): Promise<{ success: boolean; data?: T; error?: string }> {
+): Promise<ApiResponse<T>> {
   try {
     const url = endpoint.startsWith("http")
       ? endpoint
@@ -44,7 +55,30 @@ async function apiFetch<T>(
       headers,
     });
 
-    const json = await res.json();
+    const text = await res.text();
+    let json: ApiResponse<T> | null = null;
+    if (text) {
+      try {
+        json = JSON.parse(text) as ApiResponse<T>;
+      } catch {
+        json = null;
+      }
+    }
+
+    if (!res.ok) {
+      return {
+        success: false,
+        error: json?.error || `Request failed with status ${res.status}`,
+      };
+    }
+
+    if (!json) {
+      return {
+        success: false,
+        error: "Invalid server response",
+      };
+    }
+
     return json;
   } catch (err) {
     return {
@@ -88,13 +122,18 @@ export const shriviApi = {
       if (params?.page) search.set("page", String(params.page));
       if (params?.limit) search.set("limit", String(params.limit));
       const qs = search.toString();
-      return apiFetch<Product[]>(`products${qs ? `?${qs}` : ""}`);
+      return apiFetch<Product[]>(`products${qs ? `?${qs}` : ""}`, {
+        cache: "no-store",
+      });
     },
-    get: (idOrSlug: string) => apiFetch<Product>(`products/${idOrSlug}`),
+    get: (idOrSlug: string) =>
+      apiFetch<Product>(`products/${encodeURIComponent(idOrSlug)}`, {
+        cache: "no-store",
+      }),
   },
 
   categories: {
-    list: () => apiFetch<Category[]>("categories"),
+    list: () => apiFetch<Category[]>("categories", { cache: "no-store" }),
   },
 
   coupons: {

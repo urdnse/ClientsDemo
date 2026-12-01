@@ -20,12 +20,19 @@ export function ProductCard({
   const [justAdded, setJustAdded] = useState(false);
   const wishlisted = isWishlisted(product.id);
 
+  const isAvailable = (product.status ?? "active") === "active";
+  const stockCount = typeof product.stock === "number" ? product.stock : 0;
+  const isOutOfStock = !isAvailable || stockCount <= 0;
+
   const handleQuickAdd = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    addToCart(product, 1);
-    setJustAdded(true);
-    setTimeout(() => setJustAdded(false), 1600);
+    if (isOutOfStock) return;
+    const added = addToCart(product, 1);
+    if (added) {
+      setJustAdded(true);
+      setTimeout(() => setJustAdded(false), 1600);
+    }
   };
 
   const rating = product.rating || 4.8;
@@ -122,13 +129,28 @@ export function ProductCard({
             )}
           </div>
 
-          {/* 6. Coupon Pricing Information */}
-          {couponAmount && (
+          {/* 6. Coupon & Live Stock Information */}
+          {isOutOfStock ? (
             <div className="mt-1">
-              <p className="text-[11px] font-medium text-[#430F22] bg-[#430F22]/5 border border-[#430F22]/15 rounded px-2 py-0.5 inline-block">
-                Get it for <span className="font-bold">₹{couponAmount.toLocaleString("en-IN")}</span> with coupon
-              </p>
+              <span className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded px-2 py-0.5 inline-block">
+                Out of Stock
+              </span>
             </div>
+          ) : (
+            <>
+              {couponAmount && (
+                <div className="mt-1">
+                  <p className="text-[11px] font-medium text-[#430F22] bg-[#430F22]/5 border border-[#430F22]/15 rounded px-2 py-0.5 inline-block">
+                    Get it for <span className="font-bold">₹{couponAmount.toLocaleString("en-IN")}</span> with coupon
+                  </p>
+                </div>
+              )}
+              {stockCount > 0 && stockCount <= 5 && (
+                <p className="text-[10px] font-semibold text-amber-800 mt-1">
+                  Only {stockCount} left in stock
+                </p>
+              )}
+            </>
           )}
         </div>
 
@@ -136,13 +158,18 @@ export function ProductCard({
         <button
           type="button"
           onClick={handleQuickAdd}
+          disabled={isOutOfStock}
           className={`mt-2.5 w-full py-2 px-3 rounded-md font-label text-xs uppercase tracking-wider font-semibold transition-all duration-200 flex items-center justify-center gap-1.5 ${
-            justAdded
+            isOutOfStock
+              ? "bg-neutral-200 text-neutral-500 cursor-not-allowed"
+              : justAdded
               ? "bg-emerald-700 text-white shadow-sm"
               : "bg-[#430F22] text-[#F8F5EF] hover:bg-[#350819] active:scale-[0.98] shadow-sm"
           }`}
         >
-          {justAdded ? (
+          {isOutOfStock ? (
+            <span>Out of Stock</span>
+          ) : justAdded ? (
             <>
               <Check className="w-3.5 h-3.5" />
               <span>Added to Bag</span>
