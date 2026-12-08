@@ -174,6 +174,13 @@ export const ALLOWED_BFF_ROUTES = {
     methods: ["POST"] as const,
     queryParams: [] as const,
   },
+  "bulk-import/batches/[id]/assets/register": {
+    path: "/admin/bulk-import/batches",
+    subPath: "/assets/register",
+    hasId: true,
+    methods: ["POST"] as const,
+    queryParams: [] as const,
+  },
 } as const;
 
 export type BffRouteKey = keyof typeof ALLOWED_BFF_ROUTES;

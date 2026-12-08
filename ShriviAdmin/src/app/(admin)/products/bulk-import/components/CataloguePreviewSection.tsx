@@ -55,6 +55,9 @@ function resolveAssetSrc(asset: AdminBulkImportAsset | undefined): string | null
   if (asset.cloudinaryUrl && asset.cloudinaryUrl.startsWith("https://")) {
     return asset.cloudinaryUrl;
   }
+  if (asset.previewUrl) {
+    return asset.previewUrl;
+  }
   return `/api/admin/bulk-import/batches/${encodeURIComponent(asset.batchId)}/assets/${encodeURIComponent(asset.id)}`;
 }
 

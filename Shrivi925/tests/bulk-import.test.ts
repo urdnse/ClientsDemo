@@ -30,6 +30,9 @@ import {
   GET as batchesGet,
   POST as batchesPost,
 } from "../src/app/api/v1/admin/bulk-import/batches/route";
+import { POST as registerAssetsPost } from "../src/app/api/v1/admin/bulk-import/batches/[id]/assets/register/route";
+import { GET as previewAssetGet } from "../src/app/api/v1/admin/bulk-import/batches/[id]/assets/[assetId]/route";
+import { signCloudinaryUpload } from "../src/server/security/cloudinary";
 import { GET as publicProductsGet } from "../src/app/api/v1/products/route";
 import { GET as publicProductDetailGet } from "../src/app/api/v1/products/[id]/route";
 import type { BulkImportItemDto, Product } from "../src/server/types/api";
@@ -1120,5 +1123,178 @@ describe("SHRIVI Bulk Product Import System (All 19 Scenarios)", () => {
     });
     assert.equal(orderRes.order, undefined);
     assert.match(orderRes.error || "", /not currently available/i);
+  });
+
+  it("20. registers direct-to-Cloudinary assets statelessly (zero /tmp dependency for previews & execution) while preserving Image #35 exclusion", async () => {
+    process.env.JWT_SECRET = TEST_SECRET;
+    process.env.CLOUDINARY_CLOUD_NAME = "testcloud";
+    process.env.CLOUDINARY_API_KEY = "1234567890";
+    process.env.CLOUDINARY_API_SECRET = "test_cloudinary_secret_for_unit_tests";
+
+    const mem = installInMemoryPrisma();
+    const adminIssued = generateAdminToken({
+      id: "usr_admin",
+      name: "Test ADMIN",
+      email: "admin@shrivi.com",
+      role: "admin",
+      passwordHash: "hash",
+      createdAt: new Date().toISOString(),
+    });
+    mockAdminSession("ADMIN", "admin@shrivi.com", adminIssued.tokenId);
+    const adminToken = adminIssued.token;
+
+    const batch = await BulkImportService.createBatch(
+      { userId: "usr_admin", email: "admin@shrivi.com" },
+      { catalogueFilename: "direct-cloud.xlsx" }
+    );
+    const xlsx = buildTestXlsxBuffer([
+      {
+        name: "Product Catalogue",
+        rows: [
+          ["SKU", "Product Name", "Category", "Description", "Selling Price (INR)", "Main Image #", "Gallery Image #s", "Image File(s)"],
+          ["SHR-CLD-01", "Direct Cloud Ring", "Rings", "Cloud stored product.", "₹2,499", "1", "", ""],
+        ],
+      },
+      {
+        name: "Image Index",
+        rows: [
+          ["Image #", "Filename", "Visual Identification", "Catalog Use"],
+          ["1", "ring_cloud.png", "Ring photo", "Include"],
+          ["35", "file_00000000e8288211b2ebc0ddb55e4d52.png", "Shop counter poster", "Exclude"],
+        ],
+      },
+    ]);
+    await BulkImportService.ingestCatalogueWorkbook(batch.id, {
+      filename: "direct-cloud.xlsx",
+      buffer: xlsx,
+    });
+
+    const signed = signCloudinaryUpload({
+      folder: "shrivi/products",
+      userId: "usr_admin",
+    });
+    const version = 1796720001;
+    const publicId = "shrivi/products/ring_cloud_abc123";
+    const assetSig = crypto
+      .createHash("sha1")
+      .update(`public_id=${publicId}&version=${version}${process.env.CLOUDINARY_API_SECRET}`)
+      .digest("hex");
+    const secureUrl = `https://res.cloudinary.com/testcloud/image/upload/v${version}/${publicId}.png`;
+
+    // Tampered signature must fail cleanly
+    const badRes = await registerAssetsPost(
+      new Request(`https://shrivi.bringx.bond/api/v1/admin/bulk-import/batches/${batch.id}/assets/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          archiveName: "Shrivi product Images.zip",
+          assets: [
+            {
+              originalFilename: "ring_cloud.png",
+              folder: "shrivi/products",
+              publicId,
+              version,
+              signature: "0".repeat(40),
+              resourceType: "image",
+              secureUrl,
+              format: "png",
+              bytes: 2048000,
+              uploadGrantToken: signed.uploadGrantToken,
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ id: batch.id }) }
+    );
+    assert.equal(badRes.status, 400);
+
+    // Valid Cloudinary response + excluded Image #35 poster (no Cloudinary upload needed for #35)
+    const okRes = await registerAssetsPost(
+      new Request(`https://shrivi.bringx.bond/api/v1/admin/bulk-import/batches/${batch.id}/assets/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          archiveName: "Shrivi product Images.zip",
+          assets: [
+            {
+              originalFilename: "ring_cloud.png",
+              width: 1024,
+              height: 1024,
+              sha256: "a".repeat(64),
+              folder: "shrivi/products",
+              publicId,
+              version,
+              signature: assetSig,
+              resourceType: "image",
+              secureUrl,
+              format: "png",
+              bytes: 2048000,
+              uploadGrantToken: signed.uploadGrantToken,
+            },
+            {
+              originalFilename: "file_00000000e8288211b2ebc0ddb55e4d52.png",
+              excludedOnly: true,
+              mimeType: "image/png",
+              byteSize: 3122640,
+              width: 1024,
+              height: 1536,
+              sha256: "b".repeat(64),
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ id: batch.id }) }
+    );
+    assert.equal(okRes.status, 200);
+    const okJson = await okRes.json();
+    assert.equal(okJson.data.batch.imagesReadyCount, 1);
+    const usableAsset = okJson.data.assets.find((a: { originalFilename: string }) => a.originalFilename === "ring_cloud.png");
+    const excludedAsset = okJson.data.assets.find((a: { originalFilename: string }) => a.originalFilename === "file_00000000e8288211b2ebc0ddb55e4d52.png");
+    assert.equal(usableAsset.uploadStatus, "UPLOADED_CLOUDINARY");
+    assert.equal(usableAsset.previewUrl, secureUrl);
+    assert.equal(excludedAsset.isExcluded, true);
+    assert.equal(excludedAsset.uploadStatus, "EXCLUDED");
+
+    // Verify zero /tmp files were written for this batch!
+    const stagingDir = path.join(STAGING_ROOT, batch.id);
+    assert.equal(fs.existsSync(stagingDir), false);
+
+    // Preview route redirects directly to Cloudinary without touching /tmp
+    const previewRes = await previewAssetGet(
+      new Request(`https://shrivi.bringx.bond/api/v1/admin/bulk-import/batches/${batch.id}/assets/${usableAsset.id}`, {
+        headers: { Authorization: `Bearer ${adminToken}` },
+      }),
+      { params: Promise.resolve({ id: batch.id, assetId: usableAsset.id }) }
+    );
+    assert.equal(previewRes.status, 302);
+    assert.equal(previewRes.headers.get("location"), secureUrl);
+
+    // Chunked draft import succeeds with zero fetch calls and zero /tmp files
+    let fetchCount = 0;
+    const execDetail = await BulkImportService.executeBatchChunk(
+      batch.id,
+      { userId: "usr_admin", email: "admin@shrivi.com" },
+      {
+        confirm: true,
+        mode: "CREATE_ONLY",
+        fetchFn: (async () => {
+          fetchCount += 1;
+          throw new Error("Should not hit network during deduplicated Cloudinary execute");
+        }) as typeof fetch,
+      }
+    );
+    assert.equal(fetchCount, 0);
+    assert.equal(execDetail?.batch.importedRows, 1);
+    const createdProd = Array.from(mem.products.values()).find((p) => p.sku === "SHR-CLD-01");
+    assert.ok(createdProd);
+    assert.equal(createdProd.status, ProductStatus.DRAFT);
+    assert.equal(createdProd.price, 2499);
+    assert.equal(createdProd.image, secureUrl);
   });
 });

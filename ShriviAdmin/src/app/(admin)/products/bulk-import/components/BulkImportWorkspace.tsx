@@ -12,6 +12,7 @@ import {
   type AdminBulkImportItemUpdateInput,
   type AdminBulkImportMode,
 } from "@/lib/api-client";
+import { prepareAndUploadBulkImagesDirect } from "@/lib/bulk-import-client-upload";
 import CataloguePreviewSection from "./CataloguePreviewSection";
 
 const BATCH_STATUS_BADGE: Record<string, string> = {
@@ -50,6 +51,7 @@ export default function BulkImportWorkspace() {
   const [loadingList, setLoadingList] = useState(true);
   const [loadingBatch, setLoadingBatch] = useState(false);
   const [busyAction, setBusyAction] = useState<string | null>(null);
+  const [imageUploadProgress, setImageUploadProgress] = useState<string | null>(null);
   const [busyItemId, setBusyItemId] = useState<string | null>(null);
 
   const [error, setError] = useState<string | null>(null);
@@ -159,20 +161,40 @@ export default function BulkImportWorkspace() {
   const handleImagesSelected = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0 || !activeDetail) return;
     setBusyAction("images");
+    setImageUploadProgress(null);
     setError(null);
     setNotice(null);
 
     const files = Array.from(fileList);
-    const res = await adminApi.bulkImport.uploadImages(activeDetail.batch.id, files);
-    setBusyAction(null);
-    if (!res.success || !res.data) {
-      setError(res.error || "Image upload failed.");
-      return;
+    try {
+      const useDirectCloudinary = Boolean(activeDetail.batch.cloudinaryConfigured);
+      const res = useDirectCloudinary
+        ? await prepareAndUploadBulkImagesDirect({
+            batchId: activeDetail.batch.id,
+            files,
+            signUpload: adminApi.uploads.sign,
+            registerAssets: adminApi.bulkImport.registerAssets,
+            onProgress: (msg) => setImageUploadProgress(msg),
+          })
+        : await adminApi.bulkImport.uploadImages(activeDetail.batch.id, files);
+
+      setBusyAction(null);
+      setImageUploadProgress(null);
+      if (!res.success || !res.data) {
+        setError(res.error || "Image upload failed.");
+        return;
+      }
+      syncBatchDetail(res.data);
+      setNotice(
+        useDirectCloudinary
+          ? `Uploaded & registered ${res.data.batch.imagesReadyCount} usable Cloudinary product image(s) directly from browser.`
+          : `Processed uploaded archive/files. ${res.data.batch.imagesReadyCount} valid product image(s) staged.`
+      );
+    } catch (err) {
+      setBusyAction(null);
+      setImageUploadProgress(null);
+      setError(err instanceof Error ? err.message : "Image upload failed.");
     }
-    syncBatchDetail(res.data);
-    setNotice(
-      `Processed uploaded archive/files. ${res.data.batch.imagesReadyCount} valid product image(s) staged.`
-    );
   };
 
   const handleApplyMapping = async () => {
@@ -630,11 +652,13 @@ export default function BulkImportWorkspace() {
                 </span>
                 <span className="text-xs font-semibold text-on-surface">
                   {busyAction === "images"
-                    ? "Inspecting & staging images..."
+                    ? imageUploadProgress || "Inspecting & staging images..."
                     : "Choose .zip archive or multiple image files"}
                 </span>
                 <span className="text-[11px] text-outline mt-0.5">
-                  Max 220 MB ZIP · PNG/JPG/WebP validated by magic bytes
+                  {batch.cloudinaryConfigured
+                    ? "Browser ZIP extraction + direct Cloudinary upload (no 4.5 MB server upload)"
+                    : "Max 220 MB ZIP · PNG/JPG/WebP validated by magic bytes"}
                 </span>
                 <input
                   type="file"

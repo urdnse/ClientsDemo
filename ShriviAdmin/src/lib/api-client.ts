@@ -262,6 +262,25 @@ export type AdminBulkImportItemStatus =
 
 export type AdminBulkImportMode = "CREATE_ONLY" | "CREATE_OR_UPDATE";
 
+export interface AdminBulkImportRegisterAssetInput {
+  originalFilename: string;
+  excludedOnly?: boolean;
+  mimeType?: string;
+  byteSize?: number;
+  width?: number | null;
+  height?: number | null;
+  sha256?: string | null;
+  folder?: AdminUploadFolder;
+  publicId?: string;
+  version?: number;
+  signature?: string;
+  resourceType?: string;
+  secureUrl?: string;
+  format?: string;
+  bytes?: number;
+  uploadGrantToken?: string;
+}
+
 export interface AdminBulkImportColumnMapping {
   sku?: string;
   name?: string;
@@ -1121,6 +1140,21 @@ export const adminApi = {
         formData
       );
     },
+    registerAssets: (
+      id: string,
+      input: {
+        archiveName?: string;
+        warnings?: string[];
+        assets: AdminBulkImportRegisterAssetInput[];
+      }
+    ) =>
+      apiFetch<AdminBulkImportBatchDetail>(
+        `/api/admin/bulk-import/batches/${encodeURIComponent(id)}/assets/register`,
+        {
+          method: "POST",
+          body: JSON.stringify(input),
+        }
+      ),
     remapColumns: (id: string, columnMapping: AdminBulkImportColumnMapping) =>
       apiFetch<AdminBulkImportBatchDetail>(
         `/api/admin/bulk-import/batches/${encodeURIComponent(id)}/remap`,

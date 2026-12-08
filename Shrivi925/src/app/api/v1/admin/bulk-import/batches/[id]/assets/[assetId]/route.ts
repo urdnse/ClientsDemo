@@ -28,6 +28,15 @@ export async function GET(request: Request, { params }: RouteParams) {
       return jsonResponse({ success: false, error: "Asset not found." }, 404, request);
     }
 
+    if (asset.cloudinaryUrl && asset.uploadAdapter === "cloudinary") {
+      return NextResponse.redirect(asset.cloudinaryUrl, {
+        status: 302,
+        headers: {
+          "Cache-Control": "private, max-age=300",
+        },
+      });
+    }
+
     const buf = readStagedAssetFile(asset.batchId, asset.safeFilename);
     if (!buf) {
       return jsonResponse({ success: false, error: "Staged asset bytes unavailable." }, 404, request);

@@ -8,7 +8,12 @@ import {
 } from "@prisma/client";
 import { prisma } from "../db/prisma";
 import { DomainError } from "../errors/domainError";
-import { isCloudinaryConfigured } from "../security/cloudinary";
+import {
+  ALLOWED_UPLOAD_MIME_TYPES,
+  isCloudinaryConfigured,
+  resolveUploadFolder,
+  verifyCloudinaryAssetResponse,
+} from "../security/cloudinary";
 import {
   BulkImportAssetDto,
   BulkImportBatchStatus,
@@ -28,9 +33,29 @@ import {
   extractSafeImagesFromZip,
   inspectImageBuffer,
   isExcludedPosterAsset,
+  sanitizeArchiveEntryFilename,
   type ExtractedZipImage,
 } from "./bulkImportSecurity";
 import { uploadStagedAssetToStorage, writeStagedAssetFile } from "./bulkImportStorage";
+
+export interface RegisterDirectCloudinaryAssetInput {
+  originalFilename: string;
+  excludedOnly?: boolean;
+  width?: number | null;
+  height?: number | null;
+  sha256?: string | null;
+  mimeType?: string;
+  byteSize?: number;
+  folder?: string;
+  publicId?: string;
+  version?: number;
+  signature?: string;
+  resourceType?: string;
+  secureUrl?: string;
+  format?: string;
+  bytes?: number;
+  uploadGrantToken?: string;
+}
 
 interface BatchSummaryMeta {
   detectedHeaders?: string[];
@@ -99,7 +124,10 @@ function mapAssetDto(row: {
     uploadError: row.uploadError,
     isExcluded: row.isExcluded,
     excludedReason: row.excludedReason,
-    previewUrl: `/api/admin/bulk-import/batches/${encodeURIComponent(row.batchId)}/assets/${encodeURIComponent(row.id)}`,
+    previewUrl:
+      row.cloudinaryUrl && row.uploadAdapter === "cloudinary"
+        ? row.cloudinaryUrl
+        : `/api/admin/bulk-import/batches/${encodeURIComponent(row.batchId)}/assets/${encodeURIComponent(row.id)}`,
     createdAt: row.createdAt.toISOString(),
   };
 }
@@ -612,6 +640,316 @@ export class BulkImportService {
     };
   }
 
+  public static async registerDirectCloudinaryAssets(
+    batchId: string,
+    actor: { userId: string; email: string },
+    input: {
+      archiveName?: string;
+      warnings?: string[];
+      assets: RegisterDirectCloudinaryAssetInput[];
+    }
+  ) {
+    const batch = await prisma.bulkImportBatch.findUnique({ where: { id: batchId } });
+    if (!batch) throw new DomainError(`Import batch '${batchId}' not found.`, 404);
+    if (batch.status === "IMPORTING" || batch.status === "COMPLETED" || batch.status === "CANCELLED") {
+      throw new DomainError(
+        `Cannot register images while batch status is '${batch.status}'.`,
+        409
+      );
+    }
+
+    const assetInputs = Array.isArray(input.assets) ? input.assets : [];
+    const warnings = Array.isArray(input.warnings)
+      ? input.warnings.map((w) => String(w || "").trim()).filter(Boolean).slice(0, 200)
+      : [];
+
+    if (assetInputs.length === 0) {
+      throw new BulkImportSecurityError("At least one image asset is required for registration.", 400);
+    }
+    if (assetInputs.length > 50) {
+      throw new BulkImportSecurityError(
+        "Register at most 50 image assets per request so payloads stay well under serverless limits.",
+        400
+      );
+    }
+
+    const meta = getBatchSummaryMeta(batch.summaryJson);
+    const imageIndex = Array.isArray(meta.imageIndex) ? meta.imageIndex : [];
+    const indexByFilename = new Map(
+      imageIndex.map((entry) => [entry.filename.trim().toLowerCase(), entry])
+    );
+
+    const existingAssets = await prisma.bulkImportAsset.findMany({
+      where: { batchId },
+      select: {
+        id: true,
+        originalFilename: true,
+        sha256: true,
+        cloudinaryPublicId: true,
+        uploadAdapter: true,
+        uploadStatus: true,
+      },
+    });
+    const existingByKey = new Map(
+      existingAssets.map((a) => [`${a.originalFilename.toLowerCase()}::${a.sha256}`, a])
+    );
+
+    const createdAssets: Prisma.BulkImportAssetCreateManyInput[] = [];
+    const upgradeUpdates: Array<{
+      id: string;
+      cloudinaryUrl: string;
+      cloudinaryPublicId: string;
+      uploadStatus: string;
+      localStorageKey: string;
+      width: number | null;
+      height: number | null;
+      isExcluded: boolean;
+      excludedReason: string | null;
+    }> = [];
+    let deduplicatedCount = 0;
+    let excludedCount = 0;
+
+    for (const rawAsset of assetInputs) {
+      const checkName = sanitizeArchiveEntryFilename(String(rawAsset?.originalFilename || ""));
+      if (checkName.kind !== "image") {
+        throw new BulkImportSecurityError(
+          checkName.kind === "reject"
+            ? checkName.reason
+            : "Invalid image filename during registration.",
+          400
+        );
+      }
+      const cleanFilename = checkName.cleanName;
+
+      const indexEntry = indexByFilename.get(cleanFilename.toLowerCase());
+      const excl = isExcludedPosterAsset(
+        cleanFilename,
+        indexEntry?.imageNumber ?? null,
+        indexEntry?.catalogUse ?? null,
+        indexEntry?.visualIdentification ?? null
+      );
+
+      const providedSha = typeof rawAsset.sha256 === "string" ? rawAsset.sha256.trim().toLowerCase() : "";
+      const validSha = /^[a-f0-9]{64}$/.test(providedSha) ? providedSha : null;
+      const safeWidth =
+        typeof rawAsset.width === "number" && Number.isInteger(rawAsset.width) && rawAsset.width > 0
+          ? rawAsset.width
+          : null;
+      const safeHeight =
+        typeof rawAsset.height === "number" && Number.isInteger(rawAsset.height) && rawAsset.height > 0
+          ? rawAsset.height
+          : null;
+
+      if (rawAsset.excludedOnly === true) {
+        if (!excl.excluded) {
+          throw new BulkImportSecurityError(
+            `Image '${cleanFilename}' is not an excluded poster asset and must be uploaded to Cloudinary.`,
+            400
+          );
+        }
+        const sha256 =
+          validSha ??
+          crypto.createHash("sha256").update(`excluded:${cleanFilename.toLowerCase()}`).digest("hex");
+        const dedupKey = `${cleanFilename.toLowerCase()}::${sha256}`;
+        if (existingByKey.has(dedupKey)) {
+          deduplicatedCount += 1;
+          continue;
+        }
+        const extMatch = cleanFilename.toLowerCase().match(/\.(png|jpe?g|webp)$/);
+        const ext = extMatch?.[1] === "jpeg" ? "jpg" : extMatch?.[1] ?? "png";
+        const safeFilename = buildSafeInternalImageFilename(ext);
+        const mimeType =
+          rawAsset.mimeType && rawAsset.mimeType in ALLOWED_UPLOAD_MIME_TYPES
+            ? rawAsset.mimeType
+            : ext === "png"
+            ? "image/png"
+            : ext === "webp"
+            ? "image/webp"
+            : "image/jpeg";
+        const byteSize =
+          typeof rawAsset.byteSize === "number" && Number.isInteger(rawAsset.byteSize) && rawAsset.byteSize > 0
+            ? rawAsset.byteSize
+            : 1;
+
+        excludedCount += 1;
+        existingByKey.set(dedupKey, {
+          id: "pending",
+          originalFilename: cleanFilename,
+          sha256,
+          cloudinaryPublicId: null,
+          uploadAdapter: null,
+          uploadStatus: "EXCLUDED",
+        });
+        createdAssets.push({
+          batchId,
+          originalFilename: cleanFilename,
+          safeFilename,
+          imageIndex: indexEntry?.imageNumber ?? null,
+          mimeType,
+          byteSize,
+          width: safeWidth,
+          height: safeHeight,
+          sha256,
+          localStorageKey: `excluded:${safeFilename}`,
+          uploadStatus: "EXCLUDED",
+          uploadAdapter: null,
+          isExcluded: true,
+          excludedReason: excl.reason,
+        });
+        continue;
+      }
+
+      const folder = resolveUploadFolder(rawAsset.folder ?? "shrivi/products");
+      if (folder !== "shrivi/products") {
+        throw new BulkImportSecurityError(
+          "Bulk import product images must use the 'shrivi/products' upload folder.",
+          400
+        );
+      }
+
+      const publicId = typeof rawAsset.publicId === "string" ? rawAsset.publicId.trim() : "";
+      const version = Number(rawAsset.version);
+      const signature = typeof rawAsset.signature === "string" ? rawAsset.signature.trim() : "";
+      const resourceType =
+        typeof rawAsset.resourceType === "string" ? rawAsset.resourceType.trim().toLowerCase() : "image";
+      const secureUrl = typeof rawAsset.secureUrl === "string" ? rawAsset.secureUrl.trim() : "";
+      const format = typeof rawAsset.format === "string" ? rawAsset.format.trim().toLowerCase() : "";
+      const bytes = Number(rawAsset.bytes);
+      const uploadGrantToken =
+        typeof rawAsset.uploadGrantToken === "string" ? rawAsset.uploadGrantToken.trim() : "";
+
+      const verified = verifyCloudinaryAssetResponse({
+        folder,
+        publicId,
+        version,
+        signature,
+        resourceType,
+        secureUrl,
+        format,
+        bytes,
+        uploadGrantToken,
+        userId: actor.userId,
+      });
+      if (!verified.valid) {
+        throw new BulkImportSecurityError(verified.error, 400);
+      }
+
+      const mimeType =
+        format === "png"
+          ? "image/png"
+          : format === "webp"
+          ? "image/webp"
+          : "image/jpeg";
+      const ext = format === "jpeg" ? "jpg" : format;
+      const sha256 =
+        validSha ??
+        crypto.createHash("sha256").update(`cloudinary:${publicId}`).digest("hex");
+      const dedupKey = `${cleanFilename.toLowerCase()}::${sha256}`;
+      const existing = existingByKey.get(dedupKey);
+      if (existing) {
+        if (existing.uploadAdapter === "cloudinary" && existing.cloudinaryPublicId === publicId) {
+          deduplicatedCount += 1;
+          continue;
+        }
+        if (existing.id !== "pending") {
+          upgradeUpdates.push({
+            id: existing.id,
+            cloudinaryUrl: verified.url,
+            cloudinaryPublicId: publicId,
+            uploadStatus: excl.excluded ? "EXCLUDED" : "UPLOADED_CLOUDINARY",
+            localStorageKey: `cloudinary:${publicId}`,
+            width: safeWidth,
+            height: safeHeight,
+            isExcluded: excl.excluded,
+            excludedReason: excl.reason,
+          });
+          if (excl.excluded) excludedCount += 1;
+          continue;
+        }
+        deduplicatedCount += 1;
+        continue;
+      }
+
+      if (excl.excluded) excludedCount += 1;
+      const safeFilename = buildSafeInternalImageFilename(ext);
+      existingByKey.set(dedupKey, {
+        id: "pending",
+        originalFilename: cleanFilename,
+        sha256,
+        cloudinaryPublicId: publicId,
+        uploadAdapter: "cloudinary",
+        uploadStatus: excl.excluded ? "EXCLUDED" : "UPLOADED_CLOUDINARY",
+      });
+
+      createdAssets.push({
+        batchId,
+        originalFilename: cleanFilename,
+        safeFilename,
+        imageIndex: indexEntry?.imageNumber ?? null,
+        mimeType,
+        byteSize: bytes,
+        width: safeWidth,
+        height: safeHeight,
+        sha256,
+        localStorageKey: `cloudinary:${publicId}`,
+        uploadStatus: excl.excluded ? "EXCLUDED" : "UPLOADED_CLOUDINARY",
+        cloudinaryUrl: verified.url,
+        cloudinaryPublicId: publicId,
+        uploadAdapter: "cloudinary",
+        uploadError: null,
+        isExcluded: excl.excluded,
+        excludedReason: excl.reason,
+      });
+    }
+
+    await prisma.$transaction(async (tx) => {
+      if (createdAssets.length > 0) {
+        await tx.bulkImportAsset.createMany({ data: createdAssets });
+      }
+      for (const upg of upgradeUpdates) {
+        await tx.bulkImportAsset.update({
+          where: { id: upg.id },
+          data: {
+            cloudinaryUrl: upg.cloudinaryUrl,
+            cloudinaryPublicId: upg.cloudinaryPublicId,
+            uploadAdapter: "cloudinary",
+            uploadStatus: upg.uploadStatus,
+            localStorageKey: upg.localStorageKey,
+            uploadError: null,
+            isExcluded: upg.isExcluded,
+            excludedReason: upg.excludedReason,
+            ...(upg.width !== null ? { width: upg.width } : {}),
+            ...(upg.height !== null ? { height: upg.height } : {}),
+          },
+        });
+      }
+      const mergedWarnings = Array.from(
+        new Set([...(Array.isArray(meta.warnings) ? meta.warnings : []), ...warnings])
+      );
+      await tx.bulkImportBatch.update({
+        where: { id: batchId },
+        data: {
+          imageArchiveName: input.archiveName || batch.imageArchiveName || "Cloudinary Direct Upload",
+          summaryJson: {
+            ...meta,
+            warnings: mergedWarnings,
+          } as unknown as Prisma.InputJsonValue,
+        },
+      });
+    });
+
+    const detail = await this.runMatchingAndValidation(batchId);
+    return {
+      ...detail,
+      registrationStats: {
+        registeredCount: createdAssets.length + upgradeUpdates.length,
+        deduplicatedCount,
+        excludedCount,
+        warningsCount: warnings.length,
+      },
+    };
+  }
+
   private static async applyImageIndexMetadataToAssets(
     batchId: string,
     imageIndex: ParsedImageIndexEntry[]
@@ -639,7 +977,13 @@ export class BulkImportService {
             imageIndex: entry?.imageNumber ?? asset.imageIndex,
             isExcluded: excl.excluded,
             excludedReason: excl.reason,
-            uploadStatus: excl.excluded ? "EXCLUDED" : asset.uploadStatus === "EXCLUDED" ? "STAGED" : asset.uploadStatus,
+            uploadStatus: excl.excluded
+              ? "EXCLUDED"
+              : asset.uploadStatus === "EXCLUDED"
+              ? asset.cloudinaryUrl && asset.uploadAdapter === "cloudinary"
+                ? "UPLOADED_CLOUDINARY"
+                : "STAGED"
+              : asset.uploadStatus,
           },
         });
       }
