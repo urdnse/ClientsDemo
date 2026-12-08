@@ -1261,6 +1261,52 @@ describe("SHRIVI Bulk Product Import System (All 19 Scenarios)", () => {
     assert.equal(excludedAsset.isExcluded, true);
     assert.equal(excludedAsset.uploadStatus, "EXCLUDED");
 
+    // Re-registering the same Cloudinary assets + Image #35 on retry must deduplicate without creating duplicates
+    const dupRes = await registerAssetsPost(
+      new Request(`https://shrivi.bringx.bond/api/v1/admin/bulk-import/batches/${batch.id}/assets/register`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          archiveName: "Shrivi product Images.zip",
+          assets: [
+            {
+              originalFilename: "ring_cloud.png",
+              width: 1024,
+              height: 1024,
+              sha256: "a".repeat(64),
+              folder: "shrivi/products",
+              publicId,
+              version,
+              signature: assetSig,
+              resourceType: "image",
+              secureUrl,
+              format: "png",
+              bytes: 2048000,
+              uploadGrantToken: signed.uploadGrantToken,
+            },
+            {
+              originalFilename: "file_00000000e8288211b2ebc0ddb55e4d52.png",
+              excludedOnly: true,
+              mimeType: "image/png",
+              byteSize: 3122640,
+              width: 1024,
+              height: 1536,
+              sha256: "b".repeat(64),
+            },
+          ],
+        }),
+      }),
+      { params: Promise.resolve({ id: batch.id }) }
+    );
+    assert.equal(dupRes.status, 200);
+    const dupJson = await dupRes.json();
+    assert.equal(dupJson.data.registrationStats.registeredCount, 0);
+    assert.equal(dupJson.data.registrationStats.deduplicatedCount, 2);
+    assert.equal(dupJson.data.assets.length, 2);
+
     // Verify zero /tmp files were written for this batch!
     const stagingDir = path.join(STAGING_ROOT, batch.id);
     assert.equal(fs.existsSync(stagingDir), false);

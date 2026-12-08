@@ -21,7 +21,7 @@ export const MAX_COMPRESSION_RATIO = 120;
 export const MIN_IMAGE_DIMENSION_PX = 50;
 export const MAX_IMAGE_DIMENSION_PX = 10_000;
 export const MAX_IMAGE_PIXELS = 40_000_000;
-export const REGISTER_CHUNK_SIZE = 12;
+export const REGISTER_CHUNK_SIZE = 5;
 
 export const KNOWN_EXCLUDED_POSTER_FILENAMES = new Set([
   "file_00000000e8288211b2ebc0ddb55e4d52.png",
@@ -491,13 +491,54 @@ export async function prepareAndUploadBulkImagesDirect(params: {
   }
 
   const uploader = params.uploadToCloudinary ?? defaultUploadToCloudinary;
-  const descriptors: AdminBulkImportRegisterAssetInput[] = [];
   const usableCount = extracted.filter((e) => !e.isKnownExcludedPoster).length;
+  const totalToRegister = extracted.length;
+  let pendingUploads: AdminBulkImportRegisterAssetInput[] = [];
+  const pendingExcluded: AdminBulkImportRegisterAssetInput[] = [];
   let uploadedSoFar = 0;
+  let registeredSoFar = 0;
+  let sentFirstWarnings = false;
+  let latestDetailResponse: DirectApiResponse<AdminBulkImportBatchDetail> = {
+    success: false,
+    status: 500,
+    error: "No assets registered.",
+  };
+
+  const flushChunk = async (
+    chunk: AdminBulkImportRegisterAssetInput[]
+  ): Promise<DirectApiResponse<AdminBulkImportBatchDetail> | null> => {
+    if (chunk.length === 0) return null;
+    registeredSoFar += chunk.length;
+    params.onProgress?.(
+      `Registering ${Math.min(registeredSoFar, totalToRegister)} of ${totalToRegister} asset(s)...`
+    );
+    const warningsPayload = !sentFirstWarnings ? allWarnings : undefined;
+    sentFirstWarnings = true;
+    const regRes = await params.registerAssets(params.batchId, {
+      archiveName: archiveName || "Cloudinary Direct Upload",
+      warnings: warningsPayload,
+      assets: chunk,
+    });
+    if (regRes.success && regRes.data) {
+      latestDetailResponse = regRes;
+    }
+    return regRes;
+  };
+
+  const flushCompletedUploadsOnError = async () => {
+    if (pendingUploads.length === 0) return;
+    const partial = pendingUploads;
+    pendingUploads = [];
+    try {
+      await flushChunk(partial);
+    } catch {
+      // Preserve primary upload failure error when checkpoint flush also fails.
+    }
+  };
 
   for (const img of extracted) {
     if (img.isKnownExcludedPoster) {
-      descriptors.push({
+      pendingExcluded.push({
         originalFilename: img.originalFilename,
         excludedOnly: true,
         mimeType: img.mimeType,
@@ -520,6 +561,7 @@ export async function prepareAndUploadBulkImagesDirect(params: {
       fileSize: img.byteSize,
     });
     if (!signRes.success || !signRes.data) {
+      await flushCompletedUploadsOnError();
       return {
         success: false,
         status: signRes.status || 500,
@@ -527,8 +569,22 @@ export async function prepareAndUploadBulkImagesDirect(params: {
       };
     }
 
-    const cloudRes = await uploader(img.bytes, img.originalFilename, img.mimeType, signRes.data);
-    descriptors.push({
+    let cloudRes: CloudinaryRawUploadResponse;
+    try {
+      cloudRes = await uploader(img.bytes, img.originalFilename, img.mimeType, signRes.data);
+    } catch (uploadErr) {
+      await flushCompletedUploadsOnError();
+      return {
+        success: false,
+        status: 502,
+        error:
+          uploadErr instanceof Error
+            ? uploadErr.message
+            : `Cloudinary upload failed for '${img.originalFilename}'.`,
+      };
+    }
+
+    pendingUploads.push({
       originalFilename: img.originalFilename,
       width: img.width,
       height: img.height,
@@ -543,28 +599,31 @@ export async function prepareAndUploadBulkImagesDirect(params: {
       bytes: Number(cloudRes.bytes),
       uploadGrantToken: signRes.data.uploadGrantToken,
     });
+
+    if (pendingUploads.length >= REGISTER_CHUNK_SIZE) {
+      const chunk = pendingUploads;
+      pendingUploads = [];
+      const regRes = await flushChunk(chunk);
+      if (!regRes || !regRes.success || !regRes.data) {
+        return regRes ?? {
+          success: false,
+          status: 500,
+          error: "Asset registration failed.",
+        };
+      }
+    }
   }
 
-  let latestDetailResponse: DirectApiResponse<AdminBulkImportBatchDetail> = {
-    success: false,
-    status: 500,
-    error: "No assets registered.",
-  };
-
-  for (let offset = 0; offset < descriptors.length; offset += REGISTER_CHUNK_SIZE) {
-    const chunk = descriptors.slice(offset, offset + REGISTER_CHUNK_SIZE);
-    params.onProgress?.(
-      `Registering ${Math.min(offset + chunk.length, descriptors.length)} of ${descriptors.length} asset(s)...`
-    );
-    const regRes = await params.registerAssets(params.batchId, {
-      archiveName: archiveName || "Cloudinary Direct Upload",
-      warnings: offset === 0 ? allWarnings : undefined,
-      assets: chunk,
-    });
-    if (!regRes.success || !regRes.data) {
-      return regRes;
+  const finalRemaining = [...pendingUploads, ...pendingExcluded];
+  if (finalRemaining.length > 0) {
+    const regRes = await flushChunk(finalRemaining);
+    if (!regRes || !regRes.success || !regRes.data) {
+      return regRes ?? {
+        success: false,
+        status: 500,
+        error: "Final asset registration flush failed.",
+      };
     }
-    latestDetailResponse = regRes;
   }
 
   return latestDetailResponse;

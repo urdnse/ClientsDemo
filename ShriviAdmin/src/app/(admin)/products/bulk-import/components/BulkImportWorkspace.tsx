@@ -181,6 +181,9 @@ export default function BulkImportWorkspace() {
       setBusyAction(null);
       setImageUploadProgress(null);
       if (!res.success || !res.data) {
+        if (useDirectCloudinary) {
+          await openBatch(activeDetail.batch.id);
+        }
         setError(res.error || "Image upload failed.");
         return;
       }

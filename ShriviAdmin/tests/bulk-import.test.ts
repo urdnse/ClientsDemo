@@ -234,4 +234,278 @@ describe("ShriviAdmin Bulk Product Import Security & BFF Controls", () => {
     const serialized = JSON.stringify(registerPayloads);
     assert.ok(serialized.length < 5000);
   });
+
+  it("registers 37 images incrementally in chunks of 5 plus final flush of 2 before remaining uploads complete, sends warnings once, and halts cleanly on upload/register errors", async () => {
+    const makeTestPng = (marker: number): Uint8Array => {
+      const buf = new Uint8Array(67);
+      buf.set([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a], 0);
+      buf.set([0x00, 0x00, 0x00, 0x0d], 8);
+      buf.set([0x49, 0x48, 0x44, 0x52], 12);
+      buf.set([0x00, 0x00, 0x00, 0xa0], 16);
+      buf.set([0x00, 0x00, 0x00, 0xa0], 20);
+      buf[24] = 8;
+      buf[25] = 2;
+      buf[45] = marker & 0xff;
+      return buf;
+    };
+
+    const zipEntries: Record<string, Uint8Array> = {};
+    for (let i = 1; i <= 37; i++) {
+      zipEntries[`jewellery/img_${String(i).padStart(2, "0")}.png`] = makeTestPng(i);
+    }
+    zipEntries["jewellery/file_00000000e8288211b2ebc0ddb55e4d52.png"] = makeTestPng(99);
+
+    const zipBytes = zipSync(zipEntries);
+    const zipFile = new File([zipBytes.buffer as ArrayBuffer], "Shrivi product Images.zip", {
+      type: "application/zip",
+    });
+
+    const events: string[] = [];
+    const registerCalls: Array<{
+      uploadedCount: number;
+      excludedCount: number;
+      warnings: string[] | undefined;
+      filenames: string[];
+    }> = [];
+    const issuedAtByFile = new Map<string, number>();
+
+    let clock = 1000;
+    const okRes = await prepareAndUploadBulkImagesDirect({
+      batchId: "batch_37_inc",
+      files: [zipFile],
+      signUpload: async () => {
+        clock += 10; // simulate 10s upload cadence so buffered registration would exceed 300s!
+        return {
+          success: true,
+          status: 200,
+          data: {
+            cloudName: "demo",
+            apiKey: "demo_key",
+            uploadUrl: "https://api.cloudinary.com/v1_1/demo/image/upload",
+            folder: "shrivi/products",
+            allowedFormats: "jpg,jpeg,png,webp",
+            maxFileSizeBytes: 5 * 1024 * 1024,
+            timestamp: clock,
+            expiresAt: clock + 300,
+            signature: "a".repeat(40),
+            uploadGrantToken: `grant_${clock}`,
+          },
+        };
+      },
+      uploadToCloudinary: async (_bytes, filename, _mime, sign) => {
+        issuedAtByFile.set(filename, sign.timestamp);
+        events.push(`upload:${filename}`);
+        return {
+          public_id: `shrivi/products/${filename.replace(".png", "")}`,
+          version: 1,
+          signature: "b".repeat(40),
+          resource_type: "image",
+          secure_url: `https://res.cloudinary.com/demo/image/upload/v1/shrivi/products/${filename}`,
+          format: "png",
+          bytes: 67,
+        };
+      },
+      registerAssets: async (_batchId, payload) => {
+        events.push(`register:${payload.assets.length}`);
+        // Confirm grant for every asset in this chunk was issued well within 300s of current clock
+        for (const a of payload.assets) {
+          if (!a.excludedOnly) {
+            const issued = issuedAtByFile.get(a.originalFilename)!;
+            assert.ok(clock - issued <= 60, `Grant age ${clock - issued}s exceeded expected window`);
+          }
+        }
+        registerCalls.push({
+          uploadedCount: payload.assets.filter((a) => !a.excludedOnly).length,
+          excludedCount: payload.assets.filter((a) => a.excludedOnly).length,
+          warnings: payload.warnings,
+          filenames: payload.assets.map((a) => a.originalFilename),
+        });
+        return {
+          success: true,
+          status: 200,
+          data: {
+            batch: {
+              id: "batch_37_inc",
+              catalogueFilename: "cat.xlsx",
+              imageArchiveName: payload.archiveName || null,
+              status: "READY",
+              importMode: "CREATE_ONLY",
+              totalRows: 30,
+              validRows: 30,
+              invalidRows: 0,
+              skippedRows: 0,
+              importedRows: 0,
+              failedRows: 0,
+              createdByUserId: "u1",
+              createdByEmail: "admin@shrivi.com",
+              columnMapping: {},
+              detectedHeaders: [],
+              createdCountEstimate: 30,
+              updatedCountEstimate: 0,
+              uniqueSkuCount: 30,
+              imagesReadyCount: 37,
+              cloudinaryConfigured: true,
+              errorMessage: null,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              startedAt: null,
+              completedAt: null,
+            },
+            items: [],
+            assets: [],
+            categories: [],
+            imageIndex: [],
+            warnings: payload.warnings || [],
+          },
+        };
+      },
+    });
+
+    assert.equal(okRes.success, true);
+    // 7 mid-loop chunks of 5 uploaded images + final flush with 2 remaining uploaded + 1 excluded #35
+    assert.deepEqual(
+      registerCalls.map((c) => c.uploadedCount),
+      [5, 5, 5, 5, 5, 5, 5, 2]
+    );
+    assert.deepEqual(
+      registerCalls.map((c) => c.excludedCount),
+      [0, 0, 0, 0, 0, 0, 0, 1]
+    );
+    // First register happens immediately after 5th upload, BEFORE 6th image starts uploading
+    const firstRegIdx = events.indexOf("register:5");
+    const sixthUploadIdx = events.indexOf("upload:img_06.png");
+    assert.ok(firstRegIdx > 0 && sixthUploadIdx > firstRegIdx);
+    // Warnings sent strictly once on the first call
+    assert.ok(Array.isArray(registerCalls[0].warnings));
+    for (let k = 1; k < registerCalls.length; k++) {
+      assert.equal(registerCalls[k].warnings, undefined);
+    }
+
+    // Failure case 1: image #7 fails during Cloudinary upload -> #1..#5 & #6 flushed, #7 never registered
+    const registeredOnUploadErr: string[] = [];
+    const uploadErrRes = await prepareAndUploadBulkImagesDirect({
+      batchId: "batch_err_upload",
+      files: [zipFile],
+      signUpload: async () => ({
+        success: true,
+        status: 200,
+        data: {
+          cloudName: "demo",
+          apiKey: "demo_key",
+          uploadUrl: "https://api.cloudinary.com/v1_1/demo/image/upload",
+          folder: "shrivi/products",
+          allowedFormats: "jpg,jpeg,png,webp",
+          maxFileSizeBytes: 5 * 1024 * 1024,
+          timestamp: 1000,
+          expiresAt: 1300,
+          signature: "a".repeat(40),
+          uploadGrantToken: "grant_err",
+        },
+      }),
+      uploadToCloudinary: async (_bytes, filename) => {
+        if (filename === "img_07.png") {
+          throw new Error("Simulated XHR failure on img_07.png");
+        }
+        return {
+          public_id: `shrivi/products/${filename.replace(".png", "")}`,
+          version: 1,
+          signature: "b".repeat(40),
+          resource_type: "image",
+          secure_url: `https://res.cloudinary.com/demo/image/upload/v1/shrivi/products/${filename}`,
+          format: "png",
+          bytes: 67,
+        };
+      },
+      registerAssets: async (_batchId, payload) => {
+        for (const a of payload.assets) registeredOnUploadErr.push(a.originalFilename);
+        return {
+          success: true,
+          status: 200,
+          data: {
+            batch: {
+              id: "batch_err_upload",
+              catalogueFilename: "cat.xlsx",
+              imageArchiveName: null,
+              status: "UPLOADED",
+              importMode: "CREATE_ONLY",
+              totalRows: 0,
+              validRows: 0,
+              invalidRows: 0,
+              skippedRows: 0,
+              importedRows: 0,
+              failedRows: 0,
+              createdByUserId: "u1",
+              createdByEmail: "admin@shrivi.com",
+              columnMapping: {},
+              detectedHeaders: [],
+              createdCountEstimate: 0,
+              updatedCountEstimate: 0,
+              uniqueSkuCount: 0,
+              imagesReadyCount: registeredOnUploadErr.length,
+              cloudinaryConfigured: true,
+              errorMessage: null,
+              createdAt: new Date().toISOString(),
+              updatedAt: new Date().toISOString(),
+              startedAt: null,
+              completedAt: null,
+            },
+            items: [],
+            assets: [],
+            categories: [],
+            imageIndex: [],
+            warnings: [],
+          },
+        };
+      },
+    });
+    assert.equal(uploadErrRes.success, false);
+    assert.match(uploadErrRes.error || "", /img_07\.png/);
+    assert.deepEqual(registeredOnUploadErr, [
+      "img_01.png", "img_02.png", "img_03.png", "img_04.png", "img_05.png", "img_06.png",
+    ]);
+    assert.equal(registeredOnUploadErr.includes("img_07.png"), false);
+
+    // Failure case 2: registerAssets fails on chunk 1 -> halts immediately without uploading img_06..img_37
+    let uploadsAfterRegFail = 0;
+    const regFailRes = await prepareAndUploadBulkImagesDirect({
+      batchId: "batch_err_reg",
+      files: [zipFile],
+      signUpload: async () => ({
+        success: true,
+        status: 200,
+        data: {
+          cloudName: "demo",
+          apiKey: "demo_key",
+          uploadUrl: "https://api.cloudinary.com/v1_1/demo/image/upload",
+          folder: "shrivi/products",
+          allowedFormats: "jpg,jpeg,png,webp",
+          maxFileSizeBytes: 5 * 1024 * 1024,
+          timestamp: 1000,
+          expiresAt: 1300,
+          signature: "a".repeat(40),
+          uploadGrantToken: "grant_err_reg",
+        },
+      }),
+      uploadToCloudinary: async (_bytes, filename) => {
+        uploadsAfterRegFail += 1;
+        return {
+          public_id: `shrivi/products/${filename.replace(".png", "")}`,
+          version: 1,
+          signature: "b".repeat(40),
+          resource_type: "image",
+          secure_url: `https://res.cloudinary.com/demo/image/upload/v1/shrivi/products/${filename}`,
+          format: "png",
+          bytes: 67,
+        };
+      },
+      registerAssets: async () => ({
+        success: false,
+        status: 500,
+        error: "Simulated registration DB error",
+      }),
+    });
+    assert.equal(regFailRes.success, false);
+    assert.match(regFailRes.error || "", /Simulated registration DB error/);
+    assert.equal(uploadsAfterRegFail, 5);
+  });
 });
