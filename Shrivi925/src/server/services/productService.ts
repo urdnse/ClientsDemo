@@ -2,7 +2,13 @@
  * SHRIVI Business Services - Product & Category Management
  */
 
+import crypto from "crypto";
+import { DomainError } from "../errors/domainError";
 import { serverDb } from "../db/database";
+import {
+  applySilverPricingToProduct,
+  SilverPricingService,
+} from "./silverPricingService";
 import { Product, Category } from "../types/api";
 
 export class ProductService {
@@ -13,51 +19,75 @@ export class ProductService {
     page?: number;
     limit?: number;
   }) {
-    const products = await serverDb.getAllProducts({
-      category: params?.category,
-      status: params?.status,
-      search: params?.search,
-    });
+    const [products, silverRate] = await Promise.all([
+      serverDb.getAllProducts({
+        category: params?.category,
+        status: params?.status,
+        search: params?.search,
+      }),
+      SilverPricingService.getCurrentSilverRate(),
+    ]);
+
+    const resolvedProducts = products.map((p) => applySilverPricingToProduct(p, silverRate));
 
     const page = params?.page || 1;
     const limit = params?.limit || 50;
     const startIndex = (page - 1) * limit;
-    const paginated = products.slice(startIndex, startIndex + limit);
+    const paginated = resolvedProducts.slice(startIndex, startIndex + limit);
 
     return {
       products: paginated,
-      total: products.length,
+      total: resolvedProducts.length,
       page,
       limit,
     };
   }
 
   public static async getProduct(idOrSlug: string): Promise<Product | null> {
-    return serverDb.getProductByIdOrSlug(idOrSlug);
+    const [product, silverRate] = await Promise.all([
+      serverDb.getProductByIdOrSlug(idOrSlug),
+      SilverPricingService.getCurrentSilverRate(),
+    ]);
+    if (!product) return null;
+    return applySilverPricingToProduct(product, silverRate);
   }
 
   public static async createProduct(input: Partial<Product>): Promise<Product> {
-    const price = input.price ?? 1499;
+    const price = input.defaultPrice ?? input.price ?? 1499;
     const originalPrice = input.originalPrice ?? price;
     const stock = input.stock ?? 0;
+    const matchSilverPrice = Boolean(input.matchSilverPrice);
 
     if (!Number.isInteger(price) || price <= 0) {
-      throw new Error("Product price must be a positive integer.");
+      throw new DomainError("Product price must be a positive integer.", 400);
     }
     if (!Number.isInteger(originalPrice) || originalPrice <= 0 || originalPrice < price) {
-      throw new Error("Product originalPrice must be a positive integer >= price.");
+      throw new DomainError("Product originalPrice must be a positive integer >= price.", 400);
     }
     if (!Number.isInteger(stock) || stock < 0) {
-      throw new Error("Product stock must be a non-negative integer.");
+      throw new DomainError("Product stock must be a non-negative integer.", 400);
     }
 
-    const id = `shr-${Date.now().toString().slice(-6)}`;
+    const currentSilverRate = await SilverPricingService.getCurrentSilverRate();
+    let referenceSilverRate = input.referenceSilverRate ?? null;
+    if (matchSilverPrice && (referenceSilverRate === null || referenceSilverRate <= 0)) {
+      if (!currentSilverRate) {
+        throw new DomainError(
+          "Configure the silver market rate in Admin Settings before enabling Match Silver Market Price.",
+          400
+        );
+      }
+      referenceSilverRate = currentSilverRate.rate;
+    }
+
+    const suffix = crypto.randomBytes(4).toString("hex");
+    const id = `shr-${suffix}`;
     const slug =
       input.slug ||
       (input.name || "new-product")
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/(^-|-$)/g, "");
+        .replace(/(^-|-$)/g, "") || `product-${suffix}`;
 
     const newProduct: Product = {
       id,
@@ -67,11 +97,14 @@ export class ProductService {
       collection: input.collection || "timeless-classics",
       badge: input.badge,
       price,
+      defaultPrice: price,
       originalPrice,
+      matchSilverPrice,
+      referenceSilverRate,
       stock,
       sku:
         input.sku ||
-        `SHR-${(input.category || "JEW").substring(0, 3).toUpperCase()}-${Date.now().toString().slice(-4)}`,
+        `SHR-${(input.category || "JEW").substring(0, 3).toUpperCase()}-${suffix.toUpperCase()}`,
       image: input.image || "/images/demo/editorial-craft.jpg",
       secondaryImage: input.secondaryImage,
       gallery:
@@ -100,7 +133,8 @@ export class ProductService {
       updatedAt: new Date().toISOString(),
     };
 
-    return serverDb.saveProduct(newProduct);
+    const saved = await serverDb.saveProduct(newProduct);
+    return applySilverPricingToProduct(saved, currentSilverRate);
   }
 
   public static async updateProduct(
@@ -110,19 +144,42 @@ export class ProductService {
     const existing = await serverDb.getProductByIdOrSlug(id);
     if (!existing) return null;
 
-    const price = updates.price !== undefined ? updates.price : existing.price;
+    const existingDefaultPrice = existing.defaultPrice ?? existing.price;
+    const price = updates.defaultPrice ?? (updates.price !== undefined ? updates.price : existingDefaultPrice);
     const originalPrice =
       updates.originalPrice !== undefined ? updates.originalPrice : existing.originalPrice;
     const stock = updates.stock !== undefined ? updates.stock : existing.stock;
 
     if (!Number.isInteger(price) || price <= 0) {
-      throw new Error("Product price must be a positive integer.");
+      throw new DomainError("Product price must be a positive integer.", 400);
     }
-    if (!Number.isInteger(originalPrice) || originalPrice <= 0) {
-      throw new Error("Product originalPrice must be a positive integer.");
+    if (!Number.isInteger(originalPrice) || originalPrice <= 0 || originalPrice < price) {
+      throw new DomainError("Product originalPrice must be a positive integer >= price.", 400);
     }
     if (!Number.isInteger(stock) || stock < 0) {
-      throw new Error("Product stock must be a non-negative integer.");
+      throw new DomainError("Product stock must be a non-negative integer.", 400);
+    }
+
+    const matchSilverPrice =
+      updates.matchSilverPrice !== undefined
+        ? Boolean(updates.matchSilverPrice)
+        : Boolean(existing.matchSilverPrice);
+
+    const currentSilverRate = await SilverPricingService.getCurrentSilverRate();
+
+    let referenceSilverRate =
+      updates.referenceSilverRate !== undefined
+        ? updates.referenceSilverRate
+        : existing.referenceSilverRate ?? null;
+
+    if (matchSilverPrice && (referenceSilverRate === null || referenceSilverRate <= 0)) {
+      if (!currentSilverRate) {
+        throw new DomainError(
+          "Configure the silver market rate in Admin Settings before enabling Match Silver Market Price.",
+          400
+        );
+      }
+      referenceSilverRate = currentSilverRate.rate;
     }
 
     const updated: Product = {
@@ -130,19 +187,64 @@ export class ProductService {
       ...updates,
       id: existing.id,
       price,
+      defaultPrice: price,
       originalPrice,
+      matchSilverPrice,
+      referenceSilverRate,
       stock,
       updatedAt: new Date().toISOString(),
     };
 
-    return serverDb.saveProduct(updated);
+    const saved = await serverDb.saveProduct(updated);
+    return applySilverPricingToProduct(saved, currentSilverRate);
   }
 
-  public static async deleteProduct(id: string): Promise<boolean> {
+  public static async deleteProduct(
+    id: string
+  ): Promise<{ action: "deleted" | "archived"; product?: Product } | null> {
     return serverDb.deleteProduct(id);
   }
 
-  public static async listCategories(): Promise<Category[]> {
-    return serverDb.getAllCategories();
+  public static async listCategories(options?: {
+    includeInactive?: boolean;
+    strictDb?: boolean;
+  }): Promise<Category[]> {
+    return serverDb.getAllCategories(options);
+  }
+
+  public static async getCategory(
+    idOrSlug: string,
+    includeInactive = false
+  ): Promise<Category | null> {
+    return serverDb.getCategoryByIdOrSlug(idOrSlug, includeInactive, true);
+  }
+
+  public static async createCategory(input: {
+    name: string;
+    slug: string;
+    description: string;
+    image: string;
+    isActive: boolean;
+  }): Promise<Category> {
+    return serverDb.createCategory(input);
+  }
+
+  public static async updateCategory(
+    idOrSlug: string,
+    updates: {
+      name?: string;
+      slug?: string;
+      description?: string;
+      image?: string;
+      isActive?: boolean;
+    }
+  ): Promise<Category | null> {
+    return serverDb.updateCategory(idOrSlug, updates);
+  }
+
+  public static async deleteCategory(
+    idOrSlug: string
+  ): Promise<{ action: "deleted"; id: string; slug: string } | null> {
+    return serverDb.deleteCategory(idOrSlug);
   }
 }

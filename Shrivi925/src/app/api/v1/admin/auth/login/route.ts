@@ -6,7 +6,12 @@ import {
 import { getPermissionsForRole, isAdminPortalRole } from "@/server/auth/permissions";
 import { assertJwtConfigured, generateAdminToken } from "@/server/auth/tokens";
 import { verifyPassword } from "@/server/security/passwords";
-import { authRateLimiter } from "@/server/security/rateLimiter";
+import {
+  authRateLimiter,
+  buildRateLimitErrorResponse,
+  buildScopedRateLimitKey,
+  extractVerifiedBffOrTrustedClientIp,
+} from "@/server/security/rateLimiter";
 import { attachAdminSessionCookie, handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +22,10 @@ export async function OPTIONS(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+    const ip = extractVerifiedBffOrTrustedClientIp(request, {
+      method: "POST",
+      path: "/api/v1/admin/auth/login",
+    });
     const body = await request.json().catch(() => null);
     const email = typeof body?.email === "string" ? body.email.trim().toLowerCase() : "";
     const password = typeof body?.password === "string" ? body.password : "";
@@ -30,16 +38,20 @@ export async function POST(request: Request) {
       );
     }
 
-    const rateKey = `admin_login:${ip}:${email}`;
-    const rateCheck = authRateLimiter.check(rateKey, 5, 15 * 60 * 1000);
-    if (!rateCheck.allowed) {
-      return jsonResponse(
-        {
-          success: false,
-          error: `Too many failed login attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
-          retryAfter: rateCheck.retryAfterSeconds,
-        },
-        429,
+    const rateKey = buildScopedRateLimitKey("admin_login:ip_acct", ["ip", ip], ["email", email]);
+    const accountRateKey = buildScopedRateLimitKey("admin_login:acct", ["email", email]);
+    const ipRateKey = buildScopedRateLimitKey("admin_login:ip", ["ip", ip]);
+    const checks = await Promise.all([
+      authRateLimiter.check(rateKey, 5, 15 * 60 * 1000),
+      authRateLimiter.check(accountRateKey, 10, 15 * 60 * 1000),
+      authRateLimiter.check(ipRateKey, 25, 15 * 60 * 1000),
+    ]);
+    const blocked = checks.find((c) => !c.allowed);
+
+    if (blocked) {
+      return buildRateLimitErrorResponse(
+        blocked,
+        `Too many failed login attempts. Please try again in ${blocked.retryAfterSeconds} seconds.`,
         request
       );
     }
@@ -81,7 +93,10 @@ export async function POST(request: Request) {
       expiresAt,
     });
 
-    authRateLimiter.reset(rateKey);
+    await Promise.all([
+      authRateLimiter.reset(rateKey),
+      authRateLimiter.reset(accountRateKey),
+    ]);
     const permissions = getPermissionsForRole(user.role);
     const safeUser = {
       id: user.id,

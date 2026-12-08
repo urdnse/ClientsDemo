@@ -1,19 +1,22 @@
 /**
- * SHRIVI First-Admin Secure Onboarding Script
+ * SHRIVI Local QA Admin Secure Onboarding Script
  *
+ * Strictly restricted to local QA PostgreSQL (127.0.0.1:5432 / shrivi_qa_test / shrivi_qa).
+ * Refuses any non-loopback or production database unconditionally.
  * Uses the application's native scrypt hashing and timing-safe verification
  * utilities (src/server/security/passwords.ts) without hardcoding credentials.
  *
- * Usage:
- *   INITIAL_ADMIN_EMAIL="owner@shrivi.com" \
- *   INITIAL_ADMIN_NAME="Riddhi Jewellers Admin" \
+ * Usage (Local QA only):
+ *   INITIAL_ADMIN_EMAIL="qa-admin@shrivi.test" \
+ *   INITIAL_ADMIN_NAME="SHRIVI QA Admin" \
  *   INITIAL_ADMIN_PASSWORD="<strong-password>" \
- *   node --env-file=.env prisma/create-admin.ts
+ *   node --env-file=.env.local prisma/create-admin.ts
  */
 
 import { createRequire } from "module";
 import { PrismaClient, Role } from "@prisma/client";
 import type * as PasswordUtils from "../src/server/security/passwords";
+import { assertSafeDatabaseIdentity } from "./db-safety-guard.mjs";
 
 const require = createRequire(import.meta.url);
 const { hashPassword, verifyPassword } = require("../src/server/security/passwords.ts") as typeof PasswordUtils;
@@ -21,6 +24,14 @@ const { hashPassword, verifyPassword } = require("../src/server/security/passwor
 const prisma = new PrismaClient();
 
 async function main() {
+  const verifiedDb = await assertSafeDatabaseIdentity(prisma, {
+    operation: "prisma/create-admin.ts",
+    requireLocalQa: true,
+    requireQaJwtSecret: true,
+  });
+  console.log(
+    `Verified QA database target: ${verifiedDb.hostname}:${verifiedDb.port}/${verifiedDb.database} (role: ${verifiedDb.role})`
+  );
   const email = (process.env.INITIAL_ADMIN_EMAIL || "").trim().toLowerCase();
   const name = (process.env.INITIAL_ADMIN_NAME || "Riddhi Jewellers Admin").trim();
   const phone = process.env.INITIAL_ADMIN_PHONE?.trim() || undefined;

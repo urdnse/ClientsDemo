@@ -1,4 +1,4 @@
-import { authenticateRequest } from "@/server/middleware/auth";
+import { requireServerCustomerAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { AddressService } from "@/server/services/addressService";
 
@@ -13,14 +13,18 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function PATCH(request: Request, { params }: RouteParams) {
-  const user = authenticateRequest(request);
-  if (!user) {
+  const auth = await requireServerCustomerAuth(request);
+  if (!auth.authorized) {
     return jsonResponse(
-      { success: false, error: "Unauthorized: Sign in to update address." },
-      401,
+      {
+        success: false,
+        error: auth.status === 503 ? auth.error : "Unauthorized: Sign in to update address.",
+      },
+      auth.status,
       request
     );
   }
+  const user = auth.user;
 
   try {
     const { id } = await params;
@@ -53,14 +57,18 @@ export async function PATCH(request: Request, { params }: RouteParams) {
 }
 
 export async function DELETE(request: Request, { params }: RouteParams) {
-  const user = authenticateRequest(request);
-  if (!user) {
+  const auth = await requireServerCustomerAuth(request);
+  if (!auth.authorized) {
     return jsonResponse(
-      { success: false, error: "Unauthorized: Sign in to delete address." },
-      401,
+      {
+        success: false,
+        error: auth.status === 503 ? auth.error : "Unauthorized: Sign in to delete address.",
+      },
+      auth.status,
       request
     );
   }
+  const user = auth.user;
 
   try {
     const { id } = await params;

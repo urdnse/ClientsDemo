@@ -5,17 +5,19 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowRight,
+  Award,
   ChevronLeft,
   ChevronRight,
+  Gift,
+  HeartHandshake,
   RefreshCw,
   RotateCcw,
   ShieldCheck,
-  Star,
+  Sparkles,
   Truck,
 } from "lucide-react";
 import {
   CATEGORY_STORIES,
-  CUSTOMER_REVIEWS,
   PRICE_TIERS_GIVA,
   SHOP_BY_BOND_ARCHES,
   SHOP_BY_COLOUR,
@@ -112,12 +114,10 @@ export function HomepageClient() {
     catalogLoading,
     catalogError,
     refreshCatalog,
-    showToast,
   } = useStore();
   const [heroIndex, setHeroIndex] = useState(0);
   const [isHeroPaused, setIsHeroPaused] = useState(false);
   const [activeTab, setActiveTab] = useState("all");
-  const [newsletterEmail, setNewsletterEmail] = useState("");
   const categoryScrollRef = useRef<HTMLDivElement>(null);
 
   // Auto-play hero slider every 4.5 seconds like giva.co
@@ -196,13 +196,6 @@ export function HomepageClient() {
     if (!categoryScrollRef.current) return;
     const offset = direction === "left" ? -440 : 440;
     categoryScrollRef.current.scrollBy({ left: offset, behavior: "smooth" });
-  };
-
-  const handleNewsletter = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newsletterEmail.trim()) return;
-    showToast("Subscribed! Enjoy 15% off your first order.");
-    setNewsletterEmail("");
   };
 
   return (
@@ -556,62 +549,69 @@ export function HomepageClient() {
             prefetch={true}
             className="inline-flex items-center gap-2 bg-surface hover:bg-surface-container text-primary border-2 border-primary px-8 py-3 rounded-md text-xs font-bold uppercase tracking-wider transition-all shadow-sm"
           >
-            <span>View All 150+ Designs</span>
+            <span>
+              {products.length > 0
+                ? `View All ${products.length} Designs`
+                : "Explore All Collections"}
+            </span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
       </section>
 
       {/* =========================================================================
-          SECTION 10: CUSTOMER TESTIMONIALS & REVIEWS (SOCIAL PROOF)
+          SECTION 10: THE SHRIVI SIGNATURE EXPERIENCE (EDITORIAL PROMISE)
       ========================================================================= */}
       <section className="shrivi-container">
         <div className="bg-surface-container-low rounded-2xl p-6 sm:p-10 border border-outline">
           <div className="text-center mb-8">
-            <div className="flex items-center justify-center gap-1 text-amber-500 mb-1">
-              {[...Array(5)].map((_, i) => (
-                <Star key={i} className="w-4 h-4 fill-amber-400 text-amber-400" />
-              ))}
-            </div>
-            <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold">
-              Loved by 1,00,000+ Patrons
+            <span className="font-label text-xs uppercase tracking-widest text-primary font-semibold">
+              THE SHRIVI STANDARD
+            </span>
+            <h2 className="font-display text-2xl sm:text-3xl text-on-surface font-bold mt-1">
+              Crafted with Certified Purity
             </h2>
-            <p className="text-xs sm:text-sm text-on-surface-variant mt-1">
-              Read real verified experiences from jewellery lovers across India.
+            <p className="text-xs sm:text-sm text-on-surface-variant mt-1 max-w-xl mx-auto">
+              Every SHRIVI by Riddhi Jewellers creation is built around authentic 925 sterling silver, transparent craft specifications, and gift-ready presentation.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
-            {CUSTOMER_REVIEWS.map((rev) => (
-              <div
-                key={rev.id}
-                className="bg-surface rounded-xl p-5 border border-outline shadow-sm flex flex-col justify-between"
-              >
-                <div>
-                  <div className="flex items-center gap-1 text-amber-500 mb-2">
-                    {[...Array(rev.rating)].map((_, i) => (
-                      <Star key={i} className="w-3.5 h-3.5 fill-amber-400 text-amber-400" />
-                    ))}
-                  </div>
-                  <h3 className="font-body text-sm font-bold text-on-surface mb-1">
-                    &ldquo;{rev.title}&rdquo;
-                  </h3>
-                  <p className="text-xs text-on-surface-variant leading-relaxed">
-                    {rev.text}
-                  </p>
-                </div>
-
-                <div className="pt-4 mt-3 border-t border-outline flex items-center justify-between text-xs">
-                  <div>
-                    <p className="font-semibold text-primary">{rev.name}</p>
-                    <p className="text-[11px] text-on-surface-variant">{rev.city}</p>
-                  </div>
-                  <span className="text-[10px] font-medium text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
-                    ✓ Verified Buyer
-                  </span>
-                </div>
+            <div className="bg-surface rounded-xl p-5 border border-outline shadow-sm flex flex-col gap-2">
+              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                <Award className="w-4 h-4" />
               </div>
-            ))}
+              <h3 className="font-body text-sm font-bold text-on-surface">
+                Certified 925 Sterling Silver
+              </h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Each creation is crafted in genuine 925 sterling silver and accompanied by a physical Hallmark Certificate inside the box.
+              </p>
+            </div>
+
+            <div className="bg-surface rounded-xl p-5 border border-outline shadow-sm flex flex-col gap-2">
+              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                <Gift className="w-4 h-4" />
+              </div>
+              <h3 className="font-body text-sm font-bold text-on-surface">
+                Signature Keepsake Presentation
+              </h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Packaged in our deep burgundy jewellery keepsake box with a protective soft pouch and anti-tarnish care guide.
+              </p>
+            </div>
+
+            <div className="bg-surface rounded-xl p-5 border border-outline shadow-sm flex flex-col gap-2">
+              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary flex items-center justify-center">
+                <HeartHandshake className="w-4 h-4" />
+              </div>
+              <h3 className="font-body text-sm font-bold text-on-surface">
+                Dedicated Concierge Care
+              </h3>
+              <p className="text-xs text-on-surface-variant leading-relaxed">
+                Personal sizing, gifting, and order tracking assistance via WhatsApp (+91 93153 69925) and email (care@shrivi.com).
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -641,10 +641,10 @@ export function HomepageClient() {
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-bold text-on-surface">
-                Easy 30-Day Returns
+                Easy Returns &amp; Exchanges
               </h3>
               <p className="text-[11px] text-on-surface-variant mt-0.5">
-                Hassle-free doorstep pickup and instant refund or exchange.
+                Unworn pieces in original packaging covered under our return policy.
               </p>
             </div>
           </div>
@@ -655,10 +655,10 @@ export function HomepageClient() {
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-bold text-on-surface">
-                6 Months Plating Warranty
+                Plating &amp; Care Support
               </h3>
               <p className="text-[11px] text-on-surface-variant mt-0.5">
-                Complimentary re-polishing and anti-tarnish protective care.
+                Anti-tarnish care guidance and protective storage included.
               </p>
             </div>
           </div>
@@ -669,10 +669,10 @@ export function HomepageClient() {
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-bold text-on-surface">
-                Free Express Delivery
+                Insured Shipping &amp; COD
               </h3>
               <p className="text-[11px] text-on-surface-variant mt-0.5">
-                Insured courier shipping with Cash on Delivery across 25,000+ pincodes.
+                Complimentary insured delivery with Cash on Delivery across serviceable pin codes.
               </p>
             </div>
           </div>
@@ -680,7 +680,7 @@ export function HomepageClient() {
       </section>
 
       {/* =========================================================================
-          SECTION 12: NEWSLETTER SUBSCRIPTION STRIP
+          SECTION 12: CONCIERGE & SOCIAL COMMUNITY STRIP
       ========================================================================= */}
       <section className="shrivi-container">
         <div className="bg-[#430F22] text-on-primary rounded-2xl p-6 sm:p-10 text-center flex flex-col items-center gap-3 border border-[#C6A66B]/30 shadow-lg">
@@ -690,26 +690,28 @@ export function HomepageClient() {
           <h2 className="font-display text-2xl sm:text-3xl font-bold">
             Join the SHRIVI Circle
           </h2>
-          <p className="text-xs sm:text-sm text-on-primary/80 max-w-md">
-            Receive exclusive festive offers, new collection launches, and styling guides.
+          <p className="text-xs sm:text-sm text-on-primary/85 max-w-lg">
+            Save ₹200 on orders above ₹1,499 with code{" "}
+            <strong className="text-secondary font-mono">SHRIVI200</strong>, or connect with our jewellery concierge for styling and launch updates.
           </p>
 
-          <form onSubmit={handleNewsletter} className="flex flex-col sm:flex-row gap-2 w-full max-w-md mt-2">
-            <input
-              type="email"
-              value={newsletterEmail}
-              onChange={(e) => setNewsletterEmail(e.target.value)}
-              placeholder="Enter your email address"
-              className="flex-1 px-4 py-2.5 rounded-md text-xs sm:text-sm bg-white text-on-surface focus:outline-none focus:ring-2 focus:ring-secondary"
-              required
-            />
-            <button
-              type="submit"
-              className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-6 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all"
+          <div className="flex flex-wrap items-center justify-center gap-3 mt-2">
+            <a
+              href="https://wa.me/919315369925"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="bg-secondary text-[#430F22] hover:bg-secondary/90 px-6 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all inline-flex items-center gap-1.5"
             >
-              Subscribe
-            </button>
-          </form>
+              <Sparkles className="w-3.5 h-3.5" />
+              <span>WhatsApp Concierge</span>
+            </a>
+            <Link
+              href="/contact"
+              className="border border-secondary/60 text-secondary hover:bg-secondary/10 px-6 py-2.5 rounded-md text-xs font-bold uppercase tracking-wider transition-all"
+            >
+              Contact SHRIVI
+            </Link>
+          </div>
         </div>
       </section>
     </div>

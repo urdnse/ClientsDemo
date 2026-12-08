@@ -12,6 +12,7 @@ interface AdminSidebarProps {
   user?: AdminSessionUser;
   permissions?: AdminPermission[];
   onLogout?: () => void;
+  isLoggingOut?: boolean;
 }
 
 const NAV_ITEMS: Array<{
@@ -22,6 +23,7 @@ const NAV_ITEMS: Array<{
 }> = [
   { label: "Dashboard", path: "/dashboard", icon: "dashboard", permission: "dashboard:read" },
   { label: "Products", path: "/products", icon: "diamond", permission: "products:read" },
+  { label: "Bulk Import", path: "/products/bulk-import", icon: "upload_file", permission: "products:import" },
   { label: "Categories", path: "/categories", icon: "category", permission: "categories:read" },
   { label: "Inventory", path: "/inventory", icon: "inventory_2", permission: "inventory:read" },
   { label: "Orders", path: "/orders", icon: "shopping_bag", permission: "orders:read" },
@@ -46,8 +48,17 @@ export default function AdminSidebar({
   user,
   permissions,
   onLogout,
+  isLoggingOut = false,
 }: AdminSidebarProps) {
   const pathname = usePathname();
+  const currentPath = pathname ?? "";
+
+  const normalizedPathname =
+    currentPath === "/admin" || currentPath === "/admin/"
+      ? "/dashboard"
+      : currentPath.startsWith("/admin/")
+        ? currentPath.slice(6)
+        : currentPath;
 
   const visibleNavItems = NAV_ITEMS.filter((item) => {
     if (permissions && permissions.length > 0) {
@@ -109,8 +120,11 @@ export default function AdminSidebar({
           <nav className="flex flex-col gap-1 px-space-md">
             {visibleNavItems.map((item) => {
               const isActive =
-                pathname === item.path ||
-                (item.path !== "/dashboard" && pathname.startsWith(item.path));
+                normalizedPathname === item.path ||
+                (item.path === "/products"
+                  ? normalizedPathname.startsWith("/products/") &&
+                    !normalizedPathname.startsWith("/products/bulk-import")
+                  : item.path !== "/dashboard" && normalizedPathname.startsWith(item.path));
 
               return (
                 <Link
@@ -135,7 +149,9 @@ export default function AdminSidebar({
 
         {/* Footer Actions & Profile */}
         <div className="p-space-md flex flex-col gap-space-sm bg-surface-container-lowest/40 backdrop-blur-md">
-          {hasPermission(user?.role, "settings:read") && (
+          {(permissions && permissions.length > 0
+            ? permissions.includes("settings:read")
+            : hasPermission(user?.role, "settings:read")) && (
             <Link
               href="/settings"
               onClick={onClose}
@@ -170,8 +186,9 @@ export default function AdminSidebar({
             <button
               type="button"
               onClick={onLogout}
-              className="text-on-surface-variant hover:text-primary transition-colors shrink-0 p-1"
-              title="Sign Out"
+              disabled={isLoggingOut}
+              className="text-on-surface-variant hover:text-primary transition-colors shrink-0 p-1 disabled:opacity-50 disabled:cursor-not-allowed"
+              title={isLoggingOut ? "Signing Out..." : "Sign Out"}
               aria-label="Sign Out"
             >
               <span className="material-symbols-outlined text-[20px]">logout</span>

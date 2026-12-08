@@ -1,5 +1,11 @@
 import { CouponService } from "@/server/services/couponService";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
+import {
+  buildRateLimitErrorResponse,
+  buildScopedRateLimitKey,
+  couponRateLimiter,
+  extractTrustedClientIp,
+} from "@/server/security/rateLimiter";
 import { validateCouponValidationInput } from "@/server/validation/apiValidation";
 
 export const dynamic = "force-dynamic";
@@ -10,6 +16,20 @@ export async function OPTIONS(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    const ip = extractTrustedClientIp(request);
+    const rateCheck = await couponRateLimiter.check(
+      buildScopedRateLimitKey("coupon:ip", ["ip", ip]),
+      30,
+      10 * 60 * 1000
+    );
+    if (!rateCheck.allowed) {
+      return buildRateLimitErrorResponse(
+        rateCheck,
+        `Too many coupon validation requests. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
+        request
+      );
+    }
+
     const body = await request.json().catch(() => null);
     const validated = validateCouponValidationInput(body);
 

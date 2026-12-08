@@ -7,20 +7,33 @@ import { adminApi } from "@/lib/api-client";
 
 function sanitizeRedirectTarget(raw?: string | null): string {
   if (!raw) return "/dashboard";
-  if (raw.startsWith("/") && !raw.startsWith("//") && raw !== "/login") {
-    return raw;
+  if (!raw.startsWith("/") || raw.startsWith("//") || raw.startsWith("/\\")) {
+    return "/dashboard";
   }
-  return "/dashboard";
+  const pathOnly = raw.split(/[?#]/)[0];
+  if (pathOnly === "/login" || pathOnly === "/admin/login") {
+    return "/dashboard";
+  }
+  return raw;
 }
 
 function AdminLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const reason = searchParams?.get("reason") ?? null;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [errorMsg, setErrorMsg] = useState("");
-  const [infoMsg, setInfoMsg] = useState("");
+  const [errorMsg, setErrorMsg] = useState(
+    reason === "unavailable"
+      ? "Session verification is temporarily unavailable. Please try signing in again."
+      : ""
+  );
+  const [infoMsg, setInfoMsg] = useState(
+    reason === "session_expired"
+      ? "Your administrator session expired or was revoked. Please sign in again."
+      : ""
+  );
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -39,7 +52,7 @@ function AdminLoginForm() {
       return;
     }
 
-    const target = sanitizeRedirectTarget(searchParams.get("redirect"));
+    const target = sanitizeRedirectTarget(searchParams?.get("redirect") ?? null);
     router.replace(target);
     router.refresh();
   };

@@ -8,11 +8,12 @@
 import { verifyOrderReceiptToken } from "../auth/tokens";
 import {
   AuthenticatedUser,
-  authenticateRequest,
+  extractAuthToken,
   extractCookieValue,
+  hasAdminAuthAttempt,
   ORDER_RECEIPT_COOKIE_NAME,
-  requireRole,
   requireServerAdminAuth,
+  requireServerCustomerAuth,
 } from "../middleware/auth";
 
 export type OrderAccessResult =
@@ -24,34 +25,49 @@ export async function authorizeOrderAccess(
   order: { id: string; customerEmail: string },
   options: { allowAdmin?: boolean } = {}
 ): Promise<OrderAccessResult> {
-  const user = authenticateRequest(request);
-
-  if (user) {
-    if (options.allowAdmin !== false && requireRole(user, ["admin", "staff"])) {
-      const adminAuth = await requireServerAdminAuth(request, "orders:read");
-      if (adminAuth.authorized) {
-        return {
-          authorized: true,
-          actor: adminAuth.user.role === "admin" ? "admin" : "staff",
-          user: {
-            userId: adminAuth.user.id,
-            email: adminAuth.user.email,
-            name: adminAuth.user.name,
-            role: adminAuth.user.role,
-          },
-        };
-      }
-
-      const denied = adminAuth as { authorized: false; status: 401 | 403 | 503; error: string };
+  if (hasAdminAuthAttempt(request)) {
+    if (options.allowAdmin === false) {
       return {
         authorized: false,
-        status: denied.status,
-        error: denied.error,
+        status: 403,
+        error: "Forbidden: Customer authentication required",
       };
     }
 
-    if (user.email.toLowerCase() === order.customerEmail.toLowerCase()) {
-      return { authorized: true, actor: "customer", user };
+    const adminAuth = await requireServerAdminAuth(request, "orders:read");
+    if (adminAuth.authorized) {
+      return {
+        authorized: true,
+        actor: adminAuth.user.role === "admin" ? "admin" : "staff",
+        user: {
+          userId: adminAuth.user.id,
+          email: adminAuth.user.email,
+          name: adminAuth.user.name,
+          role: adminAuth.user.role,
+        },
+      };
+    }
+
+    const denied = adminAuth as { authorized: false; status: 401 | 403 | 503; error: string };
+    return {
+      authorized: false,
+      status: denied.status,
+      error: denied.error,
+    };
+  }
+
+  if (extractAuthToken(request)) {
+    const customerAuth = await requireServerCustomerAuth(request);
+    if (!customerAuth.authorized) {
+      return {
+        authorized: false,
+        status: customerAuth.status,
+        error: customerAuth.error,
+      };
+    }
+
+    if (customerAuth.user.email.toLowerCase() === order.customerEmail.toLowerCase()) {
+      return { authorized: true, actor: "customer", user: customerAuth.user };
     }
 
     return {

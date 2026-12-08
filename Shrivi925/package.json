@@ -8,10 +8,21 @@
     "postinstall": "prisma generate",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --require ./scripts/ts-loader.cjs --test tests/*.test.ts",
+    "qa:guard": "node scripts/qa-prisma.mjs --check-only",
+    "qa:migrate-status": "node scripts/qa-prisma.mjs migrate status",
+    "qa:migrate-deploy": "node scripts/qa-prisma.mjs migrate deploy",
+    "qa:validate": "node scripts/qa-prisma.mjs validate",
+    "qa:seed": "node --env-file=.env.local prisma/seed.ts",
+    "qa:seed-products": "node --env-file=.env.local prisma/seed-products.ts",
+    "qa:seed-demo": "node --env-file=.env.local prisma/seed-demo.ts",
+    "qa:create-admin": "node --env-file=.env.local prisma/create-admin.ts",
+    "qa:catalogue-list": "node --env-file=.env.local prisma/import-catalogue.ts --list-demo"
   },
   "dependencies": {
     "@prisma/client": "6.4.1",
+    "fflate": "^0.8.4",
     "framer-motion": "^12.0.0",
     "lucide-react": "^0.469.0",
     "next": "^15.1.6",

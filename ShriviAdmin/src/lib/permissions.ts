@@ -5,6 +5,7 @@ export type AdminPermission =
   | "products:read"
   | "products:write"
   | "products:delete"
+  | "products:import"
   | "categories:read"
   | "categories:write"
   | "inventory:read"
@@ -15,6 +16,7 @@ export type AdminPermission =
   | "coupons:read"
   | "coupons:write"
   | "payments:read"
+  | "payments:write"
   | "shipping:read"
   | "analytics:read"
   | "settings:read"
@@ -37,10 +39,12 @@ const STAFF_PERMISSIONS: readonly AdminPermission[] = [
 const ADMIN_PERMISSIONS: readonly AdminPermission[] = [
   ...STAFF_PERMISSIONS,
   "products:delete",
+  "products:import",
   "categories:write",
   "coupons:read",
   "coupons:write",
   "payments:read",
+  "payments:write",
   "analytics:read",
   "settings:read",
   "settings:write",
@@ -63,6 +67,7 @@ export function hasPermission(
 
 const ROUTE_PERMISSION_MAP: Array<{ prefix: string; permission: AdminPermission }> = [
   { prefix: "/dashboard", permission: "dashboard:read" },
+  { prefix: "/products/bulk-import", permission: "products:import" },
   { prefix: "/products/new", permission: "products:write" },
   { prefix: "/products", permission: "products:read" },
   { prefix: "/categories", permission: "categories:read" },

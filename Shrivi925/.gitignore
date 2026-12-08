@@ -14,7 +14,13 @@
 # misc
 .DS_Store
 *.pem
+*.zip
 shrivi_screenshots.zip
+ShriviAdmin.zip
+ShriviAdmin_Screenshots.zip
+ShriviAdmin_Screenshots/
+scratch/
+stitch-design-archive/
 
 # debug
 npm-debug.log*
@@ -24,7 +30,10 @@ yarn-error.log*
 
 # env files
 .env
-.env*.local
+.env.*
+!.env.example
+*.pem
+*credentials*.json
 
 # typescript
 *.tsbuildinfo

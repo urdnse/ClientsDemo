@@ -36,10 +36,10 @@ export function ProductCard({
   };
 
   const rating = product.rating || 4.8;
-  const reviewCount = product.reviewCount || 420;
+  const reviewCount = product.reviewCount || 0;
   const originalPrice = product.originalPriceDisplay;
   const discount = product.discountPercent;
-  const couponAmount = product.couponPrice || Math.round(product.illustrativeAmount * 0.9);
+  const couponAmount = product.couponPrice;
 
   return (
     <article className="group bg-white border border-neutral-200/80 hover:border-[#430F22]/40 hover:shadow-lg transition-all duration-300 rounded-lg sm:rounded-xl overflow-hidden flex flex-col justify-between h-full">
@@ -95,14 +95,20 @@ export function ProductCard({
       {/* Product Details Block */}
       <div className="p-2.5 sm:p-3.5 flex flex-col gap-1.5 flex-1 justify-between bg-white">
         <div>
-          {/* 2. Star Rating & Review Count */}
+          {/* 2. Star Rating & Optional Review Count */}
           <div className="flex items-center gap-1.5 text-[11px] sm:text-xs text-neutral-600">
             <span className="inline-flex items-center gap-1 font-semibold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200/60">
               <Star className="w-3 h-3 fill-amber-500 text-amber-500" />
               <span>{rating}</span>
             </span>
-            <span className="text-neutral-300">|</span>
-            <span className="tabular-nums text-neutral-500">{reviewCount}</span>
+            {reviewCount > 0 ? (
+              <>
+                <span className="text-neutral-300">|</span>
+                <span className="tabular-nums text-neutral-500">{reviewCount}</span>
+              </>
+            ) : (
+              <span className="text-[10px] font-medium text-neutral-500">925 Silver</span>
+            )}
           </div>
 
           {/* 3. Product Title */}

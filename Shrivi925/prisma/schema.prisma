@@ -49,17 +49,18 @@ enum AddressType {
 }
 
 model User {
-  id            String         @id @default(cuid())
-  name          String
-  email         String         @unique
-  role          Role           @default(CUSTOMER)
-  phone         String?
-  avatar        String?
-  passwordHash  String
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
+  id               String            @id @default(cuid())
+  name             String
+  email            String            @unique
+  role             Role              @default(CUSTOMER)
+  phone            String?
+  avatar           String?
+  passwordHash     String
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
-  adminSessions AdminSession[]
+  adminSessions    AdminSession[]
+  customerSessions CustomerSession[]
 
   @@index([email])
   @@index([role])
@@ -79,6 +80,30 @@ model AdminSession {
   @@index([userId])
   @@index([expiresAt])
   @@index([userId, revokedAt])
+}
+
+model CustomerSession {
+  id        String    @id @default(cuid())
+  tokenId   String    @unique
+  userId    String
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
+}
+
+model RateLimitBucket {
+  key       String   @id
+  count     Int      @default(1)
+  resetAt   DateTime
+  updatedAt DateTime @updatedAt
+
+  @@index([resetAt])
 }
 
 model Customer {
@@ -141,9 +166,11 @@ model Product {
   categorySlug    String
   collection      String?
   badge           String?
-  price           Int           // Selling price in INR
-  originalPrice   Int           // Compare-at price in INR
-  stock           Int           @default(0)
+  price               Int           // Stored default selling price in INR
+  originalPrice       Int           // Compare-at price in INR
+  matchSilverPrice    Boolean       @default(false)
+  referenceSilverRate Decimal?      @db.Decimal(12, 2)
+  stock               Int           @default(0)
   sku             String        @unique
   image           String
   secondaryImage  String?
@@ -285,4 +312,139 @@ model PaymentTransaction {
   @@index([orderId])
   @@index([gatewayOrderId])
   @@index([gatewayPaymentId])
+}
+
+model SilverRateConfig {
+  id        String   @id @default("default")
+  rate      Decimal  @db.Decimal(12, 2)
+  purity    String   @default("925")
+  unit      String   @default("INR_PER_10G")
+  source    String   @default("Manual Admin Entry")
+  updatedBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum BulkImportStatus {
+  UPLOADED
+  VALIDATING
+  READY
+  IMPORTING
+  PARTIALLY_COMPLETED
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+enum BulkImportItemStatus {
+  PENDING
+  READY
+  INVALID
+  SKIPPED
+  UPLOADING_IMAGES
+  IMPORTED
+  FAILED
+}
+
+enum BulkImportMode {
+  CREATE_ONLY
+  CREATE_OR_UPDATE
+}
+
+model BulkImportBatch {
+  id                String           @id @default(cuid())
+  catalogueFilename String
+  imageArchiveName  String?
+  status            BulkImportStatus @default(UPLOADED)
+  importMode        BulkImportMode   @default(CREATE_ONLY)
+  totalRows         Int              @default(0)
+  validRows         Int              @default(0)
+  invalidRows       Int              @default(0)
+  skippedRows       Int              @default(0)
+  importedRows      Int              @default(0)
+  failedRows        Int              @default(0)
+  createdByUserId   String
+  createdByEmail    String
+  columnMapping     Json             @default("{}")
+  summaryJson       Json?
+  errorMessage      String?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+  startedAt         DateTime?
+  completedAt       DateTime?
+
+  items             BulkImportItem[]
+  assets            BulkImportAsset[]
+
+  @@index([status])
+  @@index([createdByUserId])
+  @@index([createdAt])
+}
+
+model BulkImportAsset {
+  id                 String          @id @default(cuid())
+  batchId            String
+  originalFilename   String
+  safeFilename       String
+  imageIndex         Int?
+  mimeType           String
+  byteSize           Int
+  width              Int?
+  height             Int?
+  sha256             String
+  localStorageKey    String
+  uploadStatus       String          @default("STAGED")
+  cloudinaryUrl      String?
+  cloudinaryPublicId String?
+  uploadAdapter      String?
+  uploadError        String?
+  isExcluded         Boolean         @default(false)
+  excludedReason     String?
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  batch              BulkImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, safeFilename])
+  @@index([batchId])
+  @@index([batchId, originalFilename])
+}
+
+model BulkImportItem {
+  id                  String               @id @default(cuid())
+  batchId             String
+  rowNumber           Int
+  sku                 String
+  name                String
+  categoryInput       String
+  categorySlug        String?
+  description         String
+  price               Int?
+  seoTitle            String?
+  seoDescription      String?
+  verificationNotes   String?
+  mainImageRef        String?
+  galleryImageRefs    String[]             @default([])
+  matchedMainAssetId  String?
+  matchedGalleryIds   String[]             @default([])
+  candidateAssetIds   String[]             @default([])
+  matchConfidence     String?
+  status              BulkImportItemStatus @default(PENDING)
+  skip                Boolean              @default(false)
+  allowUpdateExisting Boolean              @default(false)
+  validationErrors    String[]             @default([])
+  validationWarnings  String[]             @default([])
+  createdProductId    String?
+  importAction        String?
+  importError         String?
+  rawRowJson          Json?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+
+  batch               BulkImportBatch      @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  @@unique([batchId, rowNumber])
+  @@index([batchId])
+  @@index([batchId, sku])
+  @@index([batchId, status])
 }

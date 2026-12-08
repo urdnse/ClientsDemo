@@ -1,13 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { CheckCircle2, Circle } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Circle, Clock, RefreshCw } from "lucide-react";
 import { AccountShell } from "@/components/account/AccountShell";
 import { useStore } from "@/context/StoreContext";
 import { shriviApi } from "@/lib/api-client";
-import { formatInr } from "@/lib/catalog-mapper";
+import { formatInr, isPlaceholderTrackingUrl } from "@/lib/catalog-mapper";
+import {
+  clearPendingOnlineOrder,
+  executeRazorpayOrderPayment,
+  isCodPaymentMethod,
+  readPendingOnlineOrder,
+  type OnlinePaymentPhase,
+} from "@/lib/razorpay-checkout";
 import type { Order, OrderStatus } from "@/server/types/api";
 
 function buildTimeline(status: OrderStatus, createdAt: string) {
@@ -44,10 +51,32 @@ function buildTimeline(status: OrderStatus, createdAt: string) {
 export default function OrderDetailsPage() {
   const params = useParams<{ id: string }>();
   const id = typeof params?.id === "string" ? params.id : "";
-  const { user, products } = useStore();
+  const { user, products, clearCart, refreshCatalog, showToast } = useStore();
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [paymentPhase, setPaymentPhase] = useState<OnlinePaymentPhase>("idle");
+  const [paymentError, setPaymentError] = useState<string | null>(null);
+
+  const reloadOrder = useCallback(async () => {
+    if (!id) return;
+    const res = await shriviApi.orders.get(id);
+    if (res.success && res.data) {
+      setOrder(res.data);
+      setError(null);
+      if (res.data.paymentStatus === "paid") {
+        const savedPending = readPendingOnlineOrder();
+        if (savedPending?.orderId === res.data.id) {
+          clearPendingOnlineOrder();
+          clearCart();
+          void refreshCatalog();
+        }
+      }
+    } else {
+      setOrder(null);
+      setError(res.error || "Order not found");
+    }
+  }, [id, clearCart, refreshCatalog]);
 
   useEffect(() => {
     if (!user || !id) return;
@@ -111,12 +140,102 @@ export default function OrderDetailsPage() {
     year: "numeric",
   });
 
+  const isCod = isCodPaymentMethod(order.paymentMethod);
+  const needsOnlinePayment =
+    !isCod &&
+    order.orderStatus !== "cancelled" &&
+    (order.paymentStatus === "pending" || order.paymentStatus === "failed");
+
+  const handleCompletePayment = async () => {
+    if (paymentPhase !== "idle") return;
+    setPaymentError(null);
+    try {
+      const result = await executeRazorpayOrderPayment({
+        orderId: order.id,
+        customer: {
+          name: order.customer.name,
+          email: order.customer.email,
+          phone: order.customer.phone,
+        },
+        onPhaseChange: setPaymentPhase,
+      });
+
+      if (result.outcome === "paid") {
+        clearPendingOnlineOrder();
+        clearCart();
+        void refreshCatalog();
+        showToast("Payment verified! Order confirmed.");
+        await reloadOrder();
+        return;
+      }
+
+      const message =
+        result.outcome === "dismissed"
+          ? "Razorpay payment window was closed before completion."
+          : result.errorMessage;
+      setPaymentError(message);
+      await reloadOrder();
+    } finally {
+      setPaymentPhase("idle");
+    }
+  };
+
   return (
     <AccountShell
       title={`Order #${order.id}`}
       subtitle={`Placed on ${placedDate} · ${order.orderStatus.toUpperCase()}`}
     >
       <div className="flex flex-col gap-lg">
+        {needsOnlinePayment && (
+          <section className="bg-surface-container border border-amber-300 rounded-sm p-lg flex flex-col sm:flex-row sm:items-center justify-between gap-md">
+            <div className="flex items-start gap-sm">
+              {order.paymentStatus === "failed" ? (
+                <AlertTriangle className="w-5 h-5 text-error shrink-0 mt-0.5" />
+              ) : (
+                <Clock className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+              )}
+              <div>
+                <h2 className="font-title text-title-md text-on-surface font-semibold">
+                  {order.paymentStatus === "failed"
+                    ? "Online Payment Failed"
+                    : "Online Payment Pending"}
+                </h2>
+                <p className="font-body text-body-sm text-on-surface-variant">
+                  {paymentError ||
+                    "Complete your Razorpay payment to confirm and schedule dispatch for this order."}
+                </p>
+              </div>
+            </div>
+            <div className="flex flex-wrap items-center gap-sm shrink-0">
+              <button
+                type="button"
+                onClick={handleCompletePayment}
+                disabled={paymentPhase !== "idle"}
+                className="bg-primary text-on-primary hover:bg-primary-hover px-lg py-sm rounded-sm font-label text-label-sm uppercase tracking-widest disabled:opacity-60"
+              >
+                {paymentPhase === "initializing_gateway"
+                  ? "Initializing..."
+                  : paymentPhase === "modal_open"
+                  ? "Checkout Open..."
+                  : paymentPhase === "verifying_payment"
+                  ? "Verifying..."
+                  : `${
+                      order.paymentStatus === "failed" ? "Retry" : "Pay"
+                    } ${formatInr(order.totalAmount)}`}
+              </button>
+              <button
+                type="button"
+                onClick={() => reloadOrder()}
+                disabled={paymentPhase !== "idle"}
+                className="border border-outline text-on-surface hover:border-primary px-md py-sm rounded-sm font-label text-label-sm uppercase inline-flex items-center gap-xs"
+              >
+                <RefreshCw className="w-3.5 h-3.5" />
+                Refresh
+              </button>
+            </div>
+          </section>
+        )}
+
         {/* Order Timeline */}
         <section className="bg-surface-container border border-outline rounded-sm p-lg">
           <h2 className="font-headline text-headline-sm text-on-surface pb-md mb-md border-b border-outline">
@@ -142,9 +261,24 @@ export default function OrderDetailsPage() {
             ))}
           </div>
           {order.courier?.trackingNumber && (
-            <p className="font-body text-body-sm text-primary mt-md">
-              Courier: {order.courier.name} · Tracking #{order.courier.trackingNumber}
-            </p>
+            <div className="mt-md pt-md border-t border-outline flex flex-wrap items-center justify-between gap-sm">
+              <p className="font-body text-body-sm text-primary">
+                Courier: {order.courier.name} · Tracking #{order.courier.trackingNumber}
+              </p>
+              {order.courier.trackingUrl &&
+                order.courier.trackingUrl.startsWith("https://") && (
+                  <a
+                    href={order.courier.trackingUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-xs border border-primary text-primary hover:bg-primary hover:text-on-primary px-md py-xs rounded-sm font-label text-label-sm uppercase tracking-wider transition-colors"
+                  >
+                    {isPlaceholderTrackingUrl(order.courier.trackingUrl)
+                      ? "Demo Tracking Link →"
+                      : "Track Shipment →"}
+                  </a>
+                )}
+            </div>
           )}
         </section>
 
@@ -205,6 +339,11 @@ export default function OrderDetailsPage() {
             <p className="font-body text-body-sm text-primary mt-md">
               Payment: {order.paymentMethod} ({order.paymentStatus.toUpperCase()})
             </p>
+            {order.paymentId && (
+              <p className="font-body text-xs text-success mt-xs tabular-nums">
+                Payment Ref: {order.paymentId}
+              </p>
+            )}
           </section>
 
           <section className="bg-surface-container border border-outline rounded-sm p-lg">

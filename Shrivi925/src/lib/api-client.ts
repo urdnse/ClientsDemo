@@ -20,6 +20,7 @@ interface RequestOptions extends RequestInit {
 export interface ApiResponse<T> {
   success: boolean;
   status?: number;
+  code?: string;
   data?: T;
   receiptToken?: string;
   meta?: {
@@ -45,12 +46,8 @@ async function apiFetch<T>(
       ...(options.headers as Record<string, string>),
     };
 
-    const token =
-      options.token ||
-      (typeof window !== "undefined" ? localStorage.getItem("shrivi_auth_token") : null);
-
-    if (token) {
-      headers["Authorization"] = `Bearer ${token}`;
+    if (options.token) {
+      headers["Authorization"] = `Bearer ${options.token}`;
     }
 
     const res = await fetch(url, {
@@ -73,6 +70,8 @@ async function apiFetch<T>(
       return {
         success: false,
         status: res.status,
+        code: json?.code,
+        data: json?.data,
         error: json?.error || `Request failed with status ${res.status}`,
       };
     }
@@ -99,7 +98,7 @@ export const shriviApi = {
 
   auth: {
     login: (credentials: { email: string; password: string }) =>
-      apiFetch<{ user: Omit<User, "passwordHash">; token: string; expiresIn: number }>(
+      apiFetch<{ user: Omit<User, "passwordHash">; token?: string; expiresIn: number }>(
         "auth/login",
         {
           method: "POST",
@@ -107,7 +106,7 @@ export const shriviApi = {
         }
       ),
     register: (payload: { name: string; email: string; phone: string; password: string }) =>
-      apiFetch<{ user: Omit<User, "passwordHash">; token: string; expiresIn: number }>(
+      apiFetch<{ user: Omit<User, "passwordHash">; token?: string; expiresIn: number }>(
         "auth/register",
         {
           method: "POST",
@@ -120,14 +119,7 @@ export const shriviApi = {
         method: "PATCH",
         body: JSON.stringify(payload),
       }),
-    setToken: (token: string) => {
-      if (typeof window !== "undefined") {
-        localStorage.setItem("shrivi_auth_token", token);
-      }
-    },
-    getToken: () =>
-      typeof window !== "undefined" ? localStorage.getItem("shrivi_auth_token") : null,
-    clearToken: () => {
+    clearLegacyToken: () => {
       if (typeof window !== "undefined") {
         localStorage.removeItem("shrivi_auth_token");
       }
@@ -241,6 +233,8 @@ export const shriviApi = {
         razorpayOrderId: string;
         razorpayPaymentId: string;
         razorpaySignature: string;
+        amountInPaise?: number;
+        currency?: "INR";
       },
       receiptToken?: string
     ) =>

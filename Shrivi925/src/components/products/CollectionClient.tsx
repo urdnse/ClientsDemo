@@ -127,13 +127,15 @@ export function CollectionClient({
     refreshCatalog,
   } = useStore();
 
-  const urlCategory = categorySlug || searchParams.get("category") || "all";
-  const initialOccasion = searchParams.get("occasion") || "all";
-  const initialColour = searchParams.get("colour") || "all";
-  const initialPrice = searchParams.get("price") || "all";
-  const initialSort = (searchParams.get("sort") as SortOption) || "recommended";
+  const urlCategory = categorySlug || searchParams?.get("category") || "all";
+  const initialCollection = searchParams?.get("collection") || "all";
+  const initialOccasion = searchParams?.get("occasion") || "all";
+  const initialColour = searchParams?.get("colour") || "all";
+  const initialPrice = searchParams?.get("price") || "all";
+  const initialSort = (searchParams?.get("sort") as SortOption) || "recommended";
 
   const [selectedCategory, setSelectedCategory] = useState<string>(urlCategory);
+  const [selectedCollection, setSelectedCollection] = useState<string>(initialCollection);
   const [selectedType, setSelectedType] = useState<string>("all");
   const [selectedOccasion, setSelectedOccasion] = useState<string>(initialOccasion);
   const [selectedColour, setSelectedColour] = useState<string>(initialColour);
@@ -143,7 +145,19 @@ export function CollectionClient({
 
   useEffect(() => {
     setSelectedCategory(urlCategory);
-  }, [urlCategory]);
+    setSelectedCollection(initialCollection);
+    setSelectedOccasion(initialOccasion);
+    setSelectedColour(initialColour);
+    setSelectedPrice(initialPrice);
+    setSortBy(initialSort);
+  }, [
+    urlCategory,
+    initialCollection,
+    initialOccasion,
+    initialColour,
+    initialPrice,
+    initialSort,
+  ]);
 
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
@@ -162,6 +176,13 @@ export function CollectionClient({
 
   const currentCategoryObj = categories.find((c) => c.slug === selectedCategory);
 
+  const COLLECTION_LABELS: Record<string, string> = {
+    "everyday-elegance": "Everyday Elegance",
+    "timeless-classics": "Timeless Classics",
+    "statement-silver": "Statement Silver",
+    "modern-essentials": "Modern Essentials",
+  };
+
   // Dynamic Header Title & Breadcrumb Details
   let categoryTitle = customTitle || "All 925 Silver Jewellery";
   let breadcrumbCategory = "Jewellery";
@@ -170,6 +191,13 @@ export function CollectionClient({
   let categorySubtitle =
     customDescription ||
     "Authentic 925 Sterling Silver · BIS Hallmark Certified · Free Insured Shipping";
+
+  if (selectedCollection !== "all" && !categorySlug && !weddingOccasion) {
+    categoryTitle =
+      COLLECTION_LABELS[selectedCollection] ||
+      selectedCollection.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+    breadcrumbSubCategory = categoryTitle;
+  }
 
   if (weddingOccasion) {
     breadcrumbCategory = "Wedding Edit";
@@ -217,6 +245,7 @@ export function CollectionClient({
   // Active filter count calculation
   const activeFiltersCount = [
     selectedCategory !== "all" && !categorySlug && !weddingOccasion ? 1 : 0,
+    selectedCollection !== "all" ? 1 : 0,
     selectedType !== "all" ? 1 : 0,
     selectedOccasion !== "all" ? 1 : 0,
     selectedColour !== "all" ? 1 : 0,
@@ -226,6 +255,7 @@ export function CollectionClient({
 
   const resetAllFilters = () => {
     if (!categorySlug && !weddingOccasion) setSelectedCategory("all");
+    setSelectedCollection("all");
     setSelectedType("all");
     setSelectedOccasion("all");
     setSelectedColour("all");
@@ -326,6 +356,11 @@ export function CollectionClient({
       list = list.filter((p) => p.category === selectedCategory);
     }
 
+    // Filter by Curated Collection (?collection=...)
+    if (selectedCollection !== "all") {
+      list = list.filter((p) => p.collection === selectedCollection);
+    }
+
     // Filter by Specific Type / Motif (e.g. Solitaire, Adjustable, Bands, Floral, Couple)
     if (selectedType !== "all") {
       if (selectedType === "solitaire") {
@@ -367,11 +402,13 @@ export function CollectionClient({
 
     // Filter by Finish & Tone
     if (selectedColour !== "all") {
+      const normalizedColour =
+        selectedColour.toLowerCase() === "minimal" ? "Silver" : selectedColour;
       list = list.filter(
         (p) =>
-          p.colourTags?.includes(selectedColour) ||
+          p.colourTags?.includes(normalizedColour) ||
           p.finishOptions.some((f) =>
-            f.toLowerCase().includes(selectedColour.toLowerCase())
+            f.toLowerCase().includes(normalizedColour.toLowerCase())
           )
       );
     }
@@ -408,7 +445,7 @@ export function CollectionClient({
       list = list.filter(
         (p) => p.illustrativeAmount >= 2000 && p.illustrativeAmount <= 2999
       );
-    } else if (selectedPrice === "3000-above") {
+    } else if (selectedPrice === "3000-above" || selectedPrice === "premium") {
       list = list.filter((p) => p.illustrativeAmount >= 3000);
     }
 
@@ -431,6 +468,7 @@ export function CollectionClient({
     weddingOccasion,
     categorySlug,
     selectedCategory,
+    selectedCollection,
     selectedType,
     selectedColour,
     selectedOccasion,
@@ -711,6 +749,7 @@ export function CollectionClient({
                       { id: "Silver", label: "925 Sterling Silver" },
                       { id: "Rose Gold", label: "18K Rose Gold Plated" },
                       { id: "Gold Plated", label: "18K Gold Plated" },
+                      { id: "Oxidised", label: "Oxidised Silver" },
                     ].map((m) => (
                       <label
                         key={m.id}

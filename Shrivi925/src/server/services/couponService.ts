@@ -9,6 +9,50 @@ export class CouponService {
     return serverDb.getAllCoupons(includeInactive);
   }
 
+  public static async listCouponsPaginated(filter?: {
+    search?: string;
+    status?: "active" | "inactive" | "all";
+    page?: number;
+    limit?: number;
+  }) {
+    return serverDb.listCouponsPaginated(filter);
+  }
+
+  public static async getCoupon(idOrCode: string) {
+    return serverDb.getCouponByIdOrCode(idOrCode);
+  }
+
+  public static async createCoupon(input: {
+    code: string;
+    discountType: "flat" | "percentage";
+    discountValue: number;
+    minOrderValue: number;
+    maxDiscount?: number;
+    isActive: boolean;
+    validUntil: string;
+  }) {
+    return serverDb.createCoupon(input);
+  }
+
+  public static async updateCoupon(
+    idOrCode: string,
+    updates: {
+      code?: string;
+      discountType?: "flat" | "percentage";
+      discountValue?: number;
+      minOrderValue?: number;
+      maxDiscount?: number | null;
+      isActive?: boolean;
+      validUntil?: string;
+    }
+  ) {
+    return serverDb.updateCoupon(idOrCode, updates);
+  }
+
+  public static async deleteOrDeactivateCoupon(idOrCode: string) {
+    return serverDb.deleteOrDeactivateCoupon(idOrCode);
+  }
+
   public static async validateCoupon(code: string, subtotal: number) {
     if (!code) {
       return { valid: false, message: "Coupon code is required" };

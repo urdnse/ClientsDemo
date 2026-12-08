@@ -56,7 +56,7 @@ export const FOOTER_COLUMNS = {
     { label: "FAQs", href: "/faq" },
     { label: "Shipping Information", href: "/shipping" },
     { label: "Returns & Exchanges", href: "/returns" },
-    { label: "Order Tracking", href: "/account/orders" },
+    { label: "Order Tracking", href: "/track-order" },
   ],
   about: [
     { label: "Our Story", href: "/about" },
