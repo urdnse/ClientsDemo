@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
+import nextConfig from "../next.config";
 import { prisma } from "../src/server/db/prisma";
 import { validateShippingAddress } from "../src/lib/shipping-address";
 import { cleanupExpiredRateLimitBuckets } from "../src/server/security/rateLimiter";
@@ -683,5 +684,14 @@ describe("SHRIVI Smart Address Detection: Policy Compliance, Privacy & Reliabili
 
     assert.ok(manualOrder.order, "Manual checkout must succeed even if geocoding services are down");
     assert.equal(manualOrder.order.shippingAddress?.pincode, "400001");
+  });
+
+  it("sets Permissions-Policy geolocation=(self) in next.config.ts so first-party GPS prompts are never blocked globally", async () => {
+    const headerRules = (await nextConfig.headers?.()) || [];
+    const rootRule = headerRules.find((r) => r.source === "/(.*)");
+    assert.ok(rootRule, "Expected root header rule in next.config.ts");
+    const permissionsPolicy = rootRule.headers.find((h) => h.key === "Permissions-Policy")?.value || "";
+    assert.match(permissionsPolicy, /geolocation=\(self\)/);
+    assert.equal(permissionsPolicy.includes("geolocation=()"), false);
   });
 });
