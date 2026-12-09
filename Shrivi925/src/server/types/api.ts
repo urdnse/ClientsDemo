@@ -26,12 +26,34 @@ export interface AuthSession {
 export type ProductStatus = "active" | "draft" | "archived";
 
 export interface ProductSpecifications {
-  metal: string;
+  metal?: string;
+  purity?: string;
+  plating?: string;
+  weight?: string;
+  stone?: string;
+  hallmark?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  verificationNotes?: string;
+}
+
+export interface DynamicSilverPricePreview {
+  sellingPrice: number;
+  defaultPrice: number;
+  dynamicPriceApplied: boolean;
+  matchSilverPrice: boolean;
+  currentSilverRate: number | null;
+  referenceSilverRate: number | null;
+  adjustmentPercent: number;
+  explanation: string;
+}
+export interface SilverRateConfigInfo {
+  rate: number;
   purity: string;
-  plating: string;
-  weight: string;
-  stone: string;
-  hallmark: string;
+  unit: string;
+  source: string;
+  updatedBy?: string;
+  updatedAt: string;
 }
 
 export interface Product {
@@ -42,7 +64,11 @@ export interface Product {
   collection?: string;
   badge?: string;
   price: number;
+  defaultPrice?: number;
   originalPrice: number;
+  matchSilverPrice?: boolean;
+  referenceSilverRate?: number | null;
+  dynamicPriceApplied?: boolean;
   stock: number;
   sku: string;
   image: string;
@@ -145,6 +171,12 @@ export interface Order {
     trackingNumber: string;
     trackingUrl?: string;
   };
+  codAudit?: {
+    transactionId: string;
+    confirmedAt: string;
+    confirmedByEmail?: string;
+    confirmedByRole?: string;
+  };
   notes?: string;
   createdAt: string;
   updatedAt: string;
@@ -166,11 +198,21 @@ export interface Customer {
     state: string;
     pincode: string;
   }>;
+  latestOrderAddress?: {
+    orderId: string;
+    orderCreatedAt: string;
+    street: string;
+    city: string;
+    state: string;
+    pincode: string;
+    country: string;
+  } | null;
   status: "active" | "inactive";
   createdAt: string;
 }
 
 export interface Coupon {
+  id?: string;
   code: string;
   discountType: "flat" | "percentage";
   discountValue: number;
@@ -178,6 +220,8 @@ export interface Coupon {
   maxDiscount?: number;
   isActive: boolean;
   validUntil: string;
+  usedCount?: number;
+  createdAt?: string;
 }
 
 export interface PaymentIntent {
@@ -202,4 +246,120 @@ export interface ApiResponse<T = unknown> {
     timestamp?: string;
     version?: string;
   };
+}
+
+export type BulkImportBatchStatus =
+  | "UPLOADED"
+  | "VALIDATING"
+  | "READY"
+  | "IMPORTING"
+  | "PARTIALLY_COMPLETED"
+  | "COMPLETED"
+  | "FAILED"
+  | "CANCELLED";
+
+export type BulkImportItemStatus =
+  | "PENDING"
+  | "READY"
+  | "INVALID"
+  | "SKIPPED"
+  | "UPLOADING_IMAGES"
+  | "IMPORTED"
+  | "FAILED";
+
+export type BulkImportMode = "CREATE_ONLY" | "CREATE_OR_UPDATE";
+
+export interface BulkImportColumnMapping {
+  sku?: string;
+  name?: string;
+  category?: string;
+  description?: string;
+  price?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  mainImageNumber?: string;
+  galleryImageNumbers?: string;
+  imageFiles?: string;
+  verificationNotes?: string;
+}
+
+export interface BulkImportAssetDto {
+  id: string;
+  batchId: string;
+  originalFilename: string;
+  safeFilename: string;
+  imageIndex: number | null;
+  mimeType: string;
+  byteSize: number;
+  width: number | null;
+  height: number | null;
+  sha256: string;
+  uploadStatus: string;
+  cloudinaryUrl: string | null;
+  cloudinaryPublicId: string | null;
+  uploadAdapter: string | null;
+  uploadError: string | null;
+  isExcluded: boolean;
+  excludedReason: string | null;
+  previewUrl: string;
+  createdAt: string;
+}
+
+export interface BulkImportItemDto {
+  id: string;
+  batchId: string;
+  rowNumber: number;
+  sku: string;
+  name: string;
+  categoryInput: string;
+  categorySlug: string | null;
+  description: string;
+  price: number | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  verificationNotes: string | null;
+  mainImageRef: string | null;
+  galleryImageRefs: string[];
+  matchedMainAssetId: string | null;
+  matchedGalleryIds: string[];
+  candidateAssetIds: string[];
+  matchConfidence: string | null;
+  status: BulkImportItemStatus;
+  skip: boolean;
+  allowUpdateExisting: boolean;
+  validationErrors: string[];
+  validationWarnings: string[];
+  createdProductId: string | null;
+  importAction: string | null;
+  importError: string | null;
+  existingProductId?: string | null;
+  existingProductName?: string | null;
+}
+
+export interface BulkImportBatchSummary {
+  id: string;
+  catalogueFilename: string;
+  imageArchiveName: string | null;
+  status: BulkImportBatchStatus;
+  importMode: BulkImportMode;
+  totalRows: number;
+  validRows: number;
+  invalidRows: number;
+  skippedRows: number;
+  importedRows: number;
+  failedRows: number;
+  createdByUserId: string;
+  createdByEmail: string;
+  columnMapping: BulkImportColumnMapping;
+  detectedHeaders: string[];
+  createdCountEstimate: number;
+  updatedCountEstimate: number;
+  uniqueSkuCount: number;
+  imagesReadyCount: number;
+  cloudinaryConfigured: boolean;
+  errorMessage: string | null;
+  createdAt: string;
+  updatedAt: string;
+  startedAt: string | null;
+  completedAt: string | null;
 }

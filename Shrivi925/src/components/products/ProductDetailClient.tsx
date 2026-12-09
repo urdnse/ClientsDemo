@@ -147,6 +147,17 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const [selectedSize, setSelectedSize] = useState(
     liveProduct.sizeOptions?.[0] || "Free Size / Adjustable"
   );
+
+  useEffect(() => {
+    const finishes = liveProduct.finishOptions || ["925 Sterling Silver"];
+    if (!finishes.includes(selectedFinish)) {
+      setSelectedFinish(finishes[0] || "925 Sterling Silver");
+    }
+    const sizes = liveProduct.sizeOptions || [];
+    if (sizes.length > 0 && !sizes.includes(selectedSize)) {
+      setSelectedSize(sizes[0]);
+    }
+  }, [liveProduct, selectedFinish, selectedSize]);
   const [quantity, setQuantity] = useState(1);
   const [openAccordions, setOpenAccordions] = useState<Record<string, boolean>>({
     details: true,
@@ -215,23 +226,23 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const reviewCount = liveProduct.reviewCount || 0;
   const originalPrice = liveProduct.originalPriceDisplay;
   const discount = liveProduct.discountPercent;
-  const couponPrice =
-    liveProduct.couponPrice || Math.round(liveProduct.illustrativeAmount * 0.9);
+  const couponPrice = liveProduct.couponPrice;
 
   const specs = liveProduct.specifications;
   const specificationAccordions = [
     STATIC_ACCORDIONS[0],
     {
       id: "specifications",
-      title: "Specifications & Dimensions",
+      title: "Specifications & Craft Details",
       content: [
-        `• Metal: ${specs?.metal || "925 Sterling Silver"}`,
-        `• Purity: ${specs?.purity || "92.5% Pure Silver"}`,
-        `• Plating: ${specs?.plating || "Rhodium Anti-Tarnish Coating"}`,
-        `• Weight: ${specs?.weight || "3.5 grams (approx)"}`,
-        `• Stone: ${specs?.stone || "AAA+ Cubic Zirconia"}`,
-        `• Stamp: ${specs?.hallmark || "BIS Hallmarked"}`,
+        specs?.metal ? `• Metal: ${specs.metal}` : null,
+        specs?.purity ? `• Purity: ${specs.purity}` : null,
+        specs?.plating ? `• Plating: ${specs.plating}` : null,
+        specs?.stone ? `• Stone: ${specs.stone}` : null,
         liveProduct.sku ? `• SKU: ${liveProduct.sku}` : null,
+        !specs?.metal && !specs?.purity && !specs?.plating && !specs?.stone
+          ? "• Craft specifications are being updated by SHRIVI Studio."
+          : null,
       ]
         .filter(Boolean)
         .join("\n"),
@@ -406,9 +417,15 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <Star className="w-3.5 h-3.5 fill-emerald-600 text-emerald-600" />
                   <span>{rating}</span>
                 </div>
-                <span className="text-xs text-neutral-500 font-medium">
-                  {reviewCount} Verified Buyer Reviews
-                </span>
+                {reviewCount > 0 ? (
+                  <span className="text-xs text-neutral-500 font-medium">
+                    {reviewCount} Customer Ratings
+                  </span>
+                ) : (
+                  <span className="text-xs text-neutral-500 font-medium">
+                    BIS 925 Hallmarked
+                  </span>
+                )}
                 <span className="text-xs text-neutral-300">|</span>
                 {isOutOfStock ? (
                   <span className="text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded">
@@ -456,13 +473,19 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                   <Sparkles className="w-4 h-4 text-[#C6A66B]" />
                 </div>
                 <div>
-                  <p className="text-xs font-semibold text-[#292522]">
-                    Get it for{" "}
-                    <strong className="text-[#430F22] font-bold">
-                      ₹{couponPrice.toLocaleString("en-IN")}
-                    </strong>{" "}
-                    with coupon
-                  </p>
+                  {couponPrice !== undefined ? (
+                    <p className="text-xs font-semibold text-[#292522]">
+                      Get it for{" "}
+                      <strong className="text-[#430F22] font-bold">
+                        ₹{couponPrice.toLocaleString("en-IN")}
+                      </strong>{" "}
+                      with coupon
+                    </p>
+                  ) : (
+                    <p className="text-xs font-semibold text-[#292522]">
+                      Save <strong className="text-[#430F22] font-bold">₹200</strong> on orders of ₹1,499+
+                    </p>
+                  )}
                   <p className="text-[11px] text-neutral-500">
                     Use code <span className="font-mono font-bold text-[#430F22]">SHRIVI200</span>
                   </p>
@@ -633,15 +656,15 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
                 <div className="mt-2 text-xs text-emerald-800 space-y-0.5">
                   <p className="font-semibold flex items-center gap-1">
                     <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    Delivery available to {pincode} by Tuesday, 2 Dec
+                    PIN code {pincode} recorded for delivery
                   </p>
                   <p className="text-[11px] text-neutral-500 pl-4.5">
-                    Cash on Delivery (COD) available · Free insured shipping
+                    Complimentary insured shipping &amp; COD availability are confirmed at checkout.
                   </p>
                 </div>
               ) : (
                 <p className="text-[11px] text-neutral-500 mt-1.5">
-                  Enter your pin code to view guaranteed express delivery dates.
+                  Enter a valid 6-digit Indian PIN code for insured delivery confirmation.
                 </p>
               )}
             </div>

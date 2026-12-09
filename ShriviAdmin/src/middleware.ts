@@ -1,55 +1,149 @@
 import { NextRequest, NextResponse } from "next/server";
+import { resolveExternalRedirectUrl } from "@/lib/request-origin";
 
 const ADMIN_SESSION_COOKIE = "shrivi_admin_session";
 
-function decodeJwtPayload(token: string): { exp?: number; role?: string } | null {
+export interface EdgeAdminTokenPayload {
+  typ?: string;
+  sub?: string;
+  jti?: string;
+  exp?: number;
+  role?: string;
+}
+
+export function normalizeAdminPathname(pathname: string): string {
+  if (pathname === "/admin" || pathname === "/admin/") return "/";
+  if (pathname.startsWith("/admin/")) return pathname.slice(6);
+  return pathname;
+}
+
+function decodeBase64UrlToUint8Array(base64Url: string): Uint8Array {
+  const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
+export function decodeJwtPayload(token: string): EdgeAdminTokenPayload | null {
   try {
     const parts = token.split(".");
     if (parts.length !== 3) return null;
     const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
     const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
     const json = atob(padded);
-    return JSON.parse(json) as { exp?: number; role?: string };
+    return JSON.parse(json) as EdgeAdminTokenPayload;
   } catch {
     return null;
   }
 }
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+async function verifyJwtHmacSignature(token: string, secret: string): Promise<boolean> {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3) return false;
 
-  if (
-    pathname === "/login" ||
-    pathname.startsWith("/api/admin/auth") ||
-    pathname.startsWith("/_next") ||
-    pathname.startsWith("/images") ||
-    pathname === "/favicon.ico"
-  ) {
-    return NextResponse.next();
+    const encoder = new TextEncoder();
+    const key = await crypto.subtle.importKey(
+      "raw",
+      encoder.encode(secret),
+      { name: "HMAC", hash: "SHA-256" },
+      false,
+      ["verify"]
+    );
+    const signatureBytes = decodeBase64UrlToUint8Array(parts[2]);
+    const signingInput = encoder.encode(`${parts[0]}.${parts[1]}`);
+    const signatureBuffer = new ArrayBuffer(signatureBytes.byteLength);
+    new Uint8Array(signatureBuffer).set(signatureBytes);
+    return await crypto.subtle.verify("HMAC", key, signatureBuffer, signingInput);
+  } catch {
+    return false;
   }
+}
 
-  const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
-  if (!token) {
-    const loginUrl = new URL("/login", request.url);
-    if (pathname !== "/") {
-      loginUrl.searchParams.set("redirect", pathname);
-    }
-    return NextResponse.redirect(loginUrl);
-  }
-
+export async function verifyEdgeAdminToken(
+  token: string,
+  jwtSecret = process.env.JWT_SECRET
+): Promise<{ valid: boolean; payload: EdgeAdminTokenPayload | null }> {
   const payload = decodeJwtPayload(token);
   const now = Math.floor(Date.now() / 1000);
   if (
     !payload ||
+    payload.typ === "customer_access" ||
+    payload.typ === "order_receipt" ||
+    !payload.sub ||
+    typeof payload.jti !== "string" ||
+    !payload.jti.trim() ||
     typeof payload.exp !== "number" ||
     payload.exp <= now ||
     (payload.role !== "admin" && payload.role !== "staff")
   ) {
-    const loginUrl = new URL("/login", request.url);
-    if (pathname !== "/") {
-      loginUrl.searchParams.set("redirect", pathname);
+    return { valid: false, payload: null };
+  }
+
+  // Verify cryptographic HMAC signature on the Edge whenever JWT_SECRET is present
+  if (jwtSecret && jwtSecret.trim() !== "") {
+    const sigOk = await verifyJwtHmacSignature(token, jwtSecret);
+    if (!sigOk) {
+      return { valid: false, payload: null };
     }
-    const res = NextResponse.redirect(loginUrl);
+  }
+
+  return { valid: true, payload };
+}
+
+function buildRelativeLoginRedirect(loginPath: string, originalPathname: string, normalizedPath: string): string {
+  if (normalizedPath === "/") {
+    return loginPath;
+  }
+  const params = new URLSearchParams({ redirect: originalPathname });
+  return `${loginPath}?${params.toString()}`;
+}
+
+export async function middleware(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  const normalizedPath = normalizeAdminPathname(pathname);
+  const isAdminPrefixed = pathname === "/admin" || pathname.startsWith("/admin/");
+  const isBffApiRoute = normalizedPath.startsWith("/api/admin/");
+
+  if (
+    normalizedPath === "/login" ||
+    normalizedPath.startsWith("/api/admin/auth") ||
+    normalizedPath.startsWith("/_next") ||
+    normalizedPath.startsWith("/images") ||
+    normalizedPath === "/favicon.ico"
+  ) {
+    return NextResponse.next();
+  }
+
+  const loginPath = isAdminPrefixed ? "/admin/login" : "/login";
+  const token = request.cookies.get(ADMIN_SESSION_COOKIE)?.value;
+  if (!token) {
+    if (isBffApiRoute) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized: No active admin session." },
+        { status: 401 }
+      );
+    }
+    const location = buildRelativeLoginRedirect(loginPath, pathname, normalizedPath);
+    return NextResponse.redirect(resolveExternalRedirectUrl(request, location), 307);
+  }
+
+  const verified = await verifyEdgeAdminToken(token);
+  if (!verified.valid) {
+    if (isBffApiRoute) {
+      const res = NextResponse.json(
+        { success: false, error: "Unauthorized: Invalid or expired admin session." },
+        { status: 401 }
+      );
+      res.cookies.delete(ADMIN_SESSION_COOKIE);
+      return res;
+    }
+    const location = buildRelativeLoginRedirect(loginPath, pathname, normalizedPath);
+    const res = NextResponse.redirect(resolveExternalRedirectUrl(request, location), 307);
     res.cookies.delete(ADMIN_SESSION_COOKIE);
     return res;
   }

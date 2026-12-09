@@ -1,52 +1,116 @@
 "use client";
 
-import React, { useState } from "react";
-import Image from "next/image";
-import { MOCK_INVENTORY, InventoryItem } from "@/data/mockAdminData";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+  adminApi,
+  type AdminInventoryItem,
+  type AdminInventorySummary,
+} from "@/lib/api-client";
+import { useAdminAuth } from "@/lib/admin-auth-context";
+import { downloadCsvFile } from "@/lib/csv-export";
+import { formatAdminDate } from "@/lib/admin-formatters";
+
+const INVENTORY_STATUS_LABELS: Record<AdminInventoryItem["status"], string> = {
+  in_stock: "In Stock",
+  low_stock: "Low Stock",
+  out_of_stock: "Out of Stock",
+};
 
 export default function InventoryPage() {
-  const [items, setItems] = useState<InventoryItem[]>(MOCK_INVENTORY);
-  const [selectedItem, setSelectedItem] = useState<InventoryItem | null>(null);
-  const [adjustAmount, setAdjustAmount] = useState<number>(10);
+  const { can } = useAdminAuth();
+  const [summary, setSummary] = useState<AdminInventorySummary | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+
+  const [selectedItem, setSelectedItem] = useState<AdminInventoryItem | null>(null);
+  const [newStockInput, setNewStockInput] = useState<string>("0");
+  const [reason, setReason] = useState<string>("Manual stock adjustment");
+  const [submitting, setSubmitting] = useState(false);
   const [search, setSearch] = useState("");
 
-  const handleAdjustStock = () => {
-    if (!selectedItem) return;
-    const newStock = Math.max(0, selectedItem.availableStock + adjustAmount);
-    const newStatus: "In Stock" | "Low Stock" | "Out of Stock" =
-      newStock === 0 ? "Out of Stock" : newStock <= selectedItem.minReorderLevel ? "Low Stock" : "In Stock";
+  const loadInventory = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    const res = await adminApi.inventory.getSummary();
+    if (!res.success || !res.data) {
+      setError(res.error || "Unable to load inventory summary.");
+      setLoading(false);
+      return;
+    }
+    setSummary(res.data);
+    setLoading(false);
+  }, []);
 
-    setItems(
-      items.map((i) =>
-        i.id === selectedItem.id
-          ? {
-              ...i,
-              availableStock: newStock,
-              status: newStatus,
-              lastUpdated: "Today",
-            }
-          : i
-      )
+  useEffect(() => {
+    void loadInventory();
+  }, [loadInventory]);
+
+  const items = useMemo(() => summary?.items || [], [summary]);
+
+  const filteredItems = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    if (!q) return items;
+    return items.filter(
+      (item) =>
+        item.productName.toLowerCase().includes(q) ||
+        item.sku.toLowerCase().includes(q) ||
+        item.category.toLowerCase().includes(q)
     );
-    alert(`Adjusted stock for "${selectedItem.title}" by ${adjustAmount > 0 ? "+" : ""}${adjustAmount} units.`);
+  }, [items, search]);
+
+  const handleAdjustStock = async () => {
+    if (!selectedItem) return;
+    const parsedStock = Number(newStockInput);
+    if (!Number.isInteger(parsedStock) || parsedStock < 0) {
+      setError("New stock quantity must be a non-negative integer.");
+      return;
+    }
+
+    setSubmitting(true);
+    setError(null);
+    setNotice(null);
+
+    const res = await adminApi.inventory.adjustStock(
+      selectedItem.productId,
+      parsedStock,
+      reason.trim() || "Manual stock adjustment"
+    );
+    setSubmitting(false);
+
+    if (!res.success) {
+      setError(res.error || "Failed to adjust stock.");
+      return;
+    }
+
+    setNotice(
+      `Updated "${selectedItem.productName}" stock to ${parsedStock} units.`
+    );
     setSelectedItem(null);
+    await loadInventory();
   };
 
-  const filteredItems = items.filter(
-    (item) =>
-      item.title.toLowerCase().includes(search.toLowerCase()) ||
-      item.sku.toLowerCase().includes(search.toLowerCase()) ||
-      item.category.toLowerCase().includes(search.toLowerCase())
-  );
+  const handleExportCsv = () => {
+    downloadCsvFile(
+      "shrivi-inventory.csv",
+      ["Product ID", "Product Name", "SKU", "Category", "Current Stock", "Status", "Last Updated"],
+      filteredItems.map((i) => [
+        i.productId,
+        i.productName,
+        i.sku,
+        i.category,
+        i.currentStock,
+        INVENTORY_STATUS_LABELS[i.status],
+        i.lastAdjustedAt,
+      ])
+    );
+  };
 
-  const totalStock = items.reduce((acc, curr) => acc + curr.availableStock, 0);
-  const inStockCount = items.filter((i) => i.status === "In Stock").length;
-  const lowStockCount = items.filter((i) => i.status === "Low Stock").length;
-  const outOfStockCount = items.filter((i) => i.status === "Out of Stock").length;
+  const stats = summary?.stats;
 
   return (
     <div className="relative w-full px-4 sm:px-6 lg:px-space-xl py-space-lg flex flex-col gap-space-lg overflow-hidden">
-      {/* Background Ambience */}
       <div className="absolute -top-32 left-1/4 w-[500px] h-[500px] rounded-full bg-secondary-container/20 blur-[130px] pointer-events-none"></div>
 
       {/* Header Section */}
@@ -63,27 +127,54 @@ export default function InventoryPage() {
             Inventory
           </h1>
           <p className="font-body-md text-body-md text-on-surface-variant">
-            Track available product quantities, monitor reorder levels, and manage stock adjustments.
+            Monitor live product stock quantities and record audited stock adjustments.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <button
-            onClick={() => alert("Demo Mode: Exported CSV inventory report.")}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold shadow-sm border border-surface-container-high transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px] text-primary">download</span>
-            <span>Export Stock List</span>
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          disabled={loading || filteredItems.length === 0}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high disabled:opacity-50 text-on-surface text-xs font-semibold shadow-sm border border-surface-container-high transition-colors shrink-0"
+        >
+          <span className="material-symbols-outlined text-[18px] text-primary">download</span>
+          <span>Export Stock CSV</span>
+        </button>
+      </div>
+
+      {notice && (
+        <div className="rounded-xl p-3.5 bg-emerald-950/40 border border-emerald-500/40 text-emerald-300 text-xs flex items-center justify-between gap-3">
+          <span>{notice}</span>
+          <button type="button" onClick={() => setNotice(null)} className="font-semibold">
+            Dismiss
           </button>
         </div>
-      </div>
+      )}
+
+      {error && (
+        <div
+          role="alert"
+          className="rounded-xl p-3.5 bg-error-container/30 border border-error/50 text-error text-xs flex items-center justify-between gap-3"
+        >
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => void loadInventory()}
+            className="px-3 py-1 rounded bg-surface-container text-on-surface font-semibold"
+          >
+            Retry
+          </button>
+        </div>
+      )}
 
       {/* 4 PRIMARY METRIC CARDS */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-gutter">
         <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
           <span className="text-xs text-on-surface-variant uppercase font-semibold">Total Stock</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-headline-lg text-headline-lg text-on-surface font-bold">{totalStock}</span>
+            <span className="font-headline-lg text-headline-lg text-on-surface font-bold">
+              {loading ? "—" : stats?.totalUnits ?? 0}
+            </span>
             <span className="text-xs text-outline">Units</span>
           </div>
         </div>
@@ -91,7 +182,9 @@ export default function InventoryPage() {
         <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
           <span className="text-xs text-emerald-400 uppercase font-semibold">In Stock</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-headline-lg text-headline-lg text-emerald-400 font-bold">{inStockCount}</span>
+            <span className="font-headline-lg text-headline-lg text-emerald-400 font-bold">
+              {loading ? "—" : stats?.inStockCount ?? 0}
+            </span>
             <span className="text-xs text-outline">Products</span>
           </div>
         </div>
@@ -99,7 +192,9 @@ export default function InventoryPage() {
         <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
           <span className="text-xs text-amber-400 uppercase font-semibold">Low Stock</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-headline-lg text-headline-lg text-amber-400 font-bold">{lowStockCount}</span>
+            <span className="font-headline-lg text-headline-lg text-amber-400 font-bold">
+              {loading ? "—" : stats?.lowStockCount ?? 0}
+            </span>
             <span className="text-xs text-outline">Products</span>
           </div>
         </div>
@@ -107,7 +202,9 @@ export default function InventoryPage() {
         <div className="p-space-md rounded-xl bg-surface-container-low/90 backdrop-blur-md shadow-md border border-surface-container-high/60">
           <span className="text-xs text-rose-400 uppercase font-semibold">Out of Stock</span>
           <div className="mt-1 flex items-baseline gap-2">
-            <span className="font-headline-lg text-headline-lg text-rose-400 font-bold">{outOfStockCount}</span>
+            <span className="font-headline-lg text-headline-lg text-rose-400 font-bold">
+              {loading ? "—" : stats?.outOfStockCount ?? 0}
+            </span>
             <span className="text-xs text-outline">Products</span>
           </div>
         </div>
@@ -115,7 +212,6 @@ export default function InventoryPage() {
 
       {/* Search & Inventory Table */}
       <div className="rounded-xl bg-surface-container-low/80 backdrop-blur-xl shadow-lg border border-surface-container-high/60 overflow-hidden flex flex-col">
-        {/* Search Bar */}
         <div className="p-space-md border-b border-surface-container-high/60 flex items-center justify-between">
           <div className="relative flex-1 max-w-md">
             <span className="material-symbols-outlined absolute left-3 top-2.5 text-[18px] text-outline">
@@ -131,7 +227,6 @@ export default function InventoryPage() {
           </div>
         </div>
 
-        {/* Responsive Table Wrapper */}
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse min-w-[760px]">
             <thead>
@@ -146,72 +241,82 @@ export default function InventoryPage() {
               </tr>
             </thead>
             <tbody className="divide-y divide-surface-container-high/40">
-              {filteredItems.map((item) => (
-                <tr key={item.id} className="hover:bg-surface-container/60 transition-colors">
-                  <td className="py-space-md px-space-md">
-                    <div className="flex items-center gap-space-md">
-                      <div className="relative w-11 h-11 rounded-lg overflow-hidden bg-surface-container-high shrink-0 border border-primary/20">
-                        <Image
-                          src={item.image}
-                          alt={item.title}
-                          fill
-                          className="object-cover"
-                          sizes="44px"
-                        />
-                      </div>
-                      <span className="font-title-md text-body-md text-on-surface font-semibold truncate max-w-[220px]">
-                        {item.title}
-                      </span>
-                    </div>
-                  </td>
-                  <td className="py-space-md px-space-md font-tabular-data text-xs text-primary font-semibold">
-                    {item.sku}
-                  </td>
-                  <td className="py-space-md px-space-md text-xs text-on-surface-variant font-medium">
-                    {item.category}
-                  </td>
-                  <td className="py-space-md px-space-md text-center">
-                    <span
-                      className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-tabular-data font-bold ${
-                        item.availableStock === 0
-                          ? "bg-rose-950/80 text-rose-400"
-                          : item.availableStock <= item.minReorderLevel
-                          ? "bg-amber-950/80 text-amber-300"
-                          : "bg-surface-container text-on-surface"
-                      }`}
-                    >
-                      {item.availableStock} units
-                    </span>
-                  </td>
-                  <td className="py-space-md px-space-md">
-                    <span
-                      className={`px-2 py-0.5 rounded font-label-md text-[11px] font-semibold ${
-                        item.status === "In Stock"
-                          ? "bg-emerald-950/80 text-emerald-300"
-                          : item.status === "Low Stock"
-                          ? "bg-amber-950/80 text-amber-300"
-                          : "bg-rose-950/80 text-rose-400"
-                      }`}
-                    >
-                      {item.status}
-                    </span>
-                  </td>
-                  <td className="py-space-md px-space-md text-xs text-outline font-tabular-data">
-                    {item.lastUpdated}
-                  </td>
-                  <td className="py-space-md px-space-md text-right">
-                    <button
-                      onClick={() => {
-                        setSelectedItem(item);
-                        setAdjustAmount(10);
-                      }}
-                      className="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary hover:text-primary-fixed text-xs font-semibold border border-primary/20 transition-all"
-                    >
-                      Adjust Stock
-                    </button>
+              {loading ? (
+                <tr>
+                  <td colSpan={7} className="py-10 px-space-md text-center text-xs text-outline">
+                    Loading inventory...
                   </td>
                 </tr>
-              ))}
+              ) : filteredItems.length === 0 ? (
+                <tr>
+                  <td colSpan={7} className="py-10 px-space-md text-center text-xs text-outline">
+                    No matching inventory records.
+                  </td>
+                </tr>
+              ) : (
+                filteredItems.map((item) => (
+                  <tr key={item.productId} className="hover:bg-surface-container/60 transition-colors">
+                    <td className="py-space-md px-space-md">
+                      <Link
+                        href={`/products/${item.productId}`}
+                        className="font-title-md text-body-md text-on-surface hover:text-primary font-semibold truncate max-w-[260px] block"
+                      >
+                        {item.productName}
+                      </Link>
+                    </td>
+                    <td className="py-space-md px-space-md font-tabular-data text-xs text-primary font-semibold">
+                      {item.sku}
+                    </td>
+                    <td className="py-space-md px-space-md text-xs text-on-surface-variant font-medium">
+                      {item.category}
+                    </td>
+                    <td className="py-space-md px-space-md text-center">
+                      <span
+                        className={`inline-block px-2.5 py-0.5 rounded-full text-xs font-tabular-data font-bold ${
+                          item.currentStock === 0
+                            ? "bg-rose-950/80 text-rose-400"
+                            : item.currentStock <= item.lowStockThreshold
+                            ? "bg-amber-950/80 text-amber-300"
+                            : "bg-surface-container text-on-surface"
+                        }`}
+                      >
+                        {item.currentStock} units
+                      </span>
+                    </td>
+                    <td className="py-space-md px-space-md">
+                      <span
+                        className={`px-2 py-0.5 rounded font-label-md text-[11px] font-semibold ${
+                          item.status === "in_stock"
+                            ? "bg-emerald-950/80 text-emerald-300"
+                            : item.status === "low_stock"
+                            ? "bg-amber-950/80 text-amber-300"
+                            : "bg-rose-950/80 text-rose-400"
+                        }`}
+                      >
+                        {INVENTORY_STATUS_LABELS[item.status]}
+                      </span>
+                    </td>
+                    <td className="py-space-md px-space-md text-xs text-outline font-tabular-data">
+                      {formatAdminDate(item.lastAdjustedAt)}
+                    </td>
+                    <td className="py-space-md px-space-md text-right">
+                      {can("inventory:write") && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSelectedItem(item);
+                            setNewStockInput(String(item.currentStock));
+                            setReason("Manual stock adjustment");
+                          }}
+                          className="px-2.5 py-1 rounded bg-surface-container hover:bg-surface-container-high text-primary hover:text-primary-fixed text-xs font-semibold border border-primary/20 transition-all"
+                        >
+                          Adjust Stock
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))
+              )}
             </tbody>
           </table>
         </div>
@@ -226,6 +331,7 @@ export default function InventoryPage() {
                 Adjust Stock Quantity
               </h3>
               <button
+                type="button"
                 onClick={() => setSelectedItem(null)}
                 className="text-outline hover:text-on-surface"
               >
@@ -234,34 +340,51 @@ export default function InventoryPage() {
             </div>
             <div className="flex flex-col gap-1">
               <span className="text-xs text-outline uppercase font-semibold">Product</span>
-              <span className="text-sm font-bold text-on-surface">{selectedItem.title}</span>
-              <span className="text-xs text-primary font-tabular-data">Current: {selectedItem.availableStock} units</span>
+              <span className="text-sm font-bold text-on-surface">{selectedItem.productName}</span>
+              <span className="text-xs text-primary font-tabular-data">
+                Current: {selectedItem.currentStock} units ({selectedItem.sku})
+              </span>
             </div>
 
             <div className="flex flex-col gap-1.5">
               <label className="text-xs uppercase font-semibold text-outline">
-                Quantity Change (+ to add, - to subtract)
+                New Stock Quantity
               </label>
               <input
                 type="number"
-                value={adjustAmount}
-                onChange={(e) => setAdjustAmount(parseInt(e.target.value) || 0)}
+                min={0}
+                value={newStockInput}
+                onChange={(e) => setNewStockInput(e.target.value)}
                 className="w-full bg-surface-container text-on-surface text-sm p-2.5 rounded-lg border border-surface-container-high outline-none font-tabular-data font-bold"
+              />
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className="text-xs uppercase font-semibold text-outline">Reason</label>
+              <input
+                type="text"
+                value={reason}
+                onChange={(e) => setReason(e.target.value)}
+                placeholder="e.g. Supplier restock batch"
+                className="w-full bg-surface-container text-on-surface text-xs p-2.5 rounded-lg border border-surface-container-high outline-none"
               />
             </div>
 
             <div className="flex items-center justify-end gap-2 pt-2 border-t border-surface-container-high">
               <button
+                type="button"
                 onClick={() => setSelectedItem(null)}
                 className="px-4 py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs text-on-surface font-semibold"
               >
                 Cancel
               </button>
               <button
-                onClick={handleAdjustStock}
-                className="px-4 py-2 rounded-lg bg-secondary-container hover:bg-secondary text-primary-fixed text-xs font-bold"
+                type="button"
+                disabled={submitting}
+                onClick={() => void handleAdjustStock()}
+                className="px-4 py-2 rounded-lg bg-secondary-container hover:bg-secondary disabled:opacity-50 text-primary-fixed text-xs font-bold"
               >
-                Apply Adjustment
+                {submitting ? "Updating..." : "Apply Adjustment"}
               </button>
             </div>
           </div>

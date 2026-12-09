@@ -18,12 +18,15 @@ export type CollectionSlug =
   | (string & {});
 
 export interface ProductSpecifications {
-  metal: string;
-  purity: string;
-  plating: string;
-  weight: string;
-  stone: string;
-  hallmark: string;
+  metal?: string;
+  purity?: string;
+  plating?: string;
+  weight?: string;
+  stone?: string;
+  hallmark?: string;
+  seoTitle?: string;
+  seoDescription?: string;
+  verificationNotes?: string;
 }
 
 export interface Product {

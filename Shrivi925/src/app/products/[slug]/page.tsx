@@ -2,6 +2,7 @@ import React from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { ProductService } from "@/server/services/productService";
+import { toPublicProductDto } from "@/server/services/silverPricingService";
 import {
   isPubliclyAvailableProduct,
   isValidApiProduct,
@@ -20,7 +21,7 @@ async function fetchActiveProduct(slug: string) {
   if (!apiProduct || !isValidApiProduct(apiProduct)) {
     return null;
   }
-  const mapped = mapApiProductToStorefront(apiProduct);
+  const mapped = mapApiProductToStorefront(toPublicProductDto(apiProduct));
   if (!isPubliclyAvailableProduct(mapped)) {
     return null;
   }

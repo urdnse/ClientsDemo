@@ -7,8 +7,20 @@
 
 import crypto from "crypto";
 import { OrderStatus as PrismaOrderStatus, Prisma } from "@prisma/client";
+import { validateShippingAddress } from "@/lib/shipping-address";
+import { DomainError } from "../errors/domainError";
 import { prisma } from "../db/prisma";
+import { SilverPricingService } from "./silverPricingService";
 import { Order, OrderItem, OrderStatus, ShippingAddress } from "../types/api";
+
+const ALLOWED_ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
+  pending: ["pending", "confirmed", "processing", "shipped", "delivered", "cancelled"],
+  confirmed: ["confirmed", "processing", "shipped", "delivered", "cancelled"],
+  processing: ["processing", "shipped", "delivered", "cancelled"],
+  shipped: ["shipped", "delivered"],
+  delivered: ["delivered"],
+  cancelled: [],
+};
 
 export interface CreateOrderInput {
   customer: {
@@ -28,6 +40,7 @@ export interface CreateOrderInput {
   paymentMethod: string;
   notes?: string;
   idempotencyKey?: string;
+  isAuthenticatedCheckout?: boolean;
 }
 
 type OrderWithItems = Prisma.OrderGetPayload<{ include: { items: true } }>;
@@ -91,42 +104,254 @@ function mapPrismaOrderRow(row: OrderWithItems): Order {
   };
 }
 
+export interface ShippingSummary {
+  totalOrders: number;
+  awaitingDispatch: number;
+  inTransit: number;
+  delivered: number;
+  cancelled: number;
+  withCourierCount: number;
+  carriers: Array<{ name: string; count: number }>;
+}
+
+export interface AdminOrderListOptions {
+  statuses?: OrderStatus[];
+  search?: string;
+  page?: number;
+  limit?: number;
+}
+
+export interface AdminOrderListResult {
+  orders: Order[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+  shippingSummary: ShippingSummary;
+}
+
 export class OrderService {
   public static async listOrders(): Promise<Order[]> {
-    try {
+    const rows = await prisma.order.findMany({
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return rows.map(mapPrismaOrderRow);
+  }
+
+  public static async listAdminOrders(
+    options: AdminOrderListOptions = {}
+  ): Promise<AdminOrderListResult> {
+    const where: Prisma.OrderWhereInput = {};
+    if (options.statuses && options.statuses.length > 0) {
+      where.orderStatus = {
+        in: options.statuses.map((s) => s.toUpperCase() as PrismaOrderStatus),
+      };
+    }
+
+    if (options.search) {
+      where.OR = [
+        { id: { contains: options.search, mode: "insensitive" } },
+        { customerName: { contains: options.search, mode: "insensitive" } },
+        { customerEmail: { contains: options.search, mode: "insensitive" } },
+        { customerPhone: { contains: options.search, mode: "insensitive" } },
+        { shippingCity: { contains: options.search, mode: "insensitive" } },
+        { shippingPincode: { contains: options.search, mode: "insensitive" } },
+        { courierName: { contains: options.search, mode: "insensitive" } },
+        { trackingNumber: { contains: options.search, mode: "insensitive" } },
+      ];
+    }
+
+    const paginate = options.page !== undefined || options.limit !== undefined;
+    const isUnfilteredUnpaginated =
+      !paginate && (!options.statuses || options.statuses.length === 0) && !options.search;
+
+    if (isUnfilteredUnpaginated) {
       const rows = await prisma.order.findMany({
         include: { items: true },
         orderBy: { createdAt: "desc" },
       });
-      return rows.map(mapPrismaOrderRow);
-    } catch {
-      return [];
+
+      const statusCounts: Record<string, number> = {};
+      const carrierMap = new Map<string, { name: string; count: number }>();
+      let withCourierCount = 0;
+
+      for (const row of rows) {
+        statusCounts[row.orderStatus] = (statusCounts[row.orderStatus] || 0) + 1;
+        if (row.orderStatus !== "CANCELLED") {
+          const cleanName = row.courierName?.trim();
+          if (cleanName) {
+            withCourierCount += 1;
+            const key = cleanName.toLowerCase();
+            const existing = carrierMap.get(key);
+            if (existing) {
+              existing.count += 1;
+            } else {
+              carrierMap.set(key, { name: cleanName, count: 1 });
+            }
+          }
+        }
+      }
+
+      const total = rows.length;
+      return {
+        orders: rows.map(mapPrismaOrderRow),
+        total,
+        page: 1,
+        limit: Math.max(total, 1),
+        totalPages: 1,
+        shippingSummary: {
+          totalOrders: total,
+          awaitingDispatch:
+            (statusCounts.PENDING || 0) +
+            (statusCounts.CONFIRMED || 0) +
+            (statusCounts.PROCESSING || 0),
+          inTransit: statusCounts.SHIPPED || 0,
+          delivered: statusCounts.DELIVERED || 0,
+          cancelled: statusCounts.CANCELLED || 0,
+          withCourierCount,
+          carriers: Array.from(carrierMap.values()).sort(
+            (a, b) => b.count - a.count || a.name.localeCompare(b.name)
+          ),
+        },
+      };
     }
+
+    const page = options.page ?? 1;
+    const limit = options.limit ?? 20;
+
+    const [total, rows, statusGroups, carrierGroups] = await Promise.all([
+      prisma.order.count({ where }),
+      prisma.order.findMany({
+        where,
+        include: { items: true },
+        orderBy: { createdAt: "desc" },
+        ...(paginate ? { skip: (page - 1) * limit, take: limit } : {}),
+      }),
+      prisma.order.groupBy({
+        by: ["orderStatus"],
+        _count: { _all: true },
+      }),
+      prisma.order.groupBy({
+        by: ["courierName"],
+        where: {
+          orderStatus: { not: "CANCELLED" },
+          courierName: { not: null },
+        },
+        _count: { _all: true },
+      }),
+    ]);
+
+    const statusCounts: Record<string, number> = {};
+    let totalOrders = 0;
+    for (const grp of statusGroups) {
+      statusCounts[grp.orderStatus] = grp._count._all;
+      totalOrders += grp._count._all;
+    }
+
+    const carrierMap = new Map<string, { name: string; count: number }>();
+    let withCourierCount = 0;
+    for (const grp of carrierGroups) {
+      const cleanName = grp.courierName?.trim();
+      if (!cleanName) continue;
+      withCourierCount += grp._count._all;
+      const key = cleanName.toLowerCase();
+      const existing = carrierMap.get(key);
+      if (existing) {
+        existing.count += grp._count._all;
+      } else {
+        carrierMap.set(key, { name: cleanName, count: grp._count._all });
+      }
+    }
+
+    const carriers = Array.from(carrierMap.values()).sort(
+      (a, b) => b.count - a.count || a.name.localeCompare(b.name)
+    );
+
+    const shippingSummary: ShippingSummary = {
+      totalOrders,
+      awaitingDispatch:
+        (statusCounts.PENDING || 0) +
+        (statusCounts.CONFIRMED || 0) +
+        (statusCounts.PROCESSING || 0),
+      inTransit: statusCounts.SHIPPED || 0,
+      delivered: statusCounts.DELIVERED || 0,
+      cancelled: statusCounts.CANCELLED || 0,
+      withCourierCount,
+      carriers,
+    };
+
+    const effectiveLimit = paginate ? limit : Math.max(total, 1);
+    const totalPages = Math.max(1, Math.ceil(total / effectiveLimit));
+
+    return {
+      orders: rows.map(mapPrismaOrderRow),
+      total,
+      page: paginate ? page : 1,
+      limit: effectiveLimit,
+      totalPages,
+      shippingSummary,
+    };
   }
 
   public static async listCustomerOrders(email: string): Promise<Order[]> {
-    try {
-      const rows = await prisma.order.findMany({
-        where: { customerEmail: email.toLowerCase().trim() },
-        include: { items: true },
-        orderBy: { createdAt: "desc" },
-      });
-      return rows.map(mapPrismaOrderRow);
-    } catch {
-      return [];
-    }
+    const rows = await prisma.order.findMany({
+      where: { customerEmail: email.toLowerCase().trim() },
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+    });
+    return rows.map(mapPrismaOrderRow);
   }
 
-  public static async getOrder(id: string): Promise<Order | null> {
-    try {
-      const row = await prisma.order.findUnique({
-        where: { id },
-        include: { items: true },
+  public static async getOrder(
+    id: string,
+    options?: { includeCodAudit?: boolean }
+  ): Promise<Order | null> {
+    const row = await prisma.order.findUnique({
+      where: { id },
+      include: { items: true },
+    });
+    if (!row) return null;
+
+    const mapped = mapPrismaOrderRow(row);
+    if (options?.includeCodAudit && row.paymentStatus === "PAID") {
+      const codTx = await prisma.paymentTransaction.findFirst({
+        where: {
+          orderId: row.id,
+          gateway: "COD",
+          status: "SUCCESS",
+        },
+        orderBy: { createdAt: "desc" },
+        select: {
+          id: true,
+          createdAt: true,
+          rawPayload: true,
+        },
       });
-      return row ? mapPrismaOrderRow(row) : null;
-    } catch {
-      return null;
+      if (codTx) {
+        const payload =
+          codTx.rawPayload && typeof codTx.rawPayload === "object" && !Array.isArray(codTx.rawPayload)
+            ? (codTx.rawPayload as Record<string, unknown>)
+            : null;
+        mapped.codAudit = {
+          transactionId: codTx.id,
+          confirmedAt:
+            typeof payload?.confirmedAt === "string"
+              ? payload.confirmedAt
+              : codTx.createdAt.toISOString(),
+          confirmedByEmail:
+            typeof payload?.confirmedByEmail === "string"
+              ? payload.confirmedByEmail
+              : undefined,
+          confirmedByRole:
+            typeof payload?.confirmedByRole === "string"
+              ? payload.confirmedByRole
+              : undefined,
+        };
+      }
     }
+
+    return mapped;
   }
 
   /**
@@ -144,13 +369,11 @@ export class OrderService {
       return { error: "Customer details (name, email, phone) are required" };
     }
 
-    if (
-      !input.shippingAddress?.street?.trim() ||
-      !input.shippingAddress?.city?.trim() ||
-      !input.shippingAddress?.state?.trim() ||
-      !input.shippingAddress?.pincode?.trim()
-    ) {
-      return { error: "Complete delivery address is required" };
+    const addressValidation = validateShippingAddress(input.shippingAddress, {
+      requireCountry: true,
+    });
+    if (!addressValidation.valid) {
+      return { error: addressValidation.error };
     }
 
     for (const item of input.items) {
@@ -198,6 +421,8 @@ export class OrderService {
     try {
       return await prisma.$transaction(
         async (tx) => {
+        const silverRate = await SilverPricingService.getCurrentSilverRate(tx);
+
         // 1. Resolve product records, validate stocks & prices, and atomically decrement stock
         const resolvedItems: OrderItem[] = [];
         let subtotal = 0;
@@ -236,7 +461,12 @@ export class OrderService {
           }
 
           // SERVER-SIDE PRICE COMPUTATION: ignore any client-supplied unitPrice
-          const unitPrice = product.price;
+          const unitPrice = SilverPricingService.resolveOrderItemUnitPrice({
+            price: product.price,
+            matchSilverPrice: Boolean(product.matchSilverPrice),
+            referenceSilverRate: product.referenceSilverRate,
+            silverRate,
+          });
           const totalPrice = unitPrice * item.quantity;
           subtotal += totalPrice;
 
@@ -309,16 +539,28 @@ export class OrderService {
         const randomSuffix = crypto.randomInt(100000, 999999);
         const orderId = `ORD-${new Date().getFullYear()}-${randomSuffix}`;
 
-        // 5. Upsert Customer
+        // 5. Preserve registered user profile PII on unauthenticated checkout & upsert Customer
+        let preserveExistingCustomerIdentity = false;
+        if (input.isAuthenticatedCheckout === false && tx.user?.findUnique) {
+          const registeredUser = await tx.user.findUnique({
+            where: { email: normalizedEmail },
+            select: { id: true },
+          });
+          if (registeredUser) {
+            preserveExistingCustomerIdentity = true;
+          }
+        }
+
         const customerName = input.customer.name.trim();
         const customerPhone = input.customer.phone.trim();
         const customer = await tx.customer.upsert({
           where: { email: normalizedEmail },
           update: {
-            name: customerName,
+            ...(preserveExistingCustomerIdentity
+              ? {}
+              : { name: customerName, phone: customerPhone }),
             totalOrders: { increment: 1 },
             totalSpent: { increment: totalAmount },
-            phone: customerPhone,
           },
           create: {
             name: customerName,
@@ -329,16 +571,39 @@ export class OrderService {
           },
         });
 
-        // 6. Create Order and OrderItem records
+        // 6. Create Order and OrderItem records (preserving exact validated address fields)
+        const addrCheck = validateShippingAddress(input.shippingAddress, {
+          requireCountry: true,
+        });
+        if (!addrCheck.valid) {
+          throw new Error(addrCheck.error);
+        }
+        const validatedAddr = addrCheck.address as {
+          street: string;
+          city: string;
+          state: string;
+          pincode: string;
+          country: string;
+        };
+
         const shippingAddress: ShippingAddress = {
           name: customerName,
           phone: customerPhone,
-          street: input.shippingAddress.street.trim(),
-          city: input.shippingAddress.city.trim(),
-          state: input.shippingAddress.state.trim(),
-          pincode: input.shippingAddress.pincode.trim(),
-          country: input.shippingAddress.country?.trim() || "India",
+          street: validatedAddr.street,
+          city: validatedAddr.city,
+          state: validatedAddr.state,
+          pincode: validatedAddr.pincode,
+          country: validatedAddr.country,
         };
+
+        const resolvedPaymentMethod =
+          input.paymentMethod?.trim() || "Cash on Delivery";
+        const lowerMethod = resolvedPaymentMethod.toLowerCase();
+        const isCodOrder =
+          lowerMethod.includes("cash") || lowerMethod.includes("cod");
+        const initialOrderStatus: PrismaOrderStatus = isCodOrder
+          ? "CONFIRMED"
+          : "PENDING";
 
         const createdOrder = await tx.order.create({
           data: {
@@ -359,8 +624,8 @@ export class OrderService {
             totalAmount,
             couponCode: normalizedCouponCode,
             paymentStatus: "PENDING",
-            paymentMethod: input.paymentMethod || "Cash on Delivery",
-            orderStatus: "CONFIRMED",
+            paymentMethod: resolvedPaymentMethod,
+            orderStatus: initialOrderStatus,
             notes: input.notes?.trim() || undefined,
             items: {
               create: resolvedItems.map((it) => ({
@@ -395,9 +660,9 @@ export class OrderService {
             shippingFee,
             totalAmount,
             couponCode: normalizedCouponCode,
-            paymentStatus: "pending",
+            paymentStatus: createdOrder.paymentStatus.toLowerCase() as Order["paymentStatus"],
             paymentMethod: createdOrder.paymentMethod,
-            orderStatus: "confirmed",
+            orderStatus: createdOrder.orderStatus.toLowerCase() as OrderStatus,
             notes: createdOrder.notes || undefined,
             createdAt: createdOrder.createdAt.toISOString(),
             updatedAt: createdOrder.updatedAt.toISOString(),
@@ -413,65 +678,266 @@ export class OrderService {
 
   public static async updateOrderStatus(
     id: string,
-    status: OrderStatus,
-    courier?: { name: string; trackingNumber: string; trackingUrl?: string }
+    status?: OrderStatus,
+    courier?: { name: string; trackingNumber: string; trackingUrl?: string },
+    actorEmail?: string,
+    options?: { clearTrackingUrl?: boolean; clearTracking?: boolean }
   ): Promise<Order | null> {
-    try {
-      const order = await prisma.order.findUnique({
+    const updatedRow = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
         where: { id },
         include: { items: true },
       });
       if (!order) return null;
 
-      const previousStatus = order.orderStatus;
+      const currentStatus = order.orderStatus.toLowerCase() as OrderStatus;
+      const targetStatus = (status ? status.toLowerCase() : currentStatus) as OrderStatus;
 
-      // If order is cancelled, restore stock atomically in transaction!
-      if (status.toUpperCase() === "CANCELLED" && previousStatus !== "CANCELLED") {
-        await prisma.$transaction(async (tx) => {
-          for (const item of order.items) {
-            if (item.productId) {
-              await tx.product.update({
-                where: { id: item.productId },
-                data: { stock: { increment: item.quantity } },
-              });
-              await tx.inventoryAdjustment.create({
-                data: {
-                  productId: item.productId,
-                  previousStock: 0,
-                  newStock: item.quantity,
-                  delta: item.quantity,
-                  reason: `Stock restored from cancelled order ${order.id}`,
-                  adjustedBy: "order_cancellation_system",
-                },
-              });
-            }
+      if (currentStatus === "cancelled") {
+        throw new DomainError(
+          "Order is already cancelled and cannot be modified or cancelled again.",
+          409
+        );
+      }
+
+      const allowed = ALLOWED_ORDER_TRANSITIONS[currentStatus] || [];
+      if (!allowed.includes(targetStatus)) {
+        throw new DomainError(
+          `Invalid order status transition from '${currentStatus}' to '${targetStatus}'.`,
+          409
+        );
+      }
+
+      if (targetStatus === "cancelled") {
+        if (courier || options?.clearTracking || options?.clearTrackingUrl) {
+          throw new DomainError(
+            "Cannot modify courier tracking details while cancelling an order.",
+            409
+          );
+        }
+        // Atomic compare-and-set prevents duplicate stock restoration under concurrent requests
+        const claim = await tx.order.updateMany({
+          where: {
+            id,
+            orderStatus: { not: "CANCELLED" },
+          },
+          data: {
+            orderStatus: "CANCELLED",
+            courierName: order.courierName,
+            trackingNumber: order.trackingNumber,
+            trackingUrl: order.trackingUrl,
+          },
+        });
+
+        if (claim.count !== 1) {
+          throw new DomainError("Order was already cancelled concurrently.", 409);
+        }
+
+        for (const item of order.items) {
+          if (item.productId) {
+            const currentProduct = await tx.product.findUnique({
+              where: { id: item.productId },
+              select: { id: true, stock: true },
+            });
+            if (!currentProduct) continue;
+
+            const previousStock = currentProduct.stock;
+            const newStock = previousStock + item.quantity;
+
+            await tx.product.update({
+              where: { id: currentProduct.id },
+              data: { stock: newStock },
+            });
+
+            await tx.inventoryAdjustment.create({
+              data: {
+                productId: currentProduct.id,
+                previousStock,
+                newStock,
+                delta: item.quantity,
+                reason: `Stock restored from cancelled order ${order.id}`,
+                adjustedBy: actorEmail || "order_cancellation_system",
+              },
+            });
           }
+        }
 
-          await tx.order.update({
-            where: { id },
+        if (order.couponCode) {
+          await tx.coupon.updateMany({
+            where: {
+              code: order.couponCode.toUpperCase().trim(),
+              usedCount: { gt: 0 },
+            },
             data: {
-              orderStatus: "CANCELLED",
-              courierName: courier?.name || order.courierName,
-              trackingNumber: courier?.trackingNumber || order.trackingNumber,
-              trackingUrl: courier?.trackingUrl || order.trackingUrl,
+              usedCount: { decrement: 1 },
             },
           });
-        });
+        }
+
+        // Reverse Customer aggregate counters atomically inside the same compare-and-set cancel claim
+        if (tx.customer?.findUnique && tx.customer?.update) {
+          const customerWhere = order.customerId
+            ? { id: order.customerId }
+            : { email: order.customerEmail.toLowerCase().trim() };
+          const customerRow = await tx.customer.findUnique({
+            where: customerWhere,
+            select: { id: true, totalOrders: true, totalSpent: true },
+          });
+          if (customerRow) {
+            await tx.customer.update({
+              where: { id: customerRow.id },
+              data: {
+                totalOrders: Math.max(0, customerRow.totalOrders - 1),
+                totalSpent: Math.max(0, customerRow.totalSpent - order.totalAmount),
+              },
+            });
+          }
+        }
       } else {
-        await prisma.order.update({
+        const nextCourierName = options?.clearTracking
+          ? null
+          : courier?.name || order.courierName || null;
+        const nextTrackingNumber = options?.clearTracking
+          ? null
+          : courier?.trackingNumber || order.trackingNumber || null;
+        const nextTrackingUrl =
+          options?.clearTracking || options?.clearTrackingUrl
+            ? null
+            : courier?.trackingUrl || order.trackingUrl || null;
+
+        await tx.order.update({
           where: { id },
           data: {
-            orderStatus: status.toUpperCase() as PrismaOrderStatus,
-            courierName: courier?.name || order.courierName,
-            trackingNumber: courier?.trackingNumber || order.trackingNumber,
-            trackingUrl: courier?.trackingUrl || order.trackingUrl,
+            orderStatus: targetStatus.toUpperCase() as PrismaOrderStatus,
+            courierName: nextCourierName,
+            trackingNumber: nextTrackingNumber,
+            trackingUrl: nextTrackingUrl,
           },
         });
       }
 
-      return this.getOrder(id);
-    } catch {
-      return null;
-    }
+      return tx.order.findUnique({
+        where: { id },
+        include: { items: true },
+      });
+    });
+
+    return updatedRow ? mapPrismaOrderRow(updatedRow) : null;
+  }
+
+  /**
+   * Manually confirms Cash on Delivery (COD) payment collection inside a transaction,
+   * preventing duplicate confirmation and recording an audit trail row in PaymentTransaction.
+   */
+  public static async confirmCodPaymentCollected(
+    id: string,
+    actor: { userId: string; email: string; role: string }
+  ): Promise<{
+    order: Order;
+    audit: {
+      transactionId: string;
+      confirmedAt: string;
+      confirmedByEmail: string;
+      confirmedByRole: string;
+    };
+  } | null> {
+    const confirmedAtIso = new Date().toISOString();
+
+    return prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({
+        where: { id },
+        include: { items: true },
+      });
+      if (!order) return null;
+
+      const lowerMethod = order.paymentMethod.trim().toLowerCase();
+      const isCodOrder = lowerMethod.includes("cash") || /\bcod\b/.test(lowerMethod);
+      if (!isCodOrder) {
+        throw new DomainError(
+          "Only Cash on Delivery (COD) orders can be confirmed using COD payment collection.",
+          409
+        );
+      }
+
+      if (order.orderStatus === "CANCELLED") {
+        throw new DomainError(
+          "Cannot confirm COD payment for a cancelled order.",
+          409
+        );
+      }
+
+      if (order.paymentStatus === "PAID") {
+        throw new DomainError(
+          "Payment for this COD order has already been confirmed as PAID.",
+          409
+        );
+      }
+
+      if (order.paymentStatus !== "PENDING") {
+        throw new DomainError(
+          `Cannot confirm COD payment when payment status is '${order.paymentStatus.toLowerCase()}'.`,
+          409
+        );
+      }
+
+      const paymentRef = order.paymentId || `COD-${order.id}`;
+      const claim = await tx.order.updateMany({
+        where: {
+          id: order.id,
+          paymentStatus: "PENDING",
+          orderStatus: { not: "CANCELLED" },
+        },
+        data: {
+          paymentStatus: "PAID",
+          paymentId: paymentRef,
+        },
+      });
+
+      if (claim.count !== 1) {
+        throw new DomainError(
+          "COD payment was already confirmed or order status changed concurrently.",
+          409
+        );
+      }
+
+      const auditTx = await tx.paymentTransaction.create({
+        data: {
+          orderId: order.id,
+          gateway: "COD",
+          gatewayPaymentId: paymentRef,
+          webhookEventId: `cod_confirm_${order.id}`,
+          amount: order.totalAmount,
+          currency: "INR",
+          status: "SUCCESS",
+          rawPayload: {
+            event: "COD_PAYMENT_CONFIRMED",
+            orderId: order.id,
+            confirmedByUserId: actor.userId,
+            confirmedByEmail: actor.email,
+            confirmedByRole: actor.role,
+            confirmedAt: confirmedAtIso,
+            previousPaymentStatus: "PENDING",
+            newPaymentStatus: "PAID",
+          },
+        },
+      });
+
+      const updatedRow = await tx.order.findUnique({
+        where: { id: order.id },
+        include: { items: true },
+      });
+      if (!updatedRow) return null;
+
+      const mapped = mapPrismaOrderRow(updatedRow);
+      const audit = {
+        transactionId: auditTx.id,
+        confirmedAt: confirmedAtIso,
+        confirmedByEmail: actor.email,
+        confirmedByRole: actor.role,
+      };
+      mapped.codAudit = audit;
+
+      return { order: mapped, audit };
+    });
   }
 }

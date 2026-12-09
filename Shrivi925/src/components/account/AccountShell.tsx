@@ -89,10 +89,11 @@ export function AccountShell({
         className="lg:hidden flex items-center gap-sm overflow-x-auto pb-md mb-lg"
       >
         {ACCOUNT_LINKS.map((item) => {
+          const currentPath = pathname ?? "";
           const active =
             item.href === "/account"
-              ? pathname === "/account"
-              : pathname.startsWith(item.href);
+              ? currentPath === "/account"
+              : currentPath.startsWith(item.href);
           return (
             <Link
               key={item.href}
@@ -114,10 +115,11 @@ export function AccountShell({
           <ul className="flex flex-col gap-xs">
             {ACCOUNT_LINKS.map((item) => {
               const Icon = item.icon;
+              const currentPath = pathname ?? "";
               const active =
                 item.href === "/account"
-                  ? pathname === "/account"
-                  : pathname.startsWith(item.href);
+                  ? currentPath === "/account"
+                  : currentPath.startsWith(item.href);
               return (
                 <li key={item.href}>
                   <Link

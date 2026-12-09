@@ -1,14 +1,22 @@
 /**
- * SHRIVI Neon PostgreSQL Database Seeder (Categories & Coupons only)
- * Run via: node --env-file=.env prisma/seed.ts
+ * SHRIVI Local QA PostgreSQL Database Seeder (Categories & Coupons only)
+ * Protected by strict local QA DB identity guard (127.0.0.1:5432 / shrivi_qa_test / shrivi_qa).
+ * Run via: node --env-file=.env.local prisma/seed.ts
  */
 
 import { PrismaClient, DiscountType } from "@prisma/client";
+import { assertSafeDatabaseIdentity } from "./db-safety-guard.mjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log("Seeding SHRIVI categories and coupons on Neon PostgreSQL...");
+  const verified = await assertSafeDatabaseIdentity(prisma, {
+    operation: "prisma/seed.ts",
+    requireLocalQa: true,
+  });
+  console.log(
+    `Verified QA database target: ${verified.hostname}:${verified.port}/${verified.database} (role: ${verified.role})`
+  );
 
   // 1. Initial Categories (non-destructive: existing rows and productCount are preserved)
   const categories = [

@@ -5,6 +5,7 @@
  */
 
 import { AddressType, Customer } from "@prisma/client";
+import { validateShippingAddress } from "@/lib/shipping-address";
 import { prisma } from "../db/prisma";
 import { AuthenticatedUser } from "../middleware/auth";
 
@@ -73,28 +74,11 @@ function validateAddressFields(
   input: AddressMutationInput,
   partial = false
 ): { error?: string } {
-  const fields: Array<[string, string | undefined]> = [
-    ["Street address", input.street],
-    ["City", input.city],
-    ["State", input.state],
-    ["PIN code", input.pincode],
-  ];
-
-  for (const [label, val] of fields) {
-    if (partial && val === undefined) continue;
-    if (typeof val !== "string" || val.trim().length < 2) {
-      return { error: `${label} is required.` };
-    }
-  }
-
-  if (input.pincode !== undefined) {
-    const cleanPin = input.pincode.trim();
-    if (!/^\d{5,6}$/.test(cleanPin)) {
-      return { error: "Please enter a valid 6-digit PIN code." };
-    }
-  }
-
-  return {};
+  const result = validateShippingAddress(input, {
+    partial,
+    requireCountry: !partial && input.country !== undefined,
+  });
+  return result.valid ? {} : { error: result.error };
 }
 
 async function resolveOrCreateCustomer(authUser: AuthenticatedUser): Promise<Customer> {
@@ -212,7 +196,7 @@ export class AddressService {
             ...(input.city !== undefined ? { city: input.city.trim() } : {}),
             ...(input.state !== undefined ? { state: input.state.trim() } : {}),
             ...(input.pincode !== undefined ? { pincode: input.pincode.trim() } : {}),
-            ...(input.country !== undefined ? { country: input.country.trim() || "India" } : {}),
+            ...(input.country !== undefined ? { country: input.country.trim() } : {}),
             ...(input.isDefault !== undefined ? { isDefault: input.isDefault } : {}),
           },
         });

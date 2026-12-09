@@ -22,10 +22,10 @@ import { useStore } from "@/context/StoreContext";
 import { ShriviImage } from "@/components/ui/ShriviImage";
 
 const ANNOUNCEMENTS = [
-  "New here? Flat 15% off with code NEW15",
+  "Flat ₹200 OFF orders above ₹1,499 with code SHRIVI200",
   "Discover timeless 925 Sterling Silver Jewellery · Hallmarked Purity",
   "Complimentary Signature Velvet Keepsake Box with Every Order",
-  "Free Express Shipping & Cash On Delivery across India",
+  "Free Insured Shipping & Cash On Delivery across eligible pin codes",
   "SHRIVI by Riddhi Jewellers · Shine Your Way",
 ];
 
@@ -128,7 +128,7 @@ export function Header() {
               Store Locator
             </Link>
             <span>•</span>
-            <Link href="/faq" prefetch={true} className="hover:text-secondary transition-colors">
+            <Link href="/track-order" prefetch={true} className="hover:text-secondary transition-colors">
               Track Order
             </Link>
           </div>
@@ -631,7 +631,7 @@ export function Header() {
 
               <div className="pt-6 border-t border-outline text-xs text-on-surface-variant">
                 <p className="font-semibold text-primary">SHRIVI Concierge Support</p>
-                <p className="mt-1">Call / WhatsApp: +91 92288 37724</p>
+                <p className="mt-1">Call / WhatsApp: +91 93153 69925</p>
                 <p className="mt-0.5">10:00 AM – 7:00 PM (Mon – Sat)</p>
               </div>
             </motion.div>

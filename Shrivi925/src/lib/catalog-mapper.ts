@@ -65,11 +65,10 @@ function deriveColourTags(finishOptions: string[]): string[] {
     } else if (lower.includes("gold")) {
       tags.add("Gold Plated");
     }
-    if (
-      lower.includes("silver") ||
-      lower.includes("rhodium") ||
-      lower.includes("oxidised")
-    ) {
+    if (lower.includes("oxidised")) {
+      tags.add("Oxidised");
+      tags.add("Silver");
+    } else if (lower.includes("silver") || lower.includes("rhodium")) {
       tags.add("Silver");
     }
   }
@@ -122,11 +121,8 @@ export function mapApiProductToStorefront(apiProduct: ApiProduct): Product {
     ? Math.round(((originalPrice - price) / originalPrice) * 100)
     : undefined;
 
-  // Reflect promotional SHRIVI200 / 10% coupon display consistently with server pricing
-  const couponPrice =
-    price >= 1499
-      ? Math.max(0, price - 200)
-      : Math.round(price * 0.9);
+  // Reflect active SHRIVI200 coupon threshold (minOrderValue >= 1499) consistently with server pricing
+  const couponPrice = price >= 1499 ? Math.max(0, price - 200) : undefined;
 
   const finishOptions =
     Array.isArray(apiProduct.finishOptions) && apiProduct.finishOptions.length > 0
@@ -180,4 +176,27 @@ export function mapApiCategoryToStorefront(apiCategory: ApiCategory): StoreCateg
     productCount: apiCategory.productCount ?? 0,
     isActive: Boolean(apiCategory.isActive),
   };
+}
+
+export function isPlaceholderTrackingUrl(raw?: string): boolean {
+  if (!raw) return false;
+  try {
+    const host = new URL(raw.trim()).hostname.toLowerCase();
+    return (
+      host === "example.com" ||
+      host.endsWith(".example.com") ||
+      host === "example.org" ||
+      host.endsWith(".example.org") ||
+      host === "example.net" ||
+      host.endsWith(".example.net") ||
+      host === "localhost" ||
+      host.endsWith(".localhost") ||
+      host === "127.0.0.1" ||
+      host.endsWith(".example") ||
+      host.endsWith(".invalid") ||
+      host.endsWith(".test")
+    );
+  } catch {
+    return false;
+  }
 }

@@ -1,5 +1,7 @@
+import { DomainError } from "@/server/errors/domainError";
 import { ProductService } from "@/server/services/productService";
-import { requireServerAdminAuth } from "@/server/middleware/auth";
+import { toPublicProductDto } from "@/server/services/silverPricingService";
+import { hasAdminAuthAttempt, requireServerAdminAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import {
   validateProductCreateInput,
@@ -16,6 +18,9 @@ export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const adminAuth = await requireServerAdminAuth(request, "products:read");
+    if (!adminAuth.authorized && hasAdminAuthAttempt(request)) {
+      return jsonResponse({ success: false, error: adminAuth.error }, adminAuth.status, request);
+    }
     const isPrivileged = adminAuth.authorized;
 
     const statusParam = searchParams.get("status")?.trim().toLowerCase();
@@ -44,11 +49,14 @@ export async function GET(request: Request) {
     }
 
     const result = await ProductService.listProducts(queryCheck.data);
+    const responseProducts = isPrivileged
+      ? result.products
+      : result.products.map(toPublicProductDto);
 
     return jsonResponse(
       {
         success: true,
-        data: result.products,
+        data: responseProducts,
         meta: {
           total: result.total,
           page: result.page,
@@ -88,6 +96,9 @@ export async function POST(request: Request) {
       request
     );
   } catch (error) {
+    if (error instanceof DomainError) {
+      return jsonResponse({ success: false, error: error.message }, error.status, request);
+    }
     return safeApiError("POST /api/v1/products", error, "Failed to create product", 500, request);
   }
 }

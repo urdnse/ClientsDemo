@@ -16,7 +16,7 @@ function sanitizeRedirect(raw: string | null): string {
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectTarget = sanitizeRedirect(searchParams.get("redirect"));
+  const redirectTarget = sanitizeRedirect(searchParams?.get("redirect") ?? null);
   const { login, isAuthenticated, authLoading } = useStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

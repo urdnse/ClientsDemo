@@ -64,11 +64,19 @@ export function clearAdminSessionCookie(
   return response;
 }
 
-export async function getServerAdminSession(): Promise<AdminSessionData | null> {
+export type ServerAdminSessionResult =
+  | { status: "authenticated"; data: AdminSessionData }
+  | { status: "unauthenticated" }
+  | { status: "invalid"; reason: "revoked_or_expired" | "forbidden" }
+  | { status: "unavailable" };
+
+export async function getServerAdminSessionResult(): Promise<ServerAdminSessionResult> {
   try {
     const cookieStore = await cookies();
     const token = cookieStore.get(ADMIN_SESSION_COOKIE)?.value;
-    if (!token) return null;
+    if (!token) {
+      return { status: "unauthenticated" };
+    }
 
     const res = await fetch(`${getBackendApiBase()}/admin/auth/me`, {
       method: "GET",
@@ -79,8 +87,15 @@ export async function getServerAdminSession(): Promise<AdminSessionData | null> 
       cache: "no-store",
     });
 
+    if (res.status === 401 || res.status === 403) {
+      return {
+        status: "invalid",
+        reason: res.status === 403 ? "forbidden" : "revoked_or_expired",
+      };
+    }
+
     if (!res.ok) {
-      return null;
+      return { status: "unavailable" };
     }
 
     const json = (await res.json().catch(() => null)) as {
@@ -89,16 +104,21 @@ export async function getServerAdminSession(): Promise<AdminSessionData | null> 
     } | null;
 
     if (!json?.success || !json.data?.user) {
-      return null;
+      return { status: "invalid", reason: "revoked_or_expired" };
     }
 
     const role = json.data.user.role;
     if (role !== "admin" && role !== "staff") {
-      return null;
+      return { status: "invalid", reason: "forbidden" };
     }
 
-    return json.data;
+    return { status: "authenticated", data: json.data };
   } catch {
-    return null;
+    return { status: "unavailable" };
   }
+}
+
+export async function getServerAdminSession(): Promise<AdminSessionData | null> {
+  const result = await getServerAdminSessionResult();
+  return result.status === "authenticated" ? result.data : null;
 }

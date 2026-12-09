@@ -2,20 +2,19 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { Mail, MessageCircle } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
-import { useStore } from "@/context/StoreContext";
 
 export default function ForgotPasswordPage() {
-  const router = useRouter();
-  const { showToast } = useStore();
   const [email, setEmail] = useState("");
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    showToast("Verification code sent successfully");
-    router.push("/otp-verification");
-  };
+  const cleanEmail = email.trim();
+  const supportSubject = encodeURIComponent("SHRIVI Account Password Recovery");
+  const supportBody = encodeURIComponent(
+    `Hello SHRIVI Care Team,\n\nI need assistance recovering access to my account${
+      cleanEmail ? ` (${cleanEmail})` : ""
+    }.\n\nThank you.`
+  );
 
   return (
     <AuthShell>
@@ -23,39 +22,51 @@ export default function ForgotPasswordPage() {
         Account Recovery
       </span>
       <h1 className="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface mb-sm">
-        Forgot Password?
+        Password Assistance
       </h1>
-      <p className="font-body text-body-sm text-on-surface-variant mb-lg">
-        Enter your registered email address to receive your verification code.
+      <p className="font-body text-body-sm text-on-surface-variant mb-md">
+        Automated email/OTP password reset is not enabled on the storefront yet. For verified account recovery, please contact SHRIVI Customer Care directly from your registered email or WhatsApp.
       </p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-md">
+      <div className="flex flex-col gap-md">
         <div>
           <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
-            Email Address
+            Registered Email (Optional Pre-fill)
           </label>
           <input
             type="email"
-            required
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="ananya.sharma@example.com"
+            placeholder="you@example.com"
             className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
           />
         </div>
-        <button
-          type="submit"
-          className="bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-lg uppercase tracking-widest"
+
+        <a
+          href={`https://wa.me/919315369925?text=${supportBody}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="bg-primary text-on-primary hover:bg-primary-hover py-md px-xl rounded-sm font-label text-label-md uppercase tracking-widest inline-flex items-center justify-center gap-xs"
         >
-          Send Verification Code
-        </button>
+          <MessageCircle className="w-4 h-4" />
+          <span>Request Help on WhatsApp</span>
+        </a>
+
+        <a
+          href={`mailto:care@shrivi.com?subject=${supportSubject}&body=${supportBody}`}
+          className="border border-primary text-primary hover:bg-primary hover:text-on-primary py-md px-xl rounded-sm font-label text-label-md uppercase tracking-widest inline-flex items-center justify-center gap-xs"
+        >
+          <Mail className="w-4 h-4" />
+          <span>Email care@shrivi.com</span>
+        </a>
+
         <Link
           href="/login"
           className="text-center font-body text-body-sm text-primary hover:underline pt-xs"
         >
           Back to Sign In
         </Link>
-      </form>
+      </div>
     </AuthShell>
   );
 }

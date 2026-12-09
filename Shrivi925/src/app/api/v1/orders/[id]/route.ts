@@ -1,3 +1,4 @@
+import { DomainError } from "@/server/errors/domainError";
 import { OrderService } from "@/server/services/orderService";
 import { authorizeOrderAccess } from "@/server/services/orderAuthorization";
 import { requireServerAdminAuth } from "@/server/middleware/auth";
@@ -40,6 +41,14 @@ export async function GET(request: Request, { params }: RouteParams) {
       return jsonResponse({ success: false, error: access.error }, access.status, request);
     }
 
+    if (
+      (access.actor === "admin" || access.actor === "staff") &&
+      order.paymentStatus === "paid"
+    ) {
+      const adminOrder = await OrderService.getOrder(cleanId, { includeCodAudit: true });
+      return jsonResponse({ success: true, data: adminOrder ?? order }, 200, request);
+    }
+
     return jsonResponse({ success: true, data: order }, 200, request);
   } catch (error) {
     return safeApiError("GET /api/v1/orders/[id]", error, "Failed to load order", 500, request);
@@ -68,7 +77,12 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     const updated = await OrderService.updateOrderStatus(
       cleanId,
       validated.data.status,
-      validated.data.courier
+      validated.data.courier,
+      auth.user.email,
+      {
+        clearTrackingUrl: validated.data.clearTrackingUrl,
+        clearTracking: validated.data.clearTracking,
+      }
     );
     if (!updated) {
       return jsonResponse(
@@ -81,13 +95,18 @@ export async function PATCH(request: Request, { params }: RouteParams) {
     return jsonResponse(
       {
         success: true,
-        message: `Order '${cleanId}' status updated to '${validated.data.status}'`,
+        message: validated.data.status
+          ? `Order '${cleanId}' status updated to '${updated.orderStatus}'`
+          : `Order '${cleanId}' tracking details updated`,
         data: updated,
       },
       200,
       request
     );
   } catch (error) {
+    if (error instanceof DomainError) {
+      return jsonResponse({ success: false, error: error.message }, error.status, request);
+    }
     return safeApiError(
       "PATCH /api/v1/orders/[id]",
       error,

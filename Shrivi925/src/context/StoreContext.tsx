@@ -223,13 +223,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   }, [showToast]);
 
   const hydrateAuthSession = useCallback(async () => {
-    const token = shriviApi.auth.getToken();
-    if (!token) {
-      setUser(null);
-      setAddresses([]);
-      setAuthLoading(false);
-      return;
-    }
+    shriviApi.auth.clearLegacyToken();
 
     try {
       const res = await shriviApi.auth.me();
@@ -237,12 +231,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         setUser(res.data.user);
         void refreshAddresses();
       } else if (res.status === 401 || res.status === 403 || res.status === 404) {
-        shriviApi.auth.clearToken();
         setUser(null);
         setAddresses([]);
       }
     } catch {
-      // Preserve token across aborted navigations / transient network blips
+      // Ignore aborted navigations / transient network blips
     } finally {
       setAuthLoading(false);
     }
@@ -422,10 +415,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const login = async (email: string, password: string): Promise<ActionResult> => {
     const res = await shriviApi.auth.login({ email, password });
-    if (!res.success || !res.data?.token || !res.data?.user) {
+    if (!res.success || !res.data?.user) {
       return { success: false, error: res.error || "Invalid email or password" };
     }
-    shriviApi.auth.setToken(res.data.token);
+    shriviApi.auth.clearLegacyToken();
     setUser(res.data.user);
     void refreshAddresses();
     showToast("Signed in successfully");
@@ -439,10 +432,10 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     password: string;
   }): Promise<ActionResult> => {
     const res = await shriviApi.auth.register(payload);
-    if (!res.success || !res.data?.token || !res.data?.user) {
+    if (!res.success || !res.data?.user) {
       return { success: false, error: res.error || "Unable to create account" };
     }
-    shriviApi.auth.setToken(res.data.token);
+    shriviApi.auth.clearLegacyToken();
     setUser(res.data.user);
     setAddresses([]);
     showToast("Account created successfully");

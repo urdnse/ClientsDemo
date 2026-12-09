@@ -19,7 +19,7 @@ import {
 
 export function SearchClient() {
   const searchParams = useSearchParams();
-  const initialQuery = searchParams.get("q") ?? "";
+  const initialQuery = searchParams?.get("q") ?? "";
   const {
     products: catalogProducts,
     categories,
@@ -36,7 +36,7 @@ export function SearchClient() {
   const [retryNonce, setRetryNonce] = useState(0);
 
   useEffect(() => {
-    setQuery(searchParams.get("q") ?? "");
+    setQuery(searchParams?.get("q") ?? "");
   }, [searchParams]);
 
   const trimmedQuery = query.trim();

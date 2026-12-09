@@ -1,7 +1,14 @@
+import { DomainError } from "@/server/errors/domainError";
 import { prisma } from "@/server/db/prisma";
-import { assertJwtConfigured, generateToken } from "@/server/auth/tokens";
+import { CUSTOMER_SESSION_TTL_SECONDS } from "@/server/auth/customerSessions";
+import { assertJwtConfigured, generateCustomerToken } from "@/server/auth/tokens";
 import { hashPassword } from "@/server/security/passwords";
-import { authRateLimiter } from "@/server/security/rateLimiter";
+import {
+  authRateLimiter,
+  buildRateLimitErrorResponse,
+  buildScopedRateLimitKey,
+  extractTrustedClientIp,
+} from "@/server/security/rateLimiter";
 import {
   attachSessionCookie,
   handleOptions,
@@ -20,18 +27,14 @@ export async function OPTIONS(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const ip = request.headers.get("x-forwarded-for")?.split(",")[0] || "unknown";
-    const rateKey = `register:${ip}`;
-    const rateCheck = authRateLimiter.check(rateKey, 10, 15 * 60 * 1000);
+    const ip = extractTrustedClientIp(request);
+    const rateKey = buildScopedRateLimitKey("register:ip", ["ip", ip]);
+    const rateCheck = await authRateLimiter.check(rateKey, 10, 15 * 60 * 1000);
 
     if (!rateCheck.allowed) {
-      return jsonResponse(
-        {
-          success: false,
-          error: `Too many registration attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
-          retryAfter: rateCheck.retryAfterSeconds,
-        },
-        429,
+      return buildRateLimitErrorResponse(
+        rateCheck,
+        `Too many registration attempts. Please try again in ${rateCheck.retryAfterSeconds} seconds.`,
         request
       );
     }
@@ -78,11 +81,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const existingUser = await prisma.user.findUnique({ where: { email } });
-    if (existingUser) {
-      return jsonResponse(
-        { success: false, error: "An account with this email address already exists." },
-        409,
+    const acctRateCheck = await authRateLimiter.check(
+      buildScopedRateLimitKey("register:acct", ["email", email]),
+      5,
+      15 * 60 * 1000
+    );
+    if (!acctRateCheck.allowed) {
+      return buildRateLimitErrorResponse(
+        acctRateCheck,
+        `Too many registration attempts. Please try again in ${acctRateCheck.retryAfterSeconds} seconds.`,
         request
       );
     }
@@ -90,8 +97,29 @@ export async function POST(request: Request) {
     assertJwtConfigured();
     const passwordHash = await hashPassword(password);
 
-    const createdUser = await prisma.$transaction(
+    const { createdUser, token } = await prisma.$transaction(
       async (tx) => {
+        const existingUser = await tx.user.findUnique({
+          where: { email },
+          select: { id: true },
+        });
+        if (existingUser) {
+          throw new DomainError("An account with this email address already exists.", 409);
+        }
+
+        // Prevent unverified self-service registration from claiming pre-existing guest
+        // Customer / Order records (and exposing historical guest order & address PII).
+        const [existingCustomer, existingGuestOrder] = await Promise.all([
+          tx.customer.findUnique({ where: { email }, select: { id: true } }),
+          tx.order.findFirst({ where: { customerEmail: email }, select: { id: true } }),
+        ]);
+        if (existingCustomer || existingGuestOrder) {
+          throw new DomainError(
+            "Unable to complete self-service registration for this email because prior guest checkout records require verification. Please track your order by Order ID or contact SHRIVI Care.",
+            409
+          );
+        }
+
         const userRecord = await tx.user.create({
           data: {
             name,
@@ -102,60 +130,74 @@ export async function POST(request: Request) {
           },
         });
 
-        await tx.customer.upsert({
-          where: { email },
-          update: {
-            name,
-            phone,
-          },
-          create: {
+        await tx.customer.create({
+          data: {
             name,
             email,
             phone,
           },
         });
 
-        return userRecord;
+        const sessionUser: User = {
+          id: userRecord.id,
+          name: userRecord.name,
+          email: userRecord.email,
+          role: "customer",
+          phone: userRecord.phone || undefined,
+          passwordHash: userRecord.passwordHash,
+          createdAt: userRecord.createdAt.toISOString(),
+        };
+
+        const issued = generateCustomerToken(sessionUser, CUSTOMER_SESSION_TTL_SECONDS);
+        await tx.customerSession.create({
+          data: {
+            userId: userRecord.id,
+            tokenId: issued.tokenId,
+            expiresAt: issued.expiresAt,
+          },
+        });
+
+        return { createdUser: userRecord, token: issued.token };
       },
       { maxWait: 10000, timeout: 20000 }
     );
 
-    const apiUser: User = {
+    const safeUser = {
       id: createdUser.id,
-      name: createdUser.name,
       email: createdUser.email,
-      role: "customer",
+      name: createdUser.name,
+      role: "customer" as const,
       phone: createdUser.phone || undefined,
-      passwordHash: createdUser.passwordHash,
       createdAt: createdUser.createdAt.toISOString(),
     };
 
-    const token = generateToken(apiUser);
-    const safeUser = {
-      id: apiUser.id,
-      email: apiUser.email,
-      name: apiUser.name,
-      role: apiUser.role,
-      phone: apiUser.phone,
-      createdAt: apiUser.createdAt,
-    };
+    const isWebStorefront =
+      request.headers.get("x-client-type")?.toLowerCase() === "shrivi-web-storefront";
 
     const response = jsonResponse(
       {
         success: true,
         message: "Account created successfully",
-        data: {
-          user: safeUser,
-          token,
-          expiresIn: 86400 * 7,
-        },
+        data: isWebStorefront
+          ? {
+              user: safeUser,
+              expiresIn: CUSTOMER_SESSION_TTL_SECONDS,
+            }
+          : {
+              user: safeUser,
+              token,
+              expiresIn: CUSTOMER_SESSION_TTL_SECONDS,
+            },
       },
       201,
       request
     );
 
-    return attachSessionCookie(response, token, request, 86400 * 7);
+    return attachSessionCookie(response, token, request, CUSTOMER_SESSION_TTL_SECONDS);
   } catch (error) {
+    if (error instanceof DomainError) {
+      return jsonResponse({ success: false, error: error.message }, error.status, request);
+    }
     return safeApiError("POST /api/v1/auth/register", error, "Registration failed", 500, request);
   }
 }

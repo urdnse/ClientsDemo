@@ -374,7 +374,7 @@ export const CURATED_COLLECTIONS = [
     title: "Minimal Silver",
     subtitle: "Clean architectural lines",
     image: STITCH_IMAGES.solitaireRing,
-    href: "/collections?colour=Minimal",
+    href: "/collections?colour=Silver",
   },
   {
     title: "Statement Jewellery",
@@ -448,7 +448,7 @@ export const SHOP_BY_COLOUR = [
     label: "Oxidised Silver",
     subtitle: "Artisanal bohemian depth",
     image: STITCH_IMAGES.colorOxidisedSilver,
-    href: "/collections?colour=Minimal",
+    href: "/collections?colour=Oxidised",
     colorHex: "#6B7280",
   },
 ];

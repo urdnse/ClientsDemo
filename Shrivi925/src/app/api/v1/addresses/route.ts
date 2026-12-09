@@ -1,4 +1,4 @@
-import { authenticateRequest } from "@/server/middleware/auth";
+import { requireServerCustomerAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { AddressService } from "@/server/services/addressService";
 
@@ -9,14 +9,21 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const user = authenticateRequest(request);
-  if (!user) {
+  const auth = await requireServerCustomerAuth(request);
+  if (!auth.authorized) {
     return jsonResponse(
-      { success: false, error: "Unauthorized: Sign in to view saved addresses." },
-      401,
+      {
+        success: false,
+        error:
+          auth.status === 503
+            ? auth.error
+            : "Unauthorized: Sign in to view saved addresses.",
+      },
+      auth.status,
       request
     );
   }
+  const user = auth.user;
 
   try {
     const addresses = await AddressService.listForUser(user);
@@ -35,14 +42,19 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const user = authenticateRequest(request);
-  if (!user) {
+  const auth = await requireServerCustomerAuth(request);
+  if (!auth.authorized) {
     return jsonResponse(
-      { success: false, error: "Unauthorized: Sign in to save an address." },
-      401,
+      {
+        success: false,
+        error:
+          auth.status === 503 ? auth.error : "Unauthorized: Sign in to save an address.",
+      },
+      auth.status,
       request
     );
   }
+  const user = auth.user;
 
   try {
     const body = await request.json().catch(() => null);

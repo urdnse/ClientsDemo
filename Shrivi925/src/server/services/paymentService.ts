@@ -151,6 +151,15 @@ export class PaymentService {
       );
     }
 
+    const methodLower = (order.paymentMethod || "").toLowerCase();
+    if (methodLower.includes("cash") || methodLower.includes("cod")) {
+      throw new PaymentServiceError(
+        400,
+        "Online payment cannot be initiated for a Cash on Delivery order.",
+        "INVALID_PAYMENT_METHOD"
+      );
+    }
+
     if (order.paymentStatus === "PAID") {
       throw new PaymentServiceError(409, "Order has already been paid.", "ORDER_ALREADY_PAID");
     }
@@ -222,6 +231,12 @@ export class PaymentService {
         const freshOrder = await tx.order.findUnique({ where: { id: order.id } });
         if (!freshOrder) {
           throw new PaymentServiceError(404, `Order ${order.id} does not exist.`, "ORDER_NOT_FOUND");
+        }
+        if (freshOrder.orderStatus === "CANCELLED") {
+          throw new PaymentServiceError(400, "Cannot create payment for a cancelled order.", "ORDER_CANCELLED");
+        }
+        if (freshOrder.paymentStatus === "REFUNDED") {
+          throw new PaymentServiceError(400, "Cannot create payment for a refunded order.", "ORDER_REFUNDED");
         }
         if (freshOrder.paymentStatus === "PAID") {
           throw new PaymentServiceError(409, "Order has already been paid.", "ORDER_ALREADY_PAID");
@@ -672,6 +687,14 @@ export class PaymentService {
         };
       }
 
+      if (order.paymentStatus === "REFUNDED") {
+        return {
+          handled: true,
+          status: 200,
+          message: "Ignored payment capture webhook for refunded order.",
+        };
+      }
+
       const validationError = await this.validateGatewayPaymentEntity(
         db,
         order,
@@ -696,22 +719,37 @@ export class PaymentService {
         };
       }
 
-      const confirmResult = await this.confirmOrderPayment(db, {
-        orderId: order.id,
-        gatewayOrderId: rzpOrderId,
-        paymentId: rzpPaymentId,
-        webhookEventId,
-        amount: order.totalAmount,
-        rawPayload: sanitizePaymentMetadata({
-          event: eventType,
-          webhookEventId,
+      let confirmResult: { alreadyProcessed: boolean; conflict?: boolean };
+      try {
+        confirmResult = await this.confirmOrderPayment(db, {
+          orderId: order.id,
+          gatewayOrderId: rzpOrderId,
           paymentId: rzpPaymentId,
-          orderId: rzpOrderId,
-          amount: entity?.amount ?? null,
-          currency: entity?.currency ?? null,
-          method: entity?.method ?? null,
-        }),
-      });
+          webhookEventId,
+          amount: order.totalAmount,
+          rawPayload: sanitizePaymentMetadata({
+            event: eventType,
+            webhookEventId,
+            paymentId: rzpPaymentId,
+            orderId: rzpOrderId,
+            amount: entity?.amount ?? null,
+            currency: entity?.currency ?? null,
+            method: entity?.method ?? null,
+          }),
+        });
+      } catch (err) {
+        if (
+          err instanceof PaymentServiceError &&
+          (err.code === "ORDER_CANCELLED" || err.code === "ORDER_REFUNDED")
+        ) {
+          return {
+            handled: false,
+            status: err.status,
+            message: err.message,
+          };
+        }
+        throw err;
+      }
 
       return {
         handled: true,
@@ -942,21 +980,67 @@ export class PaymentService {
   ): Promise<{ alreadyProcessed: boolean; conflict?: boolean }> {
     try {
       return await db.$transaction(async (tx) => {
+        const currentBefore = await tx.order.findUnique({ where: { id: params.orderId } });
+        if (!currentBefore) {
+          throw new PaymentServiceError(404, `Order ${params.orderId} does not exist.`, "ORDER_NOT_FOUND");
+        }
+        if (currentBefore.orderStatus === "CANCELLED") {
+          throw new PaymentServiceError(
+            409,
+            "Cannot confirm payment for a cancelled order.",
+            "ORDER_CANCELLED"
+          );
+        }
+        if (currentBefore.paymentStatus === "REFUNDED") {
+          throw new PaymentServiceError(
+            409,
+            "Cannot confirm payment for a refunded order.",
+            "ORDER_REFUNDED"
+          );
+        }
+        if (currentBefore.paymentStatus === "PAID") {
+          if (currentBefore.paymentId && currentBefore.paymentId !== params.paymentId) {
+            return { alreadyProcessed: false, conflict: true };
+          }
+          return { alreadyProcessed: true };
+        }
+
+        const nextOrderStatus =
+          currentBefore.orderStatus === "PENDING" ? "CONFIRMED" : currentBefore.orderStatus;
+
         const updated = await tx.order.updateMany({
           where: {
             id: params.orderId,
+            orderStatus: { in: ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"] },
             paymentStatus: { in: ["PENDING", "FAILED"] },
           },
           data: {
             paymentStatus: "PAID",
             paymentId: params.paymentId,
-            orderStatus: "CONFIRMED",
+            orderStatus: nextOrderStatus,
           },
         });
 
         if (updated.count === 0) {
           const current = await tx.order.findUnique({ where: { id: params.orderId } });
-          if (current?.paymentStatus === "PAID") {
+          if (!current) {
+            throw new PaymentServiceError(404, `Order ${params.orderId} does not exist.`, "ORDER_NOT_FOUND");
+          }
+          if (current.orderStatus === "CANCELLED") {
+            throw new PaymentServiceError(
+              409,
+              "Cannot confirm payment for a cancelled order.",
+              "ORDER_CANCELLED"
+            );
+          }
+          if (current.paymentStatus === "REFUNDED") {
+            throw new PaymentServiceError(
+              409,
+              "Cannot confirm payment for a refunded order.",
+              "ORDER_REFUNDED"
+            );
+          }
+          if (current.paymentStatus === "PAID") {
             if (current.paymentId && current.paymentId !== params.paymentId) {
               return { alreadyProcessed: false, conflict: true };
             }
@@ -1021,7 +1105,12 @@ export class PaymentService {
     try {
       return await db.$transaction(async (tx) => {
         const current = await tx.order.findUnique({ where: { id: params.orderId } });
-        if (!current || current.paymentStatus === "PAID") {
+        if (
+          !current ||
+          current.paymentStatus === "PAID" ||
+          current.paymentStatus === "REFUNDED" ||
+          current.orderStatus === "CANCELLED"
+        ) {
           return { alreadyProcessed: true };
         }
 
@@ -1039,7 +1128,11 @@ export class PaymentService {
 
         if (current.paymentStatus === "PENDING") {
           await tx.order.updateMany({
-            where: { id: params.orderId, paymentStatus: "PENDING" },
+            where: {
+              id: params.orderId,
+              orderStatus: { in: ["PENDING", "CONFIRMED", "PROCESSING", "SHIPPED", "DELIVERED"] },
+              paymentStatus: "PENDING",
+            },
             data: { paymentStatus: "FAILED" },
           });
         }

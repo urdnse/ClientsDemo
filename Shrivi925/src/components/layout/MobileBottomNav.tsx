@@ -8,6 +8,7 @@ import { useStore } from "@/context/StoreContext";
 
 export function MobileBottomNav() {
   const pathname = usePathname();
+  const currentPath = pathname ?? "";
   const { cartCount, setCartOpen } = useStore();
 
   return (
@@ -19,7 +20,7 @@ export function MobileBottomNav() {
         href="/"
         prefetch={true}
         className={`flex flex-col items-center gap-0.5 py-xs ${
-          pathname === "/" ? "text-primary" : "text-on-surface-variant hover:text-primary"
+          currentPath === "/" ? "text-primary" : "text-on-surface-variant hover:text-primary"
         }`}
       >
         <Home className="w-[20px] h-[20px]" strokeWidth={1.6} aria-hidden="true" />
@@ -29,7 +30,7 @@ export function MobileBottomNav() {
         href="/collections"
         prefetch={true}
         className={`flex flex-col items-center gap-0.5 py-xs ${
-          pathname.startsWith("/collections")
+          currentPath.startsWith("/collections")
             ? "text-primary"
             : "text-on-surface-variant hover:text-primary"
         }`}
@@ -41,7 +42,7 @@ export function MobileBottomNav() {
         href="/wishlist"
         prefetch={true}
         className={`flex flex-col items-center gap-0.5 py-xs ${
-          pathname.startsWith("/wishlist")
+          currentPath.startsWith("/wishlist")
             ? "text-primary"
             : "text-on-surface-variant hover:text-primary"
         }`}

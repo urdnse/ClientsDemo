@@ -1,5 +1,9 @@
 import { NextResponse } from "next/server";
 import {
+  createSignedBffClientIpHeaders,
+  parsePositiveRetryAfterSeconds,
+} from "@/lib/client-ip";
+import {
   ADMIN_SESSION_TTL_SECONDS,
   attachAdminSessionCookie,
   getBackendApiBase,
@@ -20,11 +24,18 @@ export async function POST(request: Request) {
       );
     }
 
+    const signedClientIpHeaders = createSignedBffClientIpHeaders({
+      request,
+      method: "POST",
+      path: "/api/v1/admin/auth/login",
+    });
+
     const upstream = await fetch(`${getBackendApiBase()}/admin/auth/login`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
         "X-Client-Type": "shrivi-admin-bff",
+        ...signedClientIpHeaders,
       },
       body: JSON.stringify({ email, password }),
       cache: "no-store",
@@ -33,13 +44,31 @@ export async function POST(request: Request) {
     const json = await upstream.json().catch(() => null);
 
     if (!upstream.ok || !json?.success || !json?.data?.token || !json?.data?.user) {
-      return NextResponse.json(
+      const status = upstream.status >= 400 ? upstream.status : 401;
+      const retryAfter =
+        status === 429
+          ? parsePositiveRetryAfterSeconds(upstream.headers.get("retry-after"), json?.retryAfter)
+          : null;
+
+      const errorResponse = NextResponse.json(
         {
           success: false,
-          error: json?.error || "Authentication failed.",
+          error:
+            typeof json?.error === "string" && json.error.trim()
+              ? json.error
+              : status === 429
+              ? "Too many failed login attempts. Please try again shortly."
+              : "Authentication failed.",
+          ...(retryAfter !== null ? { retryAfter } : {}),
         },
-        { status: upstream.status >= 400 ? upstream.status : 401 }
+        { status }
       );
+
+      if (retryAfter !== null) {
+        errorResponse.headers.set("Retry-After", String(retryAfter));
+      }
+
+      return errorResponse;
     }
 
     const role = json.data.user.role;

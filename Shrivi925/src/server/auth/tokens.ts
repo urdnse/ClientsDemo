@@ -31,6 +31,7 @@ function getJwtSecret(): string {
 }
 
 export interface TokenPayload {
+  typ?: "customer_access" | "admin_access" | "order_receipt";
   sub: string;
   email: string;
   name: string;
@@ -44,6 +45,7 @@ export interface AdminTokenPayload extends TokenPayload {
   jti: string;
 }
 
+const MAX_REVOKED_JTIS = 10_000;
 const revokedTokenJtis = new Map<string, number>();
 
 function pruneRevokedTokens(nowSeconds: number): void {
@@ -51,6 +53,11 @@ function pruneRevokedTokens(nowSeconds: number): void {
     if (exp <= nowSeconds) {
       revokedTokenJtis.delete(jti);
     }
+  }
+  while (revokedTokenJtis.size >= MAX_REVOKED_JTIS) {
+    const oldestKey = revokedTokenJtis.keys().next().value;
+    if (!oldestKey) break;
+    revokedTokenJtis.delete(oldestKey);
   }
 }
 
@@ -145,18 +152,32 @@ function verifySignedPayload<T>(token: string): T | null {
   }
 }
 
-export function generateToken(user: User, expiresInSeconds = 86400 * 7): string {
+export function generateCustomerToken(
+  user: User,
+  expiresInSeconds = 86400 * 7
+): { token: string; tokenId: string; expiresAt: Date } {
   const now = Math.floor(Date.now() / 1000);
+  const exp = now + expiresInSeconds;
+  const tokenId = crypto.randomBytes(16).toString("hex");
   const payload: TokenPayload = {
+    typ: "customer_access",
     sub: user.id,
     email: user.email,
     name: user.name,
     role: user.role,
-    jti: crypto.randomBytes(12).toString("hex"),
+    jti: tokenId,
     iat: now,
-    exp: now + expiresInSeconds,
+    exp,
   };
-  return signTokenPayload(payload);
+  return {
+    token: signTokenPayload(payload),
+    tokenId,
+    expiresAt: new Date(exp * 1000),
+  };
+}
+
+export function generateToken(user: User, expiresInSeconds = 86400 * 7): string {
+  return generateCustomerToken(user, expiresInSeconds).token;
 }
 
 export function generateAdminToken(
@@ -167,6 +188,7 @@ export function generateAdminToken(
   const exp = now + expiresInSeconds;
   const tokenId = crypto.randomBytes(16).toString("hex");
   const payload: AdminTokenPayload = {
+    typ: "admin_access",
     sub: user.id,
     email: user.email,
     name: user.name,
@@ -210,7 +232,7 @@ export function verifyAdminToken(token: string): AdminTokenPayload | null {
     const now = Math.floor(Date.now() / 1000);
     if (
       !payload ||
-      payload.typ === "order_receipt" ||
+      payload.typ !== "admin_access" ||
       !payload.sub ||
       !payload.role ||
       typeof payload.jti !== "string" ||
@@ -237,16 +259,24 @@ export function revokeToken(token: string): boolean {
   return true;
 }
 
-export function verifyToken(token: string): TokenPayload | null {
+export function verifyToken(token: string): (TokenPayload & { jti: string }) | null {
   const payload = verifySignedPayload<TokenPayload & { typ?: string }>(token);
-  if (!payload || payload.typ === "order_receipt" || !payload.sub || !payload.role) {
+  if (
+    !payload ||
+    payload.typ === "order_receipt" ||
+    payload.typ === "admin_access" ||
+    !payload.sub ||
+    typeof payload.jti !== "string" ||
+    !payload.jti.trim() ||
+    payload.role !== "customer"
+  ) {
     return null;
   }
   const tokenKey = payload.jti || crypto.createHash("sha256").update(token).digest("hex");
   if (revokedTokenJtis.has(tokenKey)) {
     return null;
   }
-  return payload;
+  return payload as TokenPayload & { jti: string };
 }
 
 export function generateOrderReceiptToken(

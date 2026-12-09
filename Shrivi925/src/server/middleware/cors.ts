@@ -36,6 +36,11 @@ function parseOrigin(raw?: string | null): string | null {
 export function getAllowedOrigins(): string[] {
   const allowed = new Set<string>([PRODUCTION_STOREFRONT_ORIGIN]);
 
+  const configuredStorefrontOrigin = parseOrigin(process.env.STOREFRONT_ORIGIN);
+  if (configuredStorefrontOrigin) {
+    allowed.add(configuredStorefrontOrigin);
+  }
+
   const configuredAdminOrigin = parseOrigin(process.env.ADMIN_ORIGIN);
   if (configuredAdminOrigin) {
     allowed.add(configuredAdminOrigin);

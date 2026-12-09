@@ -1,0 +1,68 @@
+{
+  "_instructions": "Populate the 'products' array below with client-approved SHRIVI jewellery data. Never reuse demo SKUs (SHR-*-001 through SHR-*-026) or /images/demo/ paths. Upload photographs via Admin -> Cloudinary signed upload (folder: shrivi/products) and paste the verified https://res.cloudinary.com/... URLs below.",
+  "_fieldGuide": {
+    "mandatory": {
+      "sku": "Unique uppercase identifier (3-40 chars, A-Z/0-9/hyphen, e.g. SHR-RIN-101). Do NOT reuse demo SKUs SHR-*-001..026.",
+      "name": "Final client-approved product title (>= 3 chars).",
+      "slug": "Unique lowercase hyphenated URL slug (e.g. royale-solitaire-925-ring).",
+      "description": "Authentic product story covering craftsmanship, stone/motif, and wearing occasion (>= 15 chars).",
+      "price": "Selling price in whole INR integers (e.g. 2499).",
+      "categorySlug": "Must match an existing category slug: earrings | rings | necklaces | pendants | bracelets | anklets | sets | men | kids.",
+      "stock": "Non-negative integer available units (e.g. 12).",
+      "image": "Primary verified Cloudinary HTTPS URL (https://res.cloudinary.com/<cloud>/image/upload/...)."
+    },
+    "recommendedAndOptional": {
+      "originalPrice": "Optional integer MRP >= price (defaults to price if omitted).",
+      "secondaryImage": "Optional second hover photo (verified https://res.cloudinary.com/... URL or null).",
+      "gallery": "Optional array of verified Cloudinary HTTPS URLs shown in PDP carousel (defaults to [image]).",
+      "collection": "Optional collection handle: timeless-classics | statement-silver | everyday-elegance | modern-essentials | bridal-silver (defaults to timeless-classics).",
+      "badge": "Optional short tag such as 'New Launch' or 'Bestseller', or null.",
+      "status": "Optional 'DRAFT' | 'ACTIVE' | 'ARCHIVED' (defaults safely to 'DRAFT' until approved to go live).",
+      "isNewArrival": "Optional boolean (default false).",
+      "isBestseller": "Optional boolean (default false).",
+      "finishOptions": "Optional array of metal/plating finishes (defaults to ['925 Sterling Silver']).",
+      "sizeOptions": "Optional array of ring/chain sizes (e.g. ['6', '7', '8', 'Adjustable'], defaults to []).",
+      "specifications": {
+        "metal": "Optional string (defaults to '925 Sterling Silver').",
+        "purity": "Optional string (defaults to '92.5% Pure Silver').",
+        "plating": "Optional string (defaults to 'Rhodium Anti-Tarnish Coating').",
+        "weight": "Strongly recommended verified gram weight (e.g. '4.2 grams (approx)').",
+        "stone": "Strongly recommended stone detail or 'None'.",
+        "hallmark": "Optional string (defaults to 'BIS Hallmarked')."
+      }
+    }
+  },
+  "products": [
+    {
+      "sku": "<UNIQUE_CLIENT_SKU_EG_SHR-RIN-101>",
+      "name": "<Client Approved Product Name>",
+      "slug": "<client-approved-product-slug>",
+      "categorySlug": "rings",
+      "collection": "timeless-classics",
+      "badge": null,
+      "price": 1999,
+      "originalPrice": 2499,
+      "stock": 10,
+      "status": "DRAFT",
+      "isNewArrival": true,
+      "isBestseller": false,
+      "image": "https://res.cloudinary.com/<your-cloud-name>/image/upload/v1/shrivi/products/primary.webp",
+      "secondaryImage": "https://res.cloudinary.com/<your-cloud-name>/image/upload/v1/shrivi/products/styled.webp",
+      "gallery": [
+        "https://res.cloudinary.com/<your-cloud-name>/image/upload/v1/shrivi/products/primary.webp",
+        "https://res.cloudinary.com/<your-cloud-name>/image/upload/v1/shrivi/products/styled.webp"
+      ],
+      "description": "<Concise client-verified product description covering motif, occasion, and finish>",
+      "finishOptions": ["925 Sterling Silver"],
+      "sizeOptions": ["6", "7", "8", "Adjustable"],
+      "specifications": {
+        "metal": "925 Sterling Silver",
+        "purity": "92.5% Pure Silver",
+        "plating": "Rhodium Anti-Tarnish Coating",
+        "weight": "<exact weight in grams>",
+        "stone": "<stone details or None>",
+        "hallmark": "BIS Hallmarked"
+      }
+    }
+  ]
+}

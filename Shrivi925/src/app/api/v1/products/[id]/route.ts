@@ -1,5 +1,7 @@
+import { DomainError } from "@/server/errors/domainError";
 import { ProductService } from "@/server/services/productService";
-import { requireServerAdminAuth } from "@/server/middleware/auth";
+import { toPublicProductDto } from "@/server/services/silverPricingService";
+import { hasAdminAuthAttempt, requireServerAdminAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { validateProductUpdateInput } from "@/server/validation/apiValidation";
 
@@ -21,6 +23,12 @@ export async function GET(request: Request, { params }: RouteParams) {
       return jsonResponse({ success: false, error: "Valid product identifier is required" }, 400, request);
     }
 
+    const adminAuth = await requireServerAdminAuth(request, "products:read");
+    if (!adminAuth.authorized && hasAdminAuthAttempt(request)) {
+      return jsonResponse({ success: false, error: adminAuth.error }, adminAuth.status, request);
+    }
+    const isPrivileged = adminAuth.authorized;
+
     const product = await ProductService.getProduct(cleanId);
     if (!product) {
       return jsonResponse(
@@ -30,14 +38,15 @@ export async function GET(request: Request, { params }: RouteParams) {
       );
     }
 
-    if (product.status !== "active") {
-      const auth = await requireServerAdminAuth(request, "products:read");
-      if (!auth.authorized) {
-        return jsonResponse({ success: false, error: auth.error }, auth.status, request);
-      }
+    if (product.status !== "active" && !isPrivileged) {
+      return jsonResponse({ success: false, error: adminAuth.error }, adminAuth.status, request);
     }
 
-    return jsonResponse({ success: true, data: product }, 200, request);
+    return jsonResponse(
+      { success: true, data: isPrivileged ? product : toPublicProductDto(product) },
+      200,
+      request
+    );
   } catch (error) {
     return safeApiError("GET /api/v1/products/[id]", error, "Failed to load product", 500, request);
   }
@@ -78,6 +87,9 @@ export async function PUT(request: Request, { params }: RouteParams) {
       request
     );
   } catch (error) {
+    if (error instanceof DomainError) {
+      return jsonResponse({ success: false, error: error.message }, error.status, request);
+    }
     return safeApiError("PUT /api/v1/products/[id]", error, "Failed to update product", 500, request);
   }
 }
@@ -95,9 +107,9 @@ export async function DELETE(request: Request, { params }: RouteParams) {
       return jsonResponse({ success: false, error: "Valid product identifier is required" }, 400, request);
     }
 
-    const deleted = await ProductService.deleteProduct(cleanId);
+    const result = await ProductService.deleteProduct(cleanId);
 
-    if (!deleted) {
+    if (!result) {
       return jsonResponse(
         { success: false, error: `Product '${cleanId}' not found` },
         404,
@@ -105,12 +117,31 @@ export async function DELETE(request: Request, { params }: RouteParams) {
       );
     }
 
+    if (result.action === "archived") {
+      return jsonResponse(
+        {
+          success: true,
+          message: `Product '${cleanId}' archived because it appears in historical orders`,
+          data: { action: "archived", product: result.product },
+        },
+        200,
+        request
+      );
+    }
+
     return jsonResponse(
-      { success: true, message: `Product '${cleanId}' successfully removed` },
+      {
+        success: true,
+        message: `Product '${cleanId}' successfully removed`,
+        data: { action: "deleted" },
+      },
       200,
       request
     );
   } catch (error) {
+    if (error instanceof DomainError) {
+      return jsonResponse({ success: false, error: error.message }, error.status, request);
+    }
     return safeApiError("DELETE /api/v1/products/[id]", error, "Failed to delete product", 500, request);
   }
 }

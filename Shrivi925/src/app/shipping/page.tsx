@@ -1,9 +1,10 @@
 import React from "react";
+import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
   title: "Shipping & Delivery",
-  description: "SHRIVI shipping, packaging, and worldwide delivery information.",
+  description: "SHRIVI shipping, packaging, and order tracking information.",
 };
 
 export default function ShippingPage() {
@@ -24,10 +25,7 @@ export default function ShippingPage() {
             Shipping Policy
           </h2>
           <p className="font-body text-body-md text-on-surface-variant">
-            SHRIVI offers tracked domestic delivery across India—including Cash on
-            Delivery (COD) for eligible pin codes—as well as worldwide delivery.
-            Exact transit timelines and shipping rates will be finalized prior to
-            production launch.
+            SHRIVI provides complimentary insured delivery across India on checkout orders, including Cash on Delivery (COD) for serviceable pin codes.
           </p>
         </section>
 
@@ -43,12 +41,17 @@ export default function ShippingPage() {
 
         <section className="bg-surface-container border border-outline rounded-sm p-lg md:p-xl">
           <h2 className="font-headline text-headline-sm text-on-surface mb-sm">
-            Order Tracking Instructions
+            Order Tracking
           </h2>
-          <p className="font-body text-body-md text-on-surface-variant">
-            Once dispatched, tracking updates are available inside My Orders in your
-            SHRIVI account and via WhatsApp/email notifications.
+          <p className="font-body text-body-md text-on-surface-variant mb-md">
+            Once dispatched, courier name, tracking number, and live tracking links are published directly on your order details page.
           </p>
+          <Link
+            href="/track-order"
+            className="inline-flex bg-primary text-on-primary hover:bg-primary-hover px-lg py-sm rounded-sm font-label text-label-md uppercase tracking-widest"
+          >
+            Track Your Order
+          </Link>
         </section>
       </div>
     </div>

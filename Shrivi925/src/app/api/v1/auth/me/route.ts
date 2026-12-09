@@ -1,4 +1,4 @@
-import { authenticateRequest } from "@/server/middleware/auth";
+import { requireServerCustomerAuth } from "@/server/middleware/auth";
 import { handleOptions, jsonResponse, safeApiError } from "@/server/middleware/cors";
 import { serverDb } from "@/server/db/database";
 import { prisma } from "@/server/db/prisma";
@@ -10,48 +10,45 @@ export async function OPTIONS(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const authUser = authenticateRequest(request);
-  if (!authUser) {
+  try {
+    const auth = await requireServerCustomerAuth(request);
+    if (!auth.authorized) {
+      return jsonResponse({ success: false, error: auth.error }, auth.status, request);
+    }
+
+    const user = await serverDb.getUserById(auth.user.userId);
+    if (!user) {
+      return jsonResponse({ success: false, error: "User not found" }, 404, request);
+    }
+
+    const safeUser = {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+      phone: user.phone,
+      createdAt: user.createdAt,
+    };
+
     return jsonResponse(
-      { success: false, error: "Unauthorized: Missing or invalid bearer token" },
-      401,
+      {
+        success: true,
+        data: { user: safeUser },
+      },
+      200,
       request
     );
+  } catch (error) {
+    return safeApiError("GET /api/v1/auth/me", error, "Failed to load profile", 500, request);
   }
-
-  const user = await serverDb.getUserById(authUser.userId);
-  if (!user) {
-    return jsonResponse({ success: false, error: "User not found" }, 404, request);
-  }
-
-  const safeUser = {
-    id: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
-    phone: user.phone,
-    createdAt: user.createdAt,
-  };
-
-  return jsonResponse(
-    {
-      success: true,
-      data: { user: safeUser },
-    },
-    200,
-    request
-  );
 }
 
 export async function PATCH(request: Request) {
-  const authUser = authenticateRequest(request);
-  if (!authUser) {
-    return jsonResponse(
-      { success: false, error: "Unauthorized: Missing or invalid bearer token" },
-      401,
-      request
-    );
+  const auth = await requireServerCustomerAuth(request);
+  if (!auth.authorized) {
+    return jsonResponse({ success: false, error: auth.error }, auth.status, request);
   }
+  const authUser = auth.user;
 
   try {
     const body = await request.json().catch(() => null);
