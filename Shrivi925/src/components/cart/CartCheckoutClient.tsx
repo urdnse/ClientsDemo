@@ -16,6 +16,7 @@ import {
   ShoppingBag,
   Trash2,
 } from "lucide-react";
+import { SmartAddressFields } from "@/components/address/SmartAddressFields";
 import { useStore } from "@/context/StoreContext";
 import { shriviApi } from "@/lib/api-client";
 import { formatInr } from "@/lib/catalog-mapper";
@@ -1166,84 +1167,30 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
                   />
                 </div>
 
-                <div>
-                  <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
-                    Shipping Address
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.address}
-                    onChange={(e) => {
-                      setSelectedAddressId("custom");
-                      setForm({ ...form, address: e.target.value });
-                    }}
-                    placeholder="House no., street, landmark"
-                    className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-md">
-                  <div>
-                    <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
-                      City
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={form.city}
-                      onChange={(e) => setForm({ ...form, city: e.target.value })}
-                      placeholder="City"
-                      className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
-                      State
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={form.state}
-                      onChange={(e) => setForm({ ...form, state: e.target.value })}
-                      placeholder="State"
-                      className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
-                      PIN Code
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      inputMode="numeric"
-                      pattern="[1-9][0-9]{5}"
-                      maxLength={6}
-                      value={form.pincode}
-                      onChange={(e) => setForm({ ...form, pincode: e.target.value })}
-                      placeholder="6-digit PIN"
-                      className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
-                    Country
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.country}
-                    onChange={(e) => {
-                      setSelectedAddressId("custom");
-                      setForm({ ...form, country: e.target.value });
-                    }}
-                    placeholder="India"
-                    className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-md focus:border-primary focus:outline-none"
-                  />
-                </div>
+                <SmartAddressFields
+                  value={{
+                    street: form.address,
+                    city: form.city,
+                    state: form.state,
+                    pincode: form.pincode,
+                    country: form.country,
+                  }}
+                  onChange={(nextAddr) =>
+                    setForm((prev) => ({
+                      ...prev,
+                      address: nextAddr.street,
+                      city: nextAddr.city,
+                      state: nextAddr.state,
+                      pincode: nextAddr.pincode,
+                      country: nextAddr.country,
+                    }))
+                  }
+                  autoPromptLocation={!authLoading && (!user || (selectedAddressId === "custom" && !addressesLoading))}
+                  isEditingExisting={selectedAddressId !== "custom"}
+                  streetLabel="Shipping Address"
+                  streetPlaceholder="House no., street, landmark"
+                  onManualFieldEdit={() => setSelectedAddressId("custom")}
+                />
 
                 {user && selectedAddressId === "custom" && (
                   <label className="flex items-center gap-xs text-body-sm text-on-surface">

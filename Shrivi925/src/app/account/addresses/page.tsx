@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { MapPin, Pencil, Plus, Trash2 } from "lucide-react";
 import { AccountShell } from "@/components/account/AccountShell";
+import { SmartAddressFields } from "@/components/address/SmartAddressFields";
 import { useStore } from "@/context/StoreContext";
 import type { CustomerAddress } from "@/types";
 
@@ -93,9 +94,9 @@ export default function SavedAddressesPage() {
         {showForm && (
           <form
             onSubmit={handleSubmit}
-            className="bg-surface-container border border-outline rounded-sm p-lg grid grid-cols-1 sm:grid-cols-2 gap-md"
+            className="bg-surface-container border border-outline rounded-sm p-lg flex flex-col gap-md"
           >
-            <div>
+            <div className="sm:w-56">
               <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
                 Address Type
               </label>
@@ -110,51 +111,31 @@ export default function SavedAddressesPage() {
                 <option value="work">Work</option>
               </select>
             </div>
-            <div>
-              <label className="block font-label text-label-sm uppercase text-on-surface-variant mb-xs">
-                Country
-              </label>
-              <input
-                type="text"
-                required
-                value={form.country}
-                onChange={(e) => setForm({ ...form, country: e.target.value })}
-                className="w-full bg-surface border border-outline rounded-sm px-md py-sm text-body-sm"
-              />
-            </div>
-            <input
-              type="text"
-              required
-              placeholder="House / Street / Landmark"
-              value={form.street}
-              onChange={(e) => setForm({ ...form, street: e.target.value })}
-              className="sm:col-span-2 bg-surface border border-outline rounded-sm px-md py-sm text-body-sm"
+
+            <SmartAddressFields
+              value={{
+                street: form.street,
+                city: form.city,
+                state: form.state,
+                pincode: form.pincode,
+                country: form.country,
+              }}
+              onChange={(nextAddr) =>
+                setForm((prev) => ({
+                  ...prev,
+                  street: nextAddr.street,
+                  city: nextAddr.city,
+                  state: nextAddr.state,
+                  pincode: nextAddr.pincode,
+                  country: nextAddr.country,
+                }))
+              }
+              autoPromptLocation={showForm && !editingId}
+              isEditingExisting={Boolean(editingId)}
+              streetLabel="House / Street / Landmark"
+              streetPlaceholder="House / Street / Landmark"
             />
-            <input
-              type="text"
-              required
-              placeholder="City"
-              value={form.city}
-              onChange={(e) => setForm({ ...form, city: e.target.value })}
-              className="bg-surface border border-outline rounded-sm px-md py-sm text-body-sm"
-            />
-            <input
-              type="text"
-              required
-              placeholder="State"
-              value={form.state}
-              onChange={(e) => setForm({ ...form, state: e.target.value })}
-              className="bg-surface border border-outline rounded-sm px-md py-sm text-body-sm"
-            />
-            <input
-              type="text"
-              required
-              maxLength={6}
-              placeholder="6-Digit PIN Code"
-              value={form.pincode}
-              onChange={(e) => setForm({ ...form, pincode: e.target.value })}
-              className="bg-surface border border-outline rounded-sm px-md py-sm text-body-sm"
-            />
+
             <label className="flex items-center gap-xs text-body-sm text-on-surface">
               <input
                 type="checkbox"
@@ -166,10 +147,10 @@ export default function SavedAddressesPage() {
             </label>
 
             {error && (
-              <p className="sm:col-span-2 font-body text-body-sm text-error">{error}</p>
+              <p className="font-body text-body-sm text-error">{error}</p>
             )}
 
-            <div className="sm:col-span-2 flex justify-end gap-sm">
+            <div className="flex justify-end gap-sm">
               <button
                 type="submit"
                 disabled={submitting}

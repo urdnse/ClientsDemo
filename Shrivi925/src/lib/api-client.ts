@@ -5,6 +5,10 @@
  */
 
 import { Product, Category, Coupon, Order, User } from "@/server/types/api";
+import type {
+  PincodeLookupResult,
+  ReverseGeocodeSuggestion,
+} from "@/server/services/locationService";
 import type { AddressInput, CustomerAddress } from "@/types";
 
 const API_BASE =
@@ -237,6 +241,20 @@ export const shriviApi = {
         method: "POST",
         headers: receiptToken ? { "X-Order-Receipt": receiptToken } : undefined,
         body: JSON.stringify(payload),
+      }),
+  },
+
+  location: {
+    lookupPincode: (pincode: string, signal?: AbortSignal) =>
+      apiFetch<PincodeLookupResult>(
+        `location/pincode?pincode=${encodeURIComponent(pincode)}`,
+        { cache: "no-store", signal }
+      ),
+    reverseGeocode: (latitude: number, longitude: number, signal?: AbortSignal) =>
+      apiFetch<ReverseGeocodeSuggestion>("location/reverse-geocode", {
+        method: "POST",
+        body: JSON.stringify({ latitude, longitude }),
+        signal,
       }),
   },
 };
