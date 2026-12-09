@@ -155,6 +155,7 @@ export async function cleanupExpiredRateLimitBuckets(
       SELECT "key"
       FROM "RateLimitBucket"
       WHERE "resetAt" < (NOW() AT TIME ZONE 'UTC') - (${safeGraceMs} * INTERVAL '1 millisecond')
+        AND "key" <> 'geocoder:nominatim:global-slot'
       ORDER BY "resetAt" ASC
       LIMIT ${safeBatchSize}
     )
@@ -163,7 +164,7 @@ export async function cleanupExpiredRateLimitBuckets(
   return deleted.length;
 }
 
-class PersistentRateLimiter {
+export class PersistentRateLimiter {
   private lastCleanupAtMs = 0;
 
   private triggerThrottledCleanup(): void {
