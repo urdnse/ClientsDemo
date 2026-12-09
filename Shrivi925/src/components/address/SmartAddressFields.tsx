@@ -104,35 +104,61 @@ export function SmartAddressFields({
   const [selectedPostOffice, setSelectedPostOffice] = useState<string>("");
   const [pendingConflict, setPendingConflict] = useState<PendingConflictSuggestion | null>(null);
 
-  // Show smart location explanation popup AT MOST ONCE per session without calling geolocation on load
+  // Reset locating mutex on unmount / React strict-mode remount
   useEffect(() => {
-    if (!autoPromptLocation || isEditingExisting) return;
-    if (getSessionPromptDismissed()) return;
+    return () => {
+      locatingRef.current = false;
+    };
+  }, []);
 
+  // Show smart location explanation popup AT MOST ONCE per session without calling geolocation on load,
+  // and react cleanly if the user updates browser location permission (Blocked -> Allowed)
+  useEffect(() => {
     let cancelled = false;
+    let permStatus: PermissionStatus | null = null;
 
-    const maybeOpenPrompt = async () => {
+    const handlePermissionChange = () => {
+      if (!permStatus || cancelled) return;
+      if (permStatus.state !== "denied") {
+        setGpsStatus((prev) => (prev?.type === "denied" ? null : prev));
+      }
+    };
+
+    const initPermissions = async () => {
       try {
         if (typeof navigator !== "undefined" && navigator.permissions?.query) {
-          const perm = await navigator.permissions.query({
+          permStatus = await navigator.permissions.query({
             name: "geolocation" as PermissionName,
           });
-          if (perm.state === "denied") {
+          if (typeof permStatus.addEventListener === "function") {
+            permStatus.addEventListener("change", handlePermissionChange);
+          } else {
+            permStatus.onchange = handlePermissionChange;
+          }
+          if (permStatus.state === "denied") {
             markSessionPromptDismissed();
             return;
           }
         }
       } catch {
-        // Ignore Permissions API unavailability cleanly
+        // Permissions API is optional; continue safely when unsupported (e.g. older WebViews/Safari)
       }
-      if (!cancelled) {
+
+      if (!cancelled && autoPromptLocation && !isEditingExisting && !getSessionPromptDismissed()) {
         setPromptOpen(true);
       }
     };
 
-    void maybeOpenPrompt();
+    void initPermissions();
     return () => {
       cancelled = true;
+      if (permStatus) {
+        if (typeof permStatus.removeEventListener === "function") {
+          permStatus.removeEventListener("change", handlePermissionChange);
+        } else if (permStatus.onchange === handlePermissionChange) {
+          permStatus.onchange = null;
+        }
+      }
     };
   }, [autoPromptLocation, isEditingExisting]);
 
@@ -316,8 +342,20 @@ export function SmartAddressFields({
       setPromptOpen(false);
       setGpsStatus({
         type: "error",
+        canRetry: false,
         message:
-          "Browser location is unavailable on this device. Enter your 6-digit PIN code or type your address manually.",
+          "Location detection is not supported by this browser. Manual address entry and 6-digit PIN lookup are available below.",
+      });
+      return;
+    }
+
+    if (typeof window !== "undefined" && window.isSecureContext === false) {
+      setPromptOpen(false);
+      setGpsStatus({
+        type: "error",
+        canRetry: false,
+        message:
+          "Location detection requires a secure HTTPS connection. Please enter your 6-digit PIN code or address manually.",
       });
       return;
     }
@@ -326,86 +364,107 @@ export function SmartAddressFields({
     setLocatingGps(true);
     setGpsStatus(null);
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          const { latitude, longitude } = position.coords;
-          const res = await shriviApi.location.reverseGeocode(latitude, longitude);
+    try {
+      navigator.geolocation.getCurrentPosition(
+        async (position) => {
+          try {
+            const { latitude, longitude } = position.coords;
+            const res = await shriviApi.location.reverseGeocode(latitude, longitude);
 
-          if (!res.success || !res.data) {
+            if (!res.success || !res.data) {
+              setGpsStatus({
+                type: "error",
+                canRetry: true,
+                message:
+                  res.error ||
+                  "Device coordinates were obtained, but address lookup is unavailable right now. Click Retry GPS or enter your 6-digit PIN code manually.",
+              });
+              return;
+            }
+
+            const detected = res.data;
+            if (detected.pincode && INDIAN_PINCODE_RE.test(detected.pincode)) {
+              lastLookedUpPinRef.current = detected.pincode;
+              void performPincodeLookup(detected.pincode);
+            }
+
+            applySmartSuggestion(
+              {
+                street: detected.streetSuggestion || detected.locality || "",
+                city: detected.city || detected.district || "",
+                state: detected.state || "",
+                pincode: detected.pincode || "",
+                country: detected.country || "India",
+              },
+              "GPS location"
+            );
+
+            setGpsStatus({
+              type: "success",
+              message:
+                "Location detected. Please verify your address (and add house/flat number if needed).",
+              attribution: detected.attribution,
+            });
+          } finally {
+            locatingRef.current = false;
+            setLocatingGps(false);
+            setPromptOpen(false);
+          }
+        },
+        (geoError) => {
+          locatingRef.current = false;
+          setLocatingGps(false);
+          setPromptOpen(false);
+
+          if (geoError.code === 1) {
+            const blockedByPolicy = /permissions policy/i.test(geoError.message || "");
+            setGpsStatus({
+              type: "denied",
+              canRetry: true,
+              message: blockedByPolicy
+                ? "Location access was blocked by site policy cache. Refresh the page and try again, or enter your 6-digit PIN code manually."
+                : "Location permission is blocked for this site. Enable Location via your browser's lock / site-settings icon in the address bar (and verify Location Services is on in device settings), then click Retry GPS — or enter your 6-digit PIN code manually.",
+            });
+          } else if (geoError.code === 2) {
             setGpsStatus({
               type: "error",
               canRetry: true,
               message:
-                res.error ||
-                "Could not resolve an address from your coordinates. You can retry or enter your PIN code manually.",
+                "Your device could not determine its current location (GPS/Wi-Fi signal unavailable or OS location services turned off). Turn on device location and click Retry GPS, or enter your 6-digit PIN code manually.",
             });
-            return;
+          } else if (geoError.code === 3) {
+            setGpsStatus({
+              type: "error",
+              canRetry: true,
+              message:
+                "Location request timed out before GPS responded. Click Retry GPS or enter your 6-digit PIN code manually.",
+            });
+          } else {
+            setGpsStatus({
+              type: "error",
+              canRetry: true,
+              message:
+                "Unable to read device location right now. Click Retry GPS or enter your 6-digit PIN code manually.",
+            });
           }
-
-          const detected = res.data;
-          if (detected.pincode && INDIAN_PINCODE_RE.test(detected.pincode)) {
-            lastLookedUpPinRef.current = detected.pincode;
-            void performPincodeLookup(detected.pincode);
-          }
-
-          applySmartSuggestion(
-            {
-              street: detected.streetSuggestion || detected.locality || "",
-              city: detected.city || detected.district || "",
-              state: detected.state || "",
-              pincode: detected.pincode || "",
-              country: detected.country || "India",
-            },
-            "GPS location"
-          );
-
-          setGpsStatus({
-            type: "success",
-            message:
-              "Location detected. Please verify your address (and add house/flat number if needed).",
-            attribution: detected.attribution,
-          });
-        } finally {
-          locatingRef.current = false;
-          setLocatingGps(false);
-          setPromptOpen(false);
+        },
+        {
+          enableHighAccuracy: false,
+          timeout: 10000,
+          maximumAge: 120000,
         }
-      },
-      (geoError) => {
-        locatingRef.current = false;
-        setLocatingGps(false);
-        setPromptOpen(false);
-
-        if (geoError.code === 1) {
-          setGpsStatus({
-            type: "denied",
-            canRetry: true,
-            message:
-              "Location permission was not granted. You can enter your 6-digit PIN code for automatic city/state lookup or type your address manually.",
-          });
-        } else if (geoError.code === 3) {
-          setGpsStatus({
-            type: "error",
-            canRetry: true,
-            message:
-              "Location request timed out. Click retry or enter your 6-digit PIN code manually.",
-          });
-        } else {
-          setGpsStatus({
-            type: "error",
-            canRetry: true,
-            message:
-              "Device location services are unavailable. Please enter your 6-digit PIN code or fill the address manually.",
-          });
-        }
-      },
-      {
-        enableHighAccuracy: false,
-        timeout: 10000,
-        maximumAge: 120000,
-      }
-    );
+      );
+    } catch {
+      locatingRef.current = false;
+      setLocatingGps(false);
+      setPromptOpen(false);
+      setGpsStatus({
+        type: "error",
+        canRetry: true,
+        message:
+          "Unable to start device location request in this browser. Click Retry GPS or enter your 6-digit PIN code manually.",
+      });
+    }
   };
 
   const handleDismissPrompt = () => {
