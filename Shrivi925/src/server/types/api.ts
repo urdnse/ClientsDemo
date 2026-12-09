@@ -11,6 +11,8 @@ export interface User {
   name: string;
   email: string;
   role: UserRole;
+  authProvider?: string;
+  customerId?: string;
   phone?: string;
   avatar?: string;
   passwordHash: string;

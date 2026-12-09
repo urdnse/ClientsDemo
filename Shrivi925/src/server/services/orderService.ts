@@ -41,6 +41,8 @@ export interface CreateOrderInput {
   notes?: string;
   idempotencyKey?: string;
   isAuthenticatedCheckout?: boolean;
+  authenticatedUserId?: string;
+  authenticatedCustomerId?: string;
 }
 
 type OrderWithItems = Prisma.OrderGetPayload<{ include: { items: true } }>;
@@ -294,9 +296,33 @@ export class OrderService {
     };
   }
 
-  public static async listCustomerOrders(email: string): Promise<Order[]> {
+  public static async listCustomerOrders(
+    identity:
+      | string
+      | {
+          userId: string;
+          authProvider?: string;
+          email?: string;
+        }
+  ): Promise<Order[]> {
+    let where: Prisma.OrderWhereInput;
+    if (typeof identity === "string") {
+      where = { customerEmail: identity.toLowerCase().trim() };
+    } else if (identity.authProvider === "LOCAL" && identity.email) {
+      where = {
+        OR: [
+          { userId: identity.userId },
+          { userId: null, customerEmail: identity.email.toLowerCase().trim() },
+        ],
+      };
+    } else {
+      // Google-authenticated accounts strictly view only orders bound to their verified User ID.
+      // Prior unauthenticated guest orders remain isolated and require Order ID + receipt token tracking.
+      where = { userId: identity.userId };
+    }
+
     const rows = await prisma.order.findMany({
-      where: { customerEmail: email.toLowerCase().trim() },
+      where,
       include: { items: true },
       orderBy: { createdAt: "desc" },
     });
@@ -367,6 +393,11 @@ export class OrderService {
 
     if (!input.customer?.name?.trim() || !input.customer?.email?.trim() || !input.customer?.phone?.trim()) {
       return { error: "Customer details (name, email, phone) are required" };
+    }
+
+    const phoneDigits = input.customer.phone.replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+      return { error: "Please enter a valid mobile number (10 to 15 digits)." };
     }
 
     const addressValidation = validateShippingAddress(input.shippingAddress, {
@@ -553,23 +584,49 @@ export class OrderService {
 
         const customerName = input.customer.name.trim();
         const customerPhone = input.customer.phone.trim();
-        const customer = await tx.customer.upsert({
-          where: { email: normalizedEmail },
-          update: {
-            ...(preserveExistingCustomerIdentity
-              ? {}
-              : { name: customerName, phone: customerPhone }),
-            totalOrders: { increment: 1 },
-            totalSpent: { increment: totalAmount },
-          },
-          create: {
-            name: customerName,
-            email: normalizedEmail,
-            phone: customerPhone,
-            totalOrders: 1,
-            totalSpent: totalAmount,
-          },
-        });
+
+        let customer: { id: string } | null = null;
+        if (
+          input.isAuthenticatedCheckout &&
+          input.authenticatedCustomerId &&
+          typeof tx.customer?.findUnique === "function" &&
+          typeof tx.customer?.update === "function"
+        ) {
+          const authCustomer = await tx.customer.findUnique({
+            where: { id: input.authenticatedCustomerId },
+          });
+          if (authCustomer) {
+            customer = await tx.customer.update({
+              where: { id: authCustomer.id },
+              data: {
+                ...(authCustomer.name ? {} : { name: customerName }),
+                ...(!authCustomer.phone && customerPhone ? { phone: customerPhone } : {}),
+                totalOrders: { increment: 1 },
+                totalSpent: { increment: totalAmount },
+              },
+            });
+          }
+        }
+
+        if (!customer) {
+          customer = await tx.customer.upsert({
+            where: { email: normalizedEmail },
+            update: {
+              ...(preserveExistingCustomerIdentity
+                ? {}
+                : { name: customerName, phone: customerPhone }),
+              totalOrders: { increment: 1 },
+              totalSpent: { increment: totalAmount },
+            },
+            create: {
+              name: customerName,
+              email: normalizedEmail,
+              phone: customerPhone,
+              totalOrders: 1,
+              totalSpent: totalAmount,
+            },
+          });
+        }
 
         // 6. Create Order and OrderItem records (preserving exact validated address fields)
         const addrCheck = validateShippingAddress(input.shippingAddress, {
@@ -608,6 +665,10 @@ export class OrderService {
         const createdOrder = await tx.order.create({
           data: {
             id: orderId,
+            userId:
+              input.isAuthenticatedCheckout && input.authenticatedUserId
+                ? input.authenticatedUserId
+                : null,
             customerId: customer.id,
             customerName,
             customerEmail: normalizedEmail,

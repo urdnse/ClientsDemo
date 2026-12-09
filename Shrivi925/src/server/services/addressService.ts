@@ -82,18 +82,35 @@ function validateAddressFields(
 }
 
 async function resolveOrCreateCustomer(authUser: AuthenticatedUser): Promise<Customer> {
+  if (authUser.customerId) {
+    const byId = await prisma.customer.findUnique({ where: { id: authUser.customerId } });
+    if (byId) return byId;
+  }
+
   const email = authUser.email.toLowerCase().trim();
   const existing = await prisma.customer.findUnique({ where: { email } });
   if (existing) return existing;
 
   const user = await prisma.user.findUnique({ where: { id: authUser.userId } });
-  return prisma.customer.create({
+  const created = await prisma.customer.create({
     data: {
       email,
       name: user?.name || authUser.name || "SHRIVI Customer",
       phone: user?.phone || "",
+      googleSub: user?.googleSub || null,
+      emailVerifiedAt: user?.emailVerifiedAt || null,
+      avatar: user?.avatar || null,
     },
   });
+
+  await prisma.user
+    .update({
+      where: { id: authUser.userId },
+      data: { customerId: created.id },
+    })
+    .catch(() => {});
+
+  return created;
 }
 
 export class AddressService {

@@ -69,14 +69,8 @@ interface StoreContextValue {
   updateAddress: (id: string, address: Partial<AddressInput>) => Promise<ActionResult>;
   removeAddress: (id: string) => Promise<ActionResult>;
   setDefaultAddress: (id: string) => Promise<ActionResult>;
-  login: (email: string, password: string) => Promise<ActionResult>;
-  register: (payload: {
-    name: string;
-    email: string;
-    phone: string;
-    password: string;
-  }) => Promise<ActionResult>;
   logout: () => Promise<void>;
+  refreshSession: () => Promise<void>;
   updateProfile: (payload: { name: string; phone?: string }) => Promise<ActionResult>;
   showToast: (msg: string) => void;
   cartCount: number;
@@ -413,35 +407,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   const isWishlisted = (productId: string) => wishlist.includes(productId);
 
-  const login = async (email: string, password: string): Promise<ActionResult> => {
-    const res = await shriviApi.auth.login({ email, password });
-    if (!res.success || !res.data?.user) {
-      return { success: false, error: res.error || "Invalid email or password" };
-    }
-    shriviApi.auth.clearLegacyToken();
-    setUser(res.data.user);
-    void refreshAddresses();
-    showToast("Signed in successfully");
-    return { success: true };
-  };
-
-  const register = async (payload: {
-    name: string;
-    email: string;
-    phone: string;
-    password: string;
-  }): Promise<ActionResult> => {
-    const res = await shriviApi.auth.register(payload);
-    if (!res.success || !res.data?.user) {
-      return { success: false, error: res.error || "Unable to create account" };
-    }
-    shriviApi.auth.clearLegacyToken();
-    setUser(res.data.user);
-    setAddresses([]);
-    showToast("Account created successfully");
-    return { success: true };
-  };
-
   const logout = async () => {
     await shriviApi.auth.logout();
     setUser(null);
@@ -543,9 +508,8 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         updateAddress,
         removeAddress,
         setDefaultAddress,
-        login,
-        register,
         logout,
+        refreshSession: hydrateAuthSession,
         updateProfile,
         showToast,
         cartCount,

@@ -22,7 +22,7 @@ export type OrderAccessResult =
 
 export async function authorizeOrderAccess(
   request: Request,
-  order: { id: string; customerEmail: string },
+  order: { id: string; userId?: string | null; customerEmail: string },
   options: { allowAdmin?: boolean } = {}
 ): Promise<OrderAccessResult> {
   if (hasAdminAuthAttempt(request)) {
@@ -66,7 +66,16 @@ export async function authorizeOrderAccess(
       };
     }
 
-    if (customerAuth.user.email.toLowerCase() === order.customerEmail.toLowerCase()) {
+    const matchesVerifiedUser = Boolean(
+      order.userId && order.userId === customerAuth.user.userId
+    );
+    const matchesLegacyLocalUser = Boolean(
+      !order.userId &&
+        customerAuth.user.authProvider === "LOCAL" &&
+        customerAuth.user.email.toLowerCase() === order.customerEmail.toLowerCase()
+    );
+
+    if (matchesVerifiedUser || matchesLegacyLocalUser) {
       return { authorized: true, actor: "customer", user: customerAuth.user };
     }
 

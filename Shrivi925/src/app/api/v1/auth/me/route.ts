@@ -26,7 +26,10 @@ export async function GET(request: Request) {
       email: user.email,
       name: user.name,
       role: user.role,
+      authProvider: user.authProvider,
+      customerId: user.customerId,
       phone: user.phone,
+      avatar: user.avatar,
       createdAt: user.createdAt,
     };
 
@@ -55,21 +58,26 @@ export async function PATCH(request: Request) {
     if (!body || typeof body !== "object" || Array.isArray(body)) {
       return jsonResponse({ success: false, error: "Invalid profile update payload." }, 400, request);
     }
-    const name = typeof body?.name === "string" ? body.name.trim() : "";
-    const phone = typeof body?.phone === "string" ? body.phone.trim() : "";
 
-    if (name.length < 2) {
+    const name = typeof (body as { name?: unknown }).name === "string"
+      ? (body as { name: string }).name.trim()
+      : "";
+    const phone = typeof (body as { phone?: unknown }).phone === "string"
+      ? (body as { phone: string }).phone.trim()
+      : "";
+
+    if (name.length < 2 || name.length > 80) {
       return jsonResponse(
-        { success: false, error: "Name must be at least 2 characters." },
+        { success: false, error: "Name must be between 2 and 80 characters." },
         400,
         request
       );
     }
 
     const phoneDigits = phone.replace(/\D/g, "");
-    if (phone && phoneDigits.length < 10) {
+    if (phone && (phoneDigits.length < 10 || phoneDigits.length > 15)) {
       return jsonResponse(
-        { success: false, error: "Please enter a valid 10-digit phone number." },
+        { success: false, error: "Please enter a valid phone number (10 to 15 digits)." },
         400,
         request
       );
@@ -85,33 +93,46 @@ export async function PATCH(request: Request) {
           },
         });
 
-        await tx.customer.updateMany({
-          where: { email: userRecord.email.toLowerCase() },
-          data: {
-            name,
-            ...(phone ? { phone } : {}),
-          },
-        });
+        if (userRecord.customerId) {
+          await tx.customer.update({
+            where: { id: userRecord.customerId },
+            data: {
+              name,
+              ...(phone ? { phone } : {}),
+            },
+          });
+        } else {
+          await tx.customer.updateMany({
+            where: { email: userRecord.email.toLowerCase() },
+            data: {
+              name,
+              ...(phone ? { phone } : {}),
+            },
+          });
+        }
 
         return userRecord;
       },
       { maxWait: 10000, timeout: 20000 }
     );
 
-    const safeUser = {
-      id: updated.id,
-      email: updated.email,
-      name: updated.name,
-      role: updated.role.toLowerCase(),
-      phone: updated.phone || undefined,
-      createdAt: updated.createdAt.toISOString(),
-    };
-
     return jsonResponse(
       {
         success: true,
         message: "Profile updated successfully",
-        data: { user: safeUser },
+        data: {
+          user: {
+            id: updated.id,
+            email: updated.email,
+            name: updated.name,
+            role: updated.role.toLowerCase(),
+            authProvider: updated.authProvider,
+            customerId: updated.customerId || undefined,
+            phone: updated.phone || undefined,
+            avatar: updated.avatar || undefined,
+            createdAt: updated.createdAt.toISOString(),
+          },
+        },
       },
       200,
       request
