@@ -12,6 +12,7 @@ import {
 import { LocationPermissionModal } from "@/components/address/LocationPermissionModal";
 import { shriviApi } from "@/lib/api-client";
 import type {
+  GeocoderAttribution,
   PincodeLookupResult,
   PincodePostOfficeSuggestion,
 } from "@/server/services/locationService";
@@ -86,6 +87,7 @@ export function SmartAddressFields({
   const lastAutoValuesRef = useRef<Partial<AddressFieldValues>>({});
   const lastLookedUpPinRef = useRef<string>("");
   const pinAbortRef = useRef<AbortController | null>(null);
+  const locatingRef = useRef<boolean>(false);
 
   const [promptOpen, setPromptOpen] = useState(false);
   const [locatingGps, setLocatingGps] = useState(false);
@@ -93,6 +95,7 @@ export function SmartAddressFields({
     type: "success" | "denied" | "error";
     message: string;
     canRetry?: boolean;
+    attribution?: GeocoderAttribution;
   } | null>(null);
 
   const [pinLoading, setPinLoading] = useState(false);
@@ -306,6 +309,7 @@ export function SmartAddressFields({
   };
 
   const handleUseCurrentLocation = () => {
+    if (locatingRef.current) return;
     markSessionPromptDismissed();
 
     if (typeof navigator === "undefined" || !navigator.geolocation) {
@@ -318,50 +322,58 @@ export function SmartAddressFields({
       return;
     }
 
+    locatingRef.current = true;
     setLocatingGps(true);
     setGpsStatus(null);
 
     navigator.geolocation.getCurrentPosition(
       async (position) => {
-        const { latitude, longitude } = position.coords;
-        const res = await shriviApi.location.reverseGeocode(latitude, longitude);
-        setLocatingGps(false);
-        setPromptOpen(false);
+        try {
+          const { latitude, longitude } = position.coords;
+          const res = await shriviApi.location.reverseGeocode(latitude, longitude);
 
-        if (!res.success || !res.data) {
+          if (!res.success || !res.data) {
+            setGpsStatus({
+              type: "error",
+              canRetry: true,
+              message:
+                res.error ||
+                "Could not resolve an address from your coordinates. You can retry or enter your PIN code manually.",
+            });
+            return;
+          }
+
+          const detected = res.data;
+          if (detected.pincode && INDIAN_PINCODE_RE.test(detected.pincode)) {
+            lastLookedUpPinRef.current = detected.pincode;
+            void performPincodeLookup(detected.pincode);
+          }
+
+          applySmartSuggestion(
+            {
+              street: detected.streetSuggestion || detected.locality || "",
+              city: detected.city || detected.district || "",
+              state: detected.state || "",
+              pincode: detected.pincode || "",
+              country: detected.country || "India",
+            },
+            "GPS location"
+          );
+
           setGpsStatus({
-            type: "error",
-            canRetry: true,
+            type: "success",
             message:
-              res.error ||
-              "Could not resolve an address from your coordinates. You can retry or enter your PIN code manually.",
+              "Location detected. Please verify your address (and add house/flat number if needed).",
+            attribution: detected.attribution,
           });
-          return;
+        } finally {
+          locatingRef.current = false;
+          setLocatingGps(false);
+          setPromptOpen(false);
         }
-
-        const detected = res.data;
-        if (detected.pincode && INDIAN_PINCODE_RE.test(detected.pincode)) {
-          lastLookedUpPinRef.current = detected.pincode;
-          void performPincodeLookup(detected.pincode);
-        }
-
-        applySmartSuggestion(
-          {
-            street: detected.streetSuggestion || detected.locality || "",
-            city: detected.city || detected.district || "",
-            state: detected.state || "",
-            pincode: detected.pincode || "",
-            country: detected.country || "India",
-          },
-          "GPS location"
-        );
-
-        setGpsStatus({
-          type: "success",
-          message: "Location detected. Please verify your address (and add house/flat number if needed).",
-        });
       },
       (geoError) => {
+        locatingRef.current = false;
         setLocatingGps(false);
         setPromptOpen(false);
 
@@ -461,13 +473,31 @@ export function SmartAddressFields({
                 : "bg-red-50 border-red-200 text-error"
             }`}
           >
-            <div className="flex items-center gap-xs">
+            <div className="flex items-start gap-xs">
               {gpsStatus.type === "success" ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-700 mt-0.5" />
               ) : (
-                <AlertCircle className="w-4 h-4 shrink-0" />
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
               )}
-              <span>{gpsStatus.message}</span>
+              <div className="flex flex-col gap-0.5">
+                <span>{gpsStatus.message}</span>
+                {gpsStatus.attribution && (
+                  <span className="text-[11px] opacity-80">
+                    {gpsStatus.attribution.url ? (
+                      <a
+                        href={gpsStatus.attribution.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="underline hover:opacity-100"
+                      >
+                        {gpsStatus.attribution.label}
+                      </a>
+                    ) : (
+                      gpsStatus.attribution.label
+                    )}
+                  </span>
+                )}
+              </div>
             </div>
             {gpsStatus.canRetry && (
               <button

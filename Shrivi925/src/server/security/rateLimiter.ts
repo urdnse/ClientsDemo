@@ -163,7 +163,7 @@ export async function cleanupExpiredRateLimitBuckets(
   return deleted.length;
 }
 
-class PersistentRateLimiter {
+export class PersistentRateLimiter {
   private lastCleanupAtMs = 0;
 
   private triggerThrottledCleanup(): void {

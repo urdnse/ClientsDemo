@@ -1,7 +1,7 @@
 import { handleOptions, jsonResponse } from "@/server/middleware/cors";
 import { extractTrustedClientIp } from "@/server/security/rateLimiter";
 import {
-  checkLocationLookupRateLimit,
+  checkLocationIpRateLimit,
   LocationServiceError,
   lookupIndianPincode,
 } from "@/server/services/locationService";
@@ -15,7 +15,7 @@ export async function OPTIONS(request: Request) {
 export async function GET(request: Request) {
   try {
     const ip = extractTrustedClientIp(request);
-    const rate = checkLocationLookupRateLimit(ip, "pincode", 45, 60_000);
+    const rate = await checkLocationIpRateLimit(ip, "pincode", 45, 60_000);
     if (!rate.allowed) {
       const res = jsonResponse(
         {
