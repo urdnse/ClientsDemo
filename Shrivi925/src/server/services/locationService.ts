@@ -94,8 +94,9 @@ const INDIAN_PINCODE_RE = /^[1-9][0-9]{5}$/;
 const PIN_CACHE_TTL_MS = 12 * 60 * 60 * 1000;
 const REV_CACHE_TTL_MS = 15 * 60 * 1000;
 const MAX_CACHE_SIZE = 500;
-const NOMINATIM_MIN_INTERVAL_MS = 1100;
-const NOMINATIM_MAX_QUEUE_WAIT_MS = 3500;
+const NOMINATIM_MIN_INTERVAL_MS = 1200;
+const NOMINATIM_MAX_QUEUE_WAIT_MS = 3800;
+const NOMINATIM_DB_TIMEOUT_MS = 4500;
 const NOMINATIM_GLOBAL_SLOT_KEY = "geocoder:nominatim:global-slot";
 const REQUEST_TIMEOUT_MS = 6000;
 
@@ -199,31 +200,47 @@ export const postgresNominatimCoordinator: SharedNominatimCoordinator = {
     minSpacingMs = NOMINATIM_MIN_INTERVAL_MS,
     maxQueueWaitMs = NOMINATIM_MAX_QUEUE_WAIT_MS
   ): Promise<SharedSlotResult> {
-    const safeSpacing = Math.max(1000, Math.floor(minSpacingMs));
+    const safeSpacing = Math.max(NOMINATIM_MIN_INTERVAL_MS, Math.floor(minSpacingMs));
     const safeMaxWait = Math.max(0, Math.floor(maxQueueWaitMs));
 
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     try {
-      const rows = await prisma.$queryRaw<
+      const dbPromise = prisma.$queryRaw<
         Array<{ slotEpoch: number | string; nowEpoch: number | string }>
       >`
         INSERT INTO "RateLimitBucket" ("key", "count", "resetAt", "updatedAt")
-        VALUES (${NOMINATIM_GLOBAL_SLOT_KEY}, 1, clock_timestamp(), clock_timestamp())
+        VALUES (
+          ${NOMINATIM_GLOBAL_SLOT_KEY},
+          1,
+          (clock_timestamp() AT TIME ZONE 'UTC'),
+          (clock_timestamp() AT TIME ZONE 'UTC')
+        )
         ON CONFLICT ("key") DO UPDATE
         SET
           "count" = "RateLimitBucket"."count" + 1,
           "resetAt" = CASE
-            WHEN "RateLimitBucket"."resetAt" + (${safeSpacing} * INTERVAL '1 millisecond') <= clock_timestamp()
-              THEN clock_timestamp()
+            WHEN "RateLimitBucket"."resetAt" + (${safeSpacing} * INTERVAL '1 millisecond') <= (clock_timestamp() AT TIME ZONE 'UTC')
+              THEN (clock_timestamp() AT TIME ZONE 'UTC')
             ELSE "RateLimitBucket"."resetAt" + (${safeSpacing} * INTERVAL '1 millisecond')
           END,
-          "updatedAt" = clock_timestamp()
+          "updatedAt" = (clock_timestamp() AT TIME ZONE 'UTC')
         WHERE
           "RateLimitBucket"."resetAt" + (${safeSpacing} * INTERVAL '1 millisecond')
-            <= clock_timestamp() + (${safeMaxWait} * INTERVAL '1 millisecond')
+            <= (clock_timestamp() AT TIME ZONE 'UTC') + (${safeMaxWait} * INTERVAL '1 millisecond')
         RETURNING
           EXTRACT(EPOCH FROM "resetAt") AS "slotEpoch",
-          EXTRACT(EPOCH FROM clock_timestamp()) AS "nowEpoch"
+          EXTRACT(EPOCH FROM (clock_timestamp() AT TIME ZONE 'UTC')) AS "nowEpoch"
       `;
+
+      const rows = await Promise.race([
+        dbPromise,
+        new Promise<never>((_resolve, reject) => {
+          timeoutHandle = setTimeout(() => {
+            reject(new Error("Nominatim slot query timeout"));
+          }, NOMINATIM_DB_TIMEOUT_MS);
+          timeoutHandle.unref?.();
+        }),
+      ]);
 
       if (!rows || rows.length === 0) {
         // Queue saturated or upstream 429 cooldown active
@@ -232,7 +249,7 @@ export const postgresNominatimCoordinator: SharedNominatimCoordinator = {
         >`
           SELECT
             EXTRACT(EPOCH FROM "resetAt") AS "resetAtEpoch",
-            EXTRACT(EPOCH FROM clock_timestamp()) AS "nowEpoch"
+            EXTRACT(EPOCH FROM (clock_timestamp() AT TIME ZONE 'UTC')) AS "nowEpoch"
           FROM "RateLimitBucket"
           WHERE "key" = ${NOMINATIM_GLOBAL_SLOT_KEY}
           LIMIT 1
@@ -263,30 +280,44 @@ export const postgresNominatimCoordinator: SharedNominatimCoordinator = {
         retryAfterSeconds: 5,
         unavailable: true,
       };
+    } finally {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     }
   },
 
   async pushBackCooldown(cooldownMs: number): Promise<void> {
-    const safeCooldownMs = Math.max(1100, Math.min(60_000, Math.floor(cooldownMs)));
+    const safeCooldownMs = Math.max(
+      NOMINATIM_MIN_INTERVAL_MS,
+      Math.min(60_000, Math.floor(cooldownMs))
+    );
+    let timeoutHandle: ReturnType<typeof setTimeout> | undefined;
     try {
-      await prisma.$queryRaw`
-        INSERT INTO "RateLimitBucket" ("key", "count", "resetAt", "updatedAt")
-        VALUES (
-          ${NOMINATIM_GLOBAL_SLOT_KEY},
-          1,
-          clock_timestamp() + (${safeCooldownMs} * INTERVAL '1 millisecond'),
-          clock_timestamp()
-        )
-        ON CONFLICT ("key") DO UPDATE
-        SET
-          "resetAt" = GREATEST(
-            "RateLimitBucket"."resetAt",
-            clock_timestamp() + (${safeCooldownMs} * INTERVAL '1 millisecond')
-          ),
-          "updatedAt" = clock_timestamp()
-      `;
+      await Promise.race([
+        prisma.$queryRaw`
+          INSERT INTO "RateLimitBucket" ("key", "count", "resetAt", "updatedAt")
+          VALUES (
+            ${NOMINATIM_GLOBAL_SLOT_KEY},
+            1,
+            (clock_timestamp() AT TIME ZONE 'UTC') + (${safeCooldownMs} * INTERVAL '1 millisecond'),
+            (clock_timestamp() AT TIME ZONE 'UTC')
+          )
+          ON CONFLICT ("key") DO UPDATE
+          SET
+            "resetAt" = GREATEST(
+              "RateLimitBucket"."resetAt",
+              (clock_timestamp() AT TIME ZONE 'UTC') + (${safeCooldownMs} * INTERVAL '1 millisecond')
+            ),
+            "updatedAt" = (clock_timestamp() AT TIME ZONE 'UTC')
+        `,
+        new Promise<never>((_resolve, reject) => {
+          timeoutHandle = setTimeout(() => reject(new Error("Cooldown update timeout")), 2500);
+          timeoutHandle.unref?.();
+        }),
+      ]);
     } catch {
       // Best-effort shared backoff; subsequent calls fail closed if DB remains down
+    } finally {
+      if (timeoutHandle) clearTimeout(timeoutHandle);
     }
   },
 };

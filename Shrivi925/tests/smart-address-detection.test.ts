@@ -2,13 +2,14 @@ import assert from "node:assert/strict";
 import { afterEach, describe, it } from "node:test";
 import { prisma } from "../src/server/db/prisma";
 import { validateShippingAddress } from "../src/lib/shipping-address";
+import { cleanupExpiredRateLimitBuckets } from "../src/server/security/rateLimiter";
 import { OrderService } from "../src/server/services/orderService";
 import {
   clearLocationCachesForTests,
   LocationServiceError,
   lookupIndianPincode,
+  postgresNominatimCoordinator,
   reverseGeocodeCoordinates,
-  type SharedNominatimCoordinator,
 } from "../src/server/services/locationService";
 import { GET as pincodeGet } from "../src/app/api/v1/location/pincode/route";
 import { POST as reverseGeocodePost } from "../src/app/api/v1/location/reverse-geocode/route";
@@ -61,8 +62,8 @@ function createSharedPostgresRateMock(virtualClock: { nowMs: number }) {
     }
 
     if (key === "geocoder:nominatim:global-slot" && sql.includes('INSERT INTO "RateLimitBucket"')) {
-      const spacingMs = Number(values[1] ?? 1100);
-      const maxWaitMs = Number(values[4] ?? 3500);
+      const spacingMs = Number(values[1] ?? 1200);
+      const maxWaitMs = Number(values[4] ?? 3800);
       const existing = buckets.get(key);
       if (!existing) {
         buckets.set(key, { count: 1, resetAtMs: virtualClock.nowMs });
@@ -354,15 +355,39 @@ describe("SHRIVI Smart Address Detection: Policy Compliance, Privacy & Reliabili
     assert.equal(overflowErr.code, "RATE_LIMITED");
     assert.ok((overflowErr.retryAfterSeconds ?? 0) >= 1);
 
-    // Every single upstream dispatch was spaced >= 1050ms apart (strictly <= 1 req/sec globally; target 1100ms minus 1ms epoch float rounding)
+    // Every single upstream dispatch was spaced >= 1100ms apart (strictly <= 1 req/sec globally; target 1200ms)
     dispatchTimes.sort((a, b) => a - b);
     assert.equal(dispatchTimes.length, 4);
     for (let i = 1; i < dispatchTimes.length; i += 1) {
       assert.ok(
-        dispatchTimes[i] - dispatchTimes[i - 1] >= 1050,
-        `Dispatch interval ${dispatchTimes[i] - dispatchTimes[i - 1]}ms violated 1 req/sec cap`
+        dispatchTimes[i] - dispatchTimes[i - 1] >= 1100,
+        `Dispatch interval ${dispatchTimes[i] - dispatchTimes[i - 1]}ms violated 1100ms cap`
       );
     }
+
+    // Verify pushBackCooldown NEVER shortens an active longer cooldown and cleanup SQL protects the slot key
+    await postgresNominatimCoordinator.pushBackCooldown(30_000);
+    const longCooldownEnd = pgMock.buckets.get("geocoder:nominatim:global-slot")?.resetAtMs ?? 0;
+    assert.ok(longCooldownEnd >= virtualClock.nowMs + 30_000);
+    await postgresNominatimCoordinator.pushBackCooldown(1500);
+    assert.equal(
+      pgMock.buckets.get("geocoder:nominatim:global-slot")?.resetAtMs,
+      longCooldownEnd,
+      "pushBackCooldown must never shorten an existing shared cooldown"
+    );
+
+    let sawCleanupExclusion = false;
+    (prisma as unknown as { $queryRaw: typeof prisma.$queryRaw }).$queryRaw = (async (
+      strings: TemplateStringsArray
+    ) => {
+      const sql = strings.join("?");
+      if (sql.includes('DELETE FROM "RateLimitBucket"') && sql.includes("geocoder:nominatim:global-slot")) {
+        sawCleanupExclusion = true;
+      }
+      return [];
+    }) as unknown as typeof prisma.$queryRaw;
+    await cleanupExpiredRateLimitBuckets();
+    assert.equal(sawCleanupExclusion, true);
 
     // Fail closed if shared Postgres rate limiter is unreachable (never fire unthrottled bursts to Nominatim)
     let hitUpstreamOnDbFailure = false;
@@ -424,20 +449,18 @@ describe("SHRIVI Smart Address Detection: Policy Compliance, Privacy & Reliabili
     assert.equal(rateLimitedRouteRes.headers.get("Retry-After"), "12");
     assert.ok((pgMock.buckets.get("geocoder:nominatim:global-slot")?.resetAtMs ?? 0) >= virtualClock.nowMs + 12_000);
 
-    // 3. HTTP 429 with small Retry-After: 1 -> backs off and safely retries once via shared coordinator
+    // 3. After cooldown clears, HTTP 429 with small Retry-After: 1 -> backs off through postgresNominatimCoordinator and keeps >= 1100ms spacing on retry
+    virtualClock.nowMs += 15_000;
+    const retryDispatchTimes: number[] = [];
     let calls = 0;
-    const sleepCalls: number[] = [];
-    const customCoordinator: SharedNominatimCoordinator = {
-      acquireSlot: async () => ({ allowed: true, waitMs: calls === 0 ? 0 : 1200, retryAfterSeconds: 0 }),
-      pushBackCooldown: async () => {},
-    };
+    let totalRetrySleptMs = 0;
     const retryOk = await reverseGeocodeCoordinates(28.61, 77.21, {
-      coordinator: customCoordinator,
       sleepFn: async (ms) => {
-        sleepCalls.push(ms);
+        totalRetrySleptMs += ms;
       },
       fetchFn: async () => {
         calls += 1;
+        retryDispatchTimes.push(virtualClock.nowMs + totalRetrySleptMs);
         if (calls === 1) {
           return new Response("Slow down", { status: 429, headers: { "Retry-After": "1" } });
         }
@@ -457,7 +480,10 @@ describe("SHRIVI Smart Address Detection: Policy Compliance, Privacy & Reliabili
       },
     });
     assert.equal(calls, 2);
-    assert.deepEqual(sleepCalls, [1200]);
+    assert.ok(
+      retryDispatchTimes[1] - retryDispatchTimes[0] >= 1100,
+      `Retry dispatch interval ${retryDispatchTimes[1] - retryDispatchTimes[0]}ms violated >= 1100ms global spacing`
+    );
     assert.equal(retryOk.pincode, "110001");
     assert.equal(retryOk.city, "New Delhi");
   });
