@@ -98,6 +98,9 @@ export interface AuthCustomer {
   name: string;
   email: string;
   phone?: string;
+  avatar?: string;
+  authProvider?: string;
+  customerId?: string;
   role: "admin" | "staff" | "customer";
   createdAt?: string;
 }

@@ -16,6 +16,8 @@ export interface AuthenticatedUser {
   email: string;
   name: string;
   role: UserRole;
+  authProvider?: string;
+  customerId?: string;
 }
 
 export const SESSION_COOKIE_NAME = "shrivi_session";

@@ -97,22 +97,12 @@ export const shriviApi = {
   health: () => apiFetch<{ status: string; version: string }>("health"),
 
   auth: {
-    login: (credentials: { email: string; password: string }) =>
-      apiFetch<{ user: Omit<User, "passwordHash">; token?: string; expiresIn: number }>(
-        "auth/login",
-        {
-          method: "POST",
-          body: JSON.stringify(credentials),
-        }
-      ),
-    register: (payload: { name: string; email: string; phone: string; password: string }) =>
-      apiFetch<{ user: Omit<User, "passwordHash">; token?: string; expiresIn: number }>(
-        "auth/register",
-        {
-          method: "POST",
-          body: JSON.stringify(payload),
-        }
-      ),
+    googleStatus: () =>
+      apiFetch<{ configured: boolean }>("auth/google/status", { cache: "no-store" }),
+    getGoogleStartUrl: (redirectTo = "/account") => {
+      const qs = new URLSearchParams({ redirect: redirectTo });
+      return `${API_BASE.replace(/\/$/, "")}/auth/google/start?${qs.toString()}`;
+    },
     me: () => apiFetch<{ user: Omit<User, "passwordHash"> }>("auth/me", { cache: "no-store" }),
     updateProfile: (payload: { name: string; phone?: string }) =>
       apiFetch<{ user: Omit<User, "passwordHash"> }>("auth/me", {

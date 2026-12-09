@@ -307,7 +307,7 @@ export default function OrderDetailsPage() {
                       {item.name}
                     </Link>
                     <p className="font-body text-body-sm text-on-surface-variant">
-                      {[item.finish, item.size].filter(Boolean).join(" · ") || "925 Sterling Silver"} · Qty {item.quantity}
+                      {[item.finish, item.size].filter(Boolean).join(" · ") || "925 Sterling Silver"} · Qty {item.quantity} × {formatInr(item.unitPrice)}
                     </p>
                   </div>
                 </div>
@@ -335,6 +335,8 @@ export default function OrderDetailsPage() {
               {order.shippingAddress.pincode}
               <br />
               {order.shippingAddress.country}
+              <br />
+              Mobile: {order.shippingAddress.phone}
             </p>
             <p className="font-body text-body-sm text-primary mt-md">
               Payment: {order.paymentMethod} ({order.paymentStatus.toUpperCase()})

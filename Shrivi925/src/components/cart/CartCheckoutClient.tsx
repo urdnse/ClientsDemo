@@ -569,7 +569,13 @@ export function CartCheckoutClient({ mode }: CartCheckoutClientProps) {
       const customerPhone = form.phone.trim();
 
       if (!customerName || !customerEmail || !customerPhone) {
-        setOrderError("Please provide your full name, email address, and phone number.");
+        setOrderError("Please provide your full name, email address, and mobile number.");
+        return;
+      }
+
+      const phoneDigits = customerPhone.replace(/\D/g, "");
+      if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+        setOrderError("Please enter a valid 10-digit mobile number for delivery updates.");
         return;
       }
 

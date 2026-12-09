@@ -68,7 +68,11 @@ export async function GET(request: Request) {
         );
       }
 
-      const customerOrders = await OrderService.listCustomerOrders(customerAuth.user.email);
+      const customerOrders = await OrderService.listCustomerOrders({
+        userId: customerAuth.user.userId,
+        authProvider: customerAuth.user.authProvider,
+        email: customerAuth.user.email,
+      });
       return jsonResponse(
         {
           success: true,
@@ -155,6 +159,8 @@ export async function POST(request: Request) {
       ? {
           ...body,
           isAuthenticatedCheckout: true,
+          authenticatedUserId: authUser.userId,
+          authenticatedCustomerId: authUser.customerId,
           customer: {
             ...body?.customer,
             email: authUser.email,

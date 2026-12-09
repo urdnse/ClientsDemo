@@ -103,6 +103,8 @@ export async function validatePersistentCustomerSession(tokenClaims: {
             email: true,
             name: true,
             role: true,
+            authProvider: true,
+            customerId: true,
           },
         },
       },
@@ -167,6 +169,8 @@ export async function validatePersistentCustomerSession(tokenClaims: {
         email: session.user.email,
         name: session.user.name,
         role: "customer",
+        authProvider: session.user.authProvider,
+        customerId: session.user.customerId || undefined,
       },
       sessionId: session.id,
     };

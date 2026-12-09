@@ -1,3 +1,4 @@
+import { prisma } from "@/server/db/prisma";
 import { DomainError } from "@/server/errors/domainError";
 import { OrderService } from "@/server/services/orderService";
 import { authorizeOrderAccess } from "@/server/services/orderAuthorization";
@@ -32,8 +33,14 @@ export async function GET(request: Request, { params }: RouteParams) {
       );
     }
 
+    const orderOwner = await prisma.order.findUnique({
+      where: { id: order.id },
+      select: { userId: true },
+    });
+
     const access = await authorizeOrderAccess(request, {
       id: order.id,
+      userId: orderOwner?.userId ?? null,
       customerEmail: order.customer.email,
     });
 

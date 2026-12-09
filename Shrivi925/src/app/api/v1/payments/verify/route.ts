@@ -35,7 +35,7 @@ export async function POST(request: Request) {
 
     const order = await prisma.order.findUnique({
       where: { id: orderId },
-      select: { id: true, customerEmail: true },
+      select: { id: true, userId: true, customerEmail: true },
     });
 
     if (!order) {
@@ -48,6 +48,7 @@ export async function POST(request: Request) {
 
     const access = await authorizeOrderAccess(request, {
       id: order.id,
+      userId: order.userId,
       customerEmail: order.customerEmail,
     });
 
