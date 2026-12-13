@@ -37,9 +37,9 @@ export const STITCH_IMAGES = {
   catKidsCollection: "/images/demo/cat-kids.jpg",
 
   // Shop by Bond Arches & Persona Avatars
-  bondHimArch: "/images/campaigns/gifts-for-him-banner.jpg",
+  bondHimArch: "/images/sections/silver-for-him.png",
   bondHerArch: "/images/campaigns/gifts-for-her-banner.jpg",
-  bannerGiftsForHim: "/images/campaigns/gifts-for-him-banner.jpg",
+  bannerGiftsForHim: "/images/sections/silver-for-him.png",
   bannerGiftsForHer: "/images/campaigns/gifts-for-her-banner.jpg",
   bondWife: "/images/demo/bond-wife.jpg",
   bondMother: "/images/demo/bond-mother.jpg",
@@ -60,9 +60,9 @@ export const STITCH_IMAGES = {
   colorOxidisedSilver: "/images/campaigns/color-oxidised-silver.jpg",
 
   // Promotional Banners & Hero Campaign Banners
-  bannerFestive: "/images/demo/banner-festive.jpg",
-  bannerArtOfGifting: "/images/demo/banner-art-of-gifting.jpg",
-  bannerSilverShine: "/images/demo/banner-silver-shine.jpg",
+  bannerFestive: "/images/sections/festive-favourites.png",
+  bannerArtOfGifting: "/images/sections/the-art-of-gifting.png",
+  bannerSilverShine: "/images/sections/the-silver-edit.png",
   heroLoveForSilver: "/images/hero/hero-banner-love-for-silver.jpg",
   heroPendantEdit: "/images/hero/hero-banner-pendant-edit.jpg",
   heroHeartCollection: "/images/hero/hero-banner-heart-collection.jpg",

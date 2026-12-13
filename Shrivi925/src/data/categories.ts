@@ -290,31 +290,31 @@ export const THE_WORLD_OF_SHRIVI = [
   {
     title: "Minimalist Staples",
     subtitle: "Featherlight 925 silver for workdays",
-    image: STITCH_IMAGES.minimalistNecklace,
+    image: "/images/sections/minimalist-staples.png",
     href: "/collections?collection=everyday-elegance",
   },
   {
     title: "Royal Solitaires",
     subtitle: "AAA+ grade zircon set in hallmarked silver",
-    image: STITCH_IMAGES.solitaireRing,
+    image: "/images/sections/royal-solitaires.png",
     href: "/collections?category=rings",
   },
   {
     title: "Evening Radiance",
     subtitle: "Statement drops and glamorous hoops",
-    image: STITCH_IMAGES.statementSilver,
+    image: "/images/sections/evening-radiance.png",
     href: "/collections?collection=statement-silver",
   },
   {
     title: "Evil Eye & Spiritual",
     subtitle: "Protected in sacred 925 silver",
-    image: STITCH_IMAGES.silverAnklets,
+    image: "/images/sections/evil-eye-spiritual.png",
     href: "/collections?category=anklets",
   },
   {
     title: "Luxe Bracelets",
     subtitle: "Precision-crafted tennis links and cuffs",
-    image: STITCH_IMAGES.silverBracelet,
+    image: "/images/sections/luxe-bracelets.png",
     href: "/collections?category=bracelets",
   },
 
@@ -322,7 +322,7 @@ export const THE_WORLD_OF_SHRIVI = [
   {
     title: "Modern Mangalsutras",
     subtitle: "Graceful sacred motifs for daily grace",
-    image: STITCH_IMAGES.catMangalsutras,
+    image: "/images/sections/modern-mangalsutras.png",
     href: "/collections?collection=timeless-classics",
   },
   {
