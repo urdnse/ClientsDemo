@@ -328,7 +328,7 @@ export const THE_WORLD_OF_SHRIVI = [
   {
     title: "Men In Silver",
     subtitle: "Brushed cuffs, cuban chains & masculine bands",
-    image: STITCH_IMAGES.mensJewellery,
+    image: "/images/sections/silver-for-him.png",
     href: "/collections?category=men",
   },
   {
@@ -340,13 +340,13 @@ export const THE_WORLD_OF_SHRIVI = [
   {
     title: "Art of Gifting",
     subtitle: "Signature deep burgundy velvet gift boxes",
-    image: STITCH_IMAGES.giftingBox,
+    image: "/images/sections/the-art-of-gifting.png",
     href: "/gifting",
   },
   {
     title: "Celestial Pendants",
     subtitle: "Sculpted sterling medallions & gemstone drops",
-    image: STITCH_IMAGES.heartPendant,
+    image: "/images/demo/cat-pendants.jpg",
     href: "/collections?category=necklaces",
   },
 ];
