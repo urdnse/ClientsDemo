@@ -37,9 +37,9 @@ export const STITCH_IMAGES = {
   catKidsCollection: "/images/demo/cat-kids.jpg",
 
   // Shop by Bond Arches & Persona Avatars
-  bondHimArch: "/images/sections/silver-for-him.png",
+  bondHimArch: "/images/campaigns/gifts-for-him.jpg",
   bondHerArch: "/images/campaigns/gifts-for-her-banner.jpg",
-  bannerGiftsForHim: "/images/sections/silver-for-him.png",
+  bannerGiftsForHim: "/images/campaigns/gifts-for-him.jpg",
   bannerGiftsForHer: "/images/campaigns/gifts-for-her-banner.jpg",
   bondWife: "/images/demo/bond-wife.jpg",
   bondMother: "/images/demo/bond-mother.jpg",
