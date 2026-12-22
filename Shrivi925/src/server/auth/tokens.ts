@@ -107,6 +107,20 @@ function signTokenPayload(payload: object): string {
   return `${signatureInput}.${signature}`;
 }
 
+function hasValidHs256Header(encodedHeader: string): boolean {
+  try {
+    const header = JSON.parse(base64UrlDecode(encodedHeader)) as { alg?: unknown } | null;
+    return Boolean(
+      header &&
+        typeof header === "object" &&
+        !Array.isArray(header) &&
+        header.alg === "HS256"
+    );
+  } catch {
+    return false;
+  }
+}
+
 function verifySignedPayload<T>(token: string): T | null {
   try {
     const secret = getJwtSecret();
@@ -114,6 +128,7 @@ function verifySignedPayload<T>(token: string): T | null {
     if (parts.length !== 3) return null;
 
     const [encodedHeader, encodedPayload, signature] = parts;
+    if (!hasValidHs256Header(encodedHeader)) return null;
     const signatureInput = `${encodedHeader}.${encodedPayload}`;
 
     const expectedSignature = crypto
@@ -211,6 +226,7 @@ export function verifyAdminToken(token: string): AdminTokenPayload | null {
     if (parts.length !== 3) return null;
 
     const [encodedHeader, encodedPayload, signature] = parts;
+    if (!hasValidHs256Header(encodedHeader)) return null;
     const signatureInput = `${encodedHeader}.${encodedPayload}`;
     const expectedSignature = crypto
       .createHmac("sha256", secret)
@@ -263,8 +279,7 @@ export function verifyToken(token: string): (TokenPayload & { jti: string }) | n
   const payload = verifySignedPayload<TokenPayload & { typ?: string }>(token);
   if (
     !payload ||
-    payload.typ === "order_receipt" ||
-    payload.typ === "admin_access" ||
+    payload.typ !== "customer_access" ||
     !payload.sub ||
     typeof payload.jti !== "string" ||
     !payload.jti.trim() ||
