@@ -28,6 +28,21 @@ function decodeBase64UrlToUint8Array(base64Url: string): Uint8Array {
   return bytes;
 }
 
+export function decodeJwtHeader(token: string): { alg?: unknown; typ?: unknown } | null {
+  try {
+    const parts = token.split(".");
+    if (parts.length !== 3 || !parts[0]) return null;
+    const base64 = parts[0].replace(/-/g, "+").replace(/_/g, "/");
+    const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+    const json = atob(padded);
+    const parsed = JSON.parse(json) as unknown;
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
+    return parsed as { alg?: unknown; typ?: unknown };
+  } catch {
+    return null;
+  }
+}
+
 export function decodeJwtPayload(token: string): EdgeAdminTokenPayload | null {
   try {
     const parts = token.split(".");
@@ -68,12 +83,21 @@ export async function verifyEdgeAdminToken(
   token: string,
   jwtSecret = process.env.JWT_SECRET
 ): Promise<{ valid: boolean; payload: EdgeAdminTokenPayload | null }> {
+  // Fail closed whenever JWT_SECRET is missing or empty; never skip HMAC verification.
+  if (!jwtSecret || jwtSecret.trim() === "") {
+    return { valid: false, payload: null };
+  }
+
+  const header = decodeJwtHeader(token);
+  if (!header || header.alg !== "HS256") {
+    return { valid: false, payload: null };
+  }
+
   const payload = decodeJwtPayload(token);
   const now = Math.floor(Date.now() / 1000);
   if (
     !payload ||
-    payload.typ === "customer_access" ||
-    payload.typ === "order_receipt" ||
+    payload.typ !== "admin_access" ||
     !payload.sub ||
     typeof payload.jti !== "string" ||
     !payload.jti.trim() ||
@@ -84,12 +108,9 @@ export async function verifyEdgeAdminToken(
     return { valid: false, payload: null };
   }
 
-  // Verify cryptographic HMAC signature on the Edge whenever JWT_SECRET is present
-  if (jwtSecret && jwtSecret.trim() !== "") {
-    const sigOk = await verifyJwtHmacSignature(token, jwtSecret);
-    if (!sigOk) {
-      return { valid: false, payload: null };
-    }
+  const sigOk = await verifyJwtHmacSignature(token, jwtSecret);
+  if (!sigOk) {
+    return { valid: false, payload: null };
   }
 
   return { valid: true, payload };
