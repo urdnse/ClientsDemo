@@ -665,25 +665,34 @@ describe("SHRIVI Smart Address Detection: Policy Compliance, Privacy & Reliabili
         },
       });
 
-    const manualOrder = await OrderService.createOrder({
-      customer: { name: "Riya Verma", email: "riya@example.com", phone: "9876543210" },
-      items: [{ productId: "prod_manual_1", quantity: 1 }],
-      shippingAddress: {
-        name: "Riya Verma",
-        phone: "9876543210",
-        street: "Flat 304, Silver Arcade, MG Road",
-        city: "Mumbai",
-        state: "Maharashtra",
-        pincode: "400001",
-        country: "India",
-      },
-      paymentMethod: "Cash on Delivery",
-      isAuthenticatedCheckout: false,
-      idempotencyKey: "manual_fallback_checkout_1",
-    });
+    const origIdemFind = prisma.orderIdempotencyKey.findUnique.bind(prisma.orderIdempotencyKey);
+    const origIdemDel = prisma.orderIdempotencyKey.deleteMany.bind(prisma.orderIdempotencyKey);
+    (prisma.orderIdempotencyKey as unknown as { findUnique: unknown }).findUnique = async () => null;
+    (prisma.orderIdempotencyKey as unknown as { deleteMany: unknown }).deleteMany = async () => ({ count: 0 });
+    try {
+      const manualOrder = await OrderService.createOrder({
+        customer: { name: "Riya Verma", email: "riya@example.com", phone: "9876543210" },
+        items: [{ productId: "prod_manual_1", quantity: 1 }],
+        shippingAddress: {
+          name: "Riya Verma",
+          phone: "9876543210",
+          street: "Flat 304, Silver Arcade, MG Road",
+          city: "Mumbai",
+          state: "Maharashtra",
+          pincode: "400001",
+          country: "India",
+        },
+        paymentMethod: "Cash on Delivery",
+        isAuthenticatedCheckout: false,
+        idempotencyKey: "manual_fallback_checkout_1",
+      });
 
-    assert.ok(manualOrder.order, "Manual checkout must succeed even if geocoding services are down");
-    assert.equal(manualOrder.order.shippingAddress?.pincode, "400001");
+      assert.ok(manualOrder.order, "Manual checkout must succeed even if geocoding services are down");
+      assert.equal(manualOrder.order.shippingAddress?.pincode, "400001");
+    } finally {
+      (prisma.orderIdempotencyKey as unknown as { findUnique: unknown }).findUnique = origIdemFind;
+      (prisma.orderIdempotencyKey as unknown as { deleteMany: unknown }).deleteMany = origIdemDel;
+    }
   });
 
   it("sets Permissions-Policy geolocation=(self) in next.config.ts so first-party GPS prompts are never blocked globally", async () => {

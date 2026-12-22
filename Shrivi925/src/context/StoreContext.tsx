@@ -17,6 +17,7 @@ import {
   StoreCategory,
 } from "@/types";
 import { shriviApi } from "@/lib/api-client";
+import { evaluateAddToCart } from "@/lib/cart-utils";
 import {
   isProductInStock,
   isPubliclyAvailableProduct,
@@ -292,60 +293,14 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     finish?: string,
     size?: string
   ): boolean => {
-    if (!isPubliclyAvailableProduct(product)) {
-      showToast("This piece is currently unavailable");
+    const result = evaluateAddToCart(cart, product, quantity, finish, size);
+    if (!result.ok) {
+      showToast(result.message);
       return false;
     }
 
-    if (!Number.isInteger(quantity) || quantity <= 0) {
-      showToast("Please select a valid quantity");
-      return false;
-    }
-
-    const availableStock = product.stock ?? 0;
-    if (availableStock <= 0) {
-      showToast(`${product.name} is currently out of stock`);
-      return false;
-    }
-
-    const selectedFinish = finish ?? product.finishOptions[0] ?? "925 Sterling Silver";
-    const selectedSize = size ?? product.sizeOptions?.[0];
-
-    let blockedByStock = false;
-    setCart((prev) => {
-      const idx = prev.findIndex(
-        (item) =>
-          item.product.id === product.id &&
-          item.selectedFinish === selectedFinish &&
-          item.selectedSize === selectedSize
-      );
-      const currentQtyInCart = prev
-        .filter((item) => item.product.id === product.id)
-        .reduce((sum, item) => sum + item.quantity, 0);
-
-      if (currentQtyInCart + quantity > availableStock) {
-        blockedByStock = true;
-        return prev;
-      }
-
-      if (idx > -1) {
-        const next = [...prev];
-        next[idx] = {
-          ...next[idx],
-          product,
-          quantity: next[idx].quantity + quantity,
-        };
-        return next;
-      }
-      return [...prev, { product, quantity, selectedFinish, selectedSize }];
-    });
-
-    if (blockedByStock) {
-      showToast(`Only ${availableStock} available in stock`);
-      return false;
-    }
-
-    showToast(`${product.name} added to bag`);
+    setCart(result.nextCart);
+    showToast(result.message);
     return true;
   };
 

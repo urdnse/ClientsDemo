@@ -177,7 +177,7 @@ export async function POST(request: Request) {
     if (result.error || !result.order) {
       return jsonResponse(
         { success: false, error: result.error || "Order placement failed" },
-        400,
+        result.status || 400,
         request
       );
     }

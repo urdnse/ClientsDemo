@@ -47,13 +47,102 @@ export interface CreateOrderInput {
 
 type OrderWithItems = Prisma.OrderGetPayload<{ include: { items: true } }>;
 
-interface CachedIdempotentOrder {
-  expiresAt: number;
-  promise: Promise<{ order?: Order; error?: string }>;
+const IDEMPOTENCY_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
+const IDEMPOTENCY_CLEANUP_THROTTLE_MS = 60 * 1000;
+let lastIdempotencyCleanupMs = 0;
+
+function computeIdempotencyKeyHash(normalizedEmail: string, idempotencyKey: string): string {
+  return crypto
+    .createHash("sha256")
+    .update(`shrivi-order-idem-v1:${normalizedEmail}:${idempotencyKey}`)
+    .digest("hex");
 }
 
-const IDEMPOTENCY_TTL_MS = 5 * 60 * 1000;
-const recentOrderRequests = new Map<string, CachedIdempotentOrder>();
+function computeOrderRequestHash(input: CreateOrderInput, normalizedEmail: string): string {
+  const canonicalItems = [...input.items]
+    .map((it) => ({
+      productId: it.productId.trim(),
+      quantity: it.quantity,
+      finish: (it.finish || "").trim(),
+      size: (it.size || "").trim(),
+    }))
+    .sort((a, b) =>
+      `${a.productId}|${a.finish}|${a.size}|${a.quantity}`.localeCompare(
+        `${b.productId}|${b.finish}|${b.size}|${b.quantity}`
+      )
+    );
+
+  const canonical = JSON.stringify({
+    email: normalizedEmail,
+    name: input.customer.name.trim(),
+    phone: input.customer.phone.trim(),
+    items: canonicalItems,
+    shippingAddress: {
+      street: input.shippingAddress.street.trim(),
+      city: input.shippingAddress.city.trim(),
+      state: input.shippingAddress.state.trim(),
+      pincode: input.shippingAddress.pincode.trim(),
+      country: (input.shippingAddress.country || "India").trim(),
+    },
+    couponCode: (input.couponCode || "").trim().toUpperCase(),
+    paymentMethod: (input.paymentMethod || "Cash on Delivery").trim().toLowerCase(),
+    notes: (input.notes || "").trim(),
+  });
+
+  return crypto.createHash("sha256").update(canonical).digest("hex");
+}
+
+function isUniqueKeyError(error: unknown): boolean {
+  if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+    return true;
+  }
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    (error as { code?: unknown }).code === "P2002"
+  );
+}
+
+function triggerBestEffortIdempotencyCleanup(): void {
+  const now = Date.now();
+  if (now - lastIdempotencyCleanupMs < IDEMPOTENCY_CLEANUP_THROTTLE_MS) return;
+  lastIdempotencyCleanupMs = now;
+  void prisma.orderIdempotencyKey
+    .deleteMany({ where: { expiresAt: { lt: new Date(now) } } })
+    .catch(() => {});
+}
+
+async function resolveExistingIdempotentOrder(
+  keyHash: string,
+  requestHash: string
+): Promise<{ status: "hit"; order: Order } | { status: "conflict" } | { status: "miss" }> {
+  const existing = await prisma.orderIdempotencyKey.findUnique({
+    where: { keyHash },
+  });
+  if (!existing) return { status: "miss" };
+
+  if (existing.expiresAt.getTime() <= Date.now()) {
+    await prisma.orderIdempotencyKey.deleteMany({
+      where: { id: existing.id, expiresAt: { lte: new Date() } },
+    });
+    return { status: "miss" };
+  }
+
+  if (existing.requestHash !== requestHash) {
+    return { status: "conflict" };
+  }
+
+  const existingOrder = await prisma.order.findUnique({
+    where: { id: existing.orderId },
+    include: { items: true },
+  });
+  if (!existingOrder) {
+    return { status: "conflict" };
+  }
+
+  return { status: "hit", order: mapPrismaOrderRow(existingOrder) };
+}
 
 function mapPrismaOrderRow(row: OrderWithItems): Order {
   return {
@@ -386,7 +475,7 @@ export class OrderService {
    */
   public static async createOrder(
     input: CreateOrderInput
-  ): Promise<{ order?: Order; error?: string }> {
+  ): Promise<{ order?: Order; error?: string; status?: number; idempotentReplay?: boolean }> {
     if (!input.items || input.items.length === 0) {
       return { error: "Cart is empty" };
     }
@@ -415,40 +504,71 @@ export class OrderService {
 
     const normalizedEmail = input.customer.email.toLowerCase().trim();
     const idempotencyKey = input.idempotencyKey?.trim();
+    const keyHash = idempotencyKey
+      ? computeIdempotencyKeyHash(normalizedEmail, idempotencyKey)
+      : undefined;
+    const requestHash = idempotencyKey
+      ? computeOrderRequestHash(input, normalizedEmail)
+      : undefined;
 
-    if (idempotencyKey) {
-      const now = Date.now();
-      for (const [key, entry] of recentOrderRequests.entries()) {
-        if (entry.expiresAt < now) {
-          recentOrderRequests.delete(key);
+    if (keyHash && requestHash && typeof prisma.orderIdempotencyKey?.findUnique === "function") {
+      try {
+        const replay = await resolveExistingIdempotentOrder(keyHash, requestHash);
+        if (replay.status === "hit") {
+          return { order: replay.order, idempotentReplay: true };
         }
-      }
-      const cacheKey = `${normalizedEmail}:${idempotencyKey}`;
-      const existingRequest = recentOrderRequests.get(cacheKey);
-      if (existingRequest) {
-        return existingRequest.promise;
-      }
-
-      const execution = this.executeOrderTransaction(input, normalizedEmail).then((res) => {
-        if (res.error) {
-          recentOrderRequests.delete(cacheKey);
+        if (replay.status === "conflict") {
+          return {
+            error: "Idempotency key was already used with a different order request payload.",
+            status: 409,
+          };
         }
-        return res;
-      });
-      recentOrderRequests.set(cacheKey, {
-        expiresAt: now + IDEMPOTENCY_TTL_MS,
-        promise: execution,
-      });
-      return execution;
+      } catch (err) {
+        return {
+          error:
+            err instanceof Error
+              ? err.message
+              : "Unable to verify checkout idempotency state.",
+          status: 503,
+        };
+      }
     }
 
-    return this.executeOrderTransaction(input, normalizedEmail);
+    const txResult = await this.executeOrderTransaction(
+      input,
+      normalizedEmail,
+      keyHash && requestHash ? { keyHash, requestHash } : undefined
+    );
+
+    if (txResult.idempotencyCollision && keyHash && requestHash) {
+      const replay = await resolveExistingIdempotentOrder(keyHash, requestHash);
+      if (replay.status === "hit") {
+        return { order: replay.order, idempotentReplay: true };
+      }
+      if (replay.status === "conflict") {
+        return {
+          error: "Idempotency key was already used with a different order request payload.",
+          status: 409,
+        };
+      }
+      return {
+        error: "Concurrent duplicate checkout detected. Please retry.",
+        status: 409,
+      };
+    }
+
+    if (keyHash && !txResult.error && typeof prisma.orderIdempotencyKey?.deleteMany === "function") {
+      triggerBestEffortIdempotencyCleanup();
+    }
+
+    return txResult;
   }
 
   private static async executeOrderTransaction(
     input: CreateOrderInput,
-    normalizedEmail: string
-  ): Promise<{ order?: Order; error?: string }> {
+    normalizedEmail: string,
+    idempotency?: { keyHash: string; requestHash: string }
+  ): Promise<{ order?: Order; error?: string; status?: number; idempotencyCollision?: boolean }> {
     try {
       return await prisma.$transaction(
         async (tx) => {
@@ -704,6 +824,19 @@ export class OrderService {
           include: { items: true },
         });
 
+        // 7. Persist idempotency claim inside the same atomic transaction so
+        // failed checkouts roll back cleanly and concurrent duplicate requests collide via UNIQUE(keyHash).
+        if (idempotency && typeof tx.orderIdempotencyKey?.create === "function") {
+          await tx.orderIdempotencyKey.create({
+            data: {
+              keyHash: idempotency.keyHash,
+              requestHash: idempotency.requestHash,
+              orderId: createdOrder.id,
+              expiresAt: new Date(Date.now() + IDEMPOTENCY_TTL_MS),
+            },
+          });
+        }
+
         return {
           order: {
             id: createdOrder.id,
@@ -733,6 +866,9 @@ export class OrderService {
         { maxWait: 10000, timeout: 25000 }
       );
     } catch (err) {
+      if (idempotency && isUniqueKeyError(err)) {
+        return { idempotencyCollision: true };
+      }
       return { error: err instanceof Error ? err.message : "Transactional checkout failed." };
     }
   }
