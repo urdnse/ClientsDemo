@@ -113,6 +113,18 @@ model RateLimitBucket {
   @@index([resetAt])
 }
 
+model OrderIdempotencyKey {
+  id          String   @id @default(cuid())
+  keyHash     String   @unique
+  requestHash String
+  orderId     String
+  createdAt   DateTime @default(now())
+  expiresAt   DateTime
+
+  @@index([expiresAt])
+  @@index([orderId])
+}
+
 model Customer {
   id              String    @id @default(cuid())
   name            String

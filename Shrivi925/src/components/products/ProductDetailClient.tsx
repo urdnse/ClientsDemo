@@ -4,12 +4,14 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
+  AlertCircle,
   Award,
   Check,
   ChevronDown,
   ChevronRight,
   Copy,
   Heart,
+  Loader2,
   MapPin,
   Minus,
   Plus,
@@ -23,6 +25,12 @@ import {
 import { Product } from "@/types";
 import { shriviApi } from "@/lib/api-client";
 import {
+  buildProductAccordions,
+  getVerifiedPurityBadge,
+  isValidIndianPincode,
+} from "@/lib/product-content";
+import type { PincodeLookupResult } from "@/server/services/locationService";
+import {
   isPubliclyAvailableProduct,
   isValidApiProduct,
   mapApiProductToStorefront,
@@ -34,27 +42,6 @@ import { ShriviImage } from "@/components/ui/ShriviImage";
 interface ProductDetailClientProps {
   product: Product;
 }
-
-const STATIC_ACCORDIONS = [
-  {
-    id: "details",
-    title: "Product Details & Craftsmanship",
-    content:
-      "Meticulously handcrafted in pure 925 sterling silver and finished with a micro-thin layer of rhodium for superior tarnish resistance and high-mirror brilliance. Embellished with hand-set AAA+ grade Swiss cubic zirconia stones cut to emulate natural diamond brilliance.",
-  },
-  {
-    id: "packaging",
-    title: "Signature Gift Packaging & Authenticity",
-    content:
-      "Every piece arrives encased in SHRIVI's signature deep burgundy velvet jewellery keepsake box, accompanied by a physical BIS Hallmark Certificate of Authenticity and an anti-tarnish velvet care pouch.",
-  },
-  {
-    id: "care",
-    title: "Care & Plating Maintenance",
-    content:
-      "To preserve the lustrous finish, avoid direct exposure to perfumes, sanitizers, chlorine, and harsh chemicals. Gently wipe with the provided microfiber cloth after each wear and store inside the airtight protective pouch.",
-  },
-];
 
 export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const router = useRouter();
@@ -166,9 +153,12 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     care: false,
   });
 
-  // Pincode check state
+  // Pincode check state (backed by /api/v1/location/pincode)
   const [pincode, setPincode] = useState("");
-  const [pincodeChecked, setPincodeChecked] = useState(false);
+  const [pincodeLoading, setPincodeLoading] = useState(false);
+  const [pincodeError, setPincodeError] = useState<string | null>(null);
+  const [pincodeResult, setPincodeResult] = useState<PincodeLookupResult | null>(null);
+  const pinRequestInFlightRef = useRef(false);
   const [couponCopied, setCouponCopied] = useState(false);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [justAdded, setJustAdded] = useState(false);
@@ -215,10 +205,39 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
     setTimeout(() => setCouponCopied(false), 2000);
   };
 
-  const handleCheckPincode = (e: React.FormEvent) => {
+  const handleCheckPincode = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (pincode.trim().length === 6) {
-      setPincodeChecked(true);
+    if (pinRequestInFlightRef.current) return;
+
+    const cleanPin = pincode.trim();
+    if (!isValidIndianPincode(cleanPin)) {
+      setPincodeResult(null);
+      setPincodeError("Please enter a valid 6-digit Indian PIN code (cannot start with 0).");
+      return;
+    }
+
+    pinRequestInFlightRef.current = true;
+    setPincodeLoading(true);
+    setPincodeError(null);
+    setPincodeResult(null);
+
+    try {
+      const res = await shriviApi.location.lookupPincode(cleanPin);
+      if (!res.success || !res.data) {
+        setPincodeError(
+          res.error ||
+            "Unable to verify this PIN code right now. Delivery availability will be confirmed at checkout."
+        );
+        return;
+      }
+      setPincodeResult(res.data);
+    } catch {
+      setPincodeError(
+        "Network error while checking PIN code. Please try again or confirm your address at checkout."
+      );
+    } finally {
+      pinRequestInFlightRef.current = false;
+      setPincodeLoading(false);
     }
   };
 
@@ -228,28 +247,8 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
   const discount = liveProduct.discountPercent;
   const couponPrice = liveProduct.couponPrice;
 
-  const specs = liveProduct.specifications;
-  const specificationAccordions = [
-    STATIC_ACCORDIONS[0],
-    {
-      id: "specifications",
-      title: "Specifications & Craft Details",
-      content: [
-        specs?.metal ? `• Metal: ${specs.metal}` : null,
-        specs?.purity ? `• Purity: ${specs.purity}` : null,
-        specs?.plating ? `• Plating: ${specs.plating}` : null,
-        specs?.stone ? `• Stone: ${specs.stone}` : null,
-        liveProduct.sku ? `• SKU: ${liveProduct.sku}` : null,
-        !specs?.metal && !specs?.purity && !specs?.plating && !specs?.stone
-          ? "• Craft specifications are being updated by SHRIVI Studio."
-          : null,
-      ]
-        .filter(Boolean)
-        .join("\n"),
-    },
-    STATIC_ACCORDIONS[1],
-    STATIC_ACCORDIONS[2],
-  ];
+  const purityBadge = getVerifiedPurityBadge(liveProduct);
+  const specificationAccordions = buildProductAccordions(liveProduct);
 
   if (isUnavailable) {
     return (
@@ -638,33 +637,52 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <form onSubmit={handleCheckPincode} className="flex gap-2">
                 <input
                   type="text"
+                  inputMode="numeric"
                   maxLength={6}
                   placeholder="Enter 6-digit Pincode"
+                  aria-label="Enter 6-digit Indian PIN code"
                   value={pincode}
-                  onChange={(e) => setPincode(e.target.value.replace(/\D/g, ""))}
+                  onChange={(e) => {
+                    const digits = e.target.value.replace(/\D/g, "").slice(0, 6);
+                    setPincode(digits);
+                    setPincodeError(null);
+                    setPincodeResult(null);
+                  }}
                   className="flex-1 border border-neutral-300 rounded px-3 py-1.5 text-xs text-[#292522] focus:outline-none focus:border-[#430F22]"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-1.5 bg-[#430F22] text-white rounded text-xs font-semibold hover:bg-[#430F22]/90 transition-colors"
+                  disabled={pincodeLoading}
+                  className="px-4 py-1.5 bg-[#430F22] text-white rounded text-xs font-semibold hover:bg-[#430F22]/90 transition-colors disabled:opacity-60 inline-flex items-center gap-1.5"
                 >
-                  Check
+                  {pincodeLoading && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                  <span>{pincodeLoading ? "Checking..." : "Check"}</span>
                 </button>
               </form>
 
-              {pincodeChecked ? (
+              {pincodeResult ? (
                 <div className="mt-2 text-xs text-emerald-800 space-y-0.5">
                   <p className="font-semibold flex items-center gap-1">
-                    <Check className="w-3.5 h-3.5 text-emerald-600" />
-                    PIN code {pincode} recorded for delivery
+                    <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                    <span>
+                      PIN code {pincodeResult.pincode} verified:{" "}
+                      {[pincodeResult.city || pincodeResult.district, pincodeResult.state]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </span>
                   </p>
                   <p className="text-[11px] text-neutral-500 pl-4.5">
-                    Complimentary insured shipping &amp; COD availability are confirmed at checkout.
+                    Postal region verified. Shipping &amp; COD eligibility are confirmed at checkout.
                   </p>
                 </div>
+              ) : pincodeError ? (
+                <p className="text-[11px] text-red-700 mt-1.5 flex items-start gap-1">
+                  <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                  <span>{pincodeError}</span>
+                </p>
               ) : (
                 <p className="text-[11px] text-neutral-500 mt-1.5">
-                  Enter a valid 6-digit Indian PIN code for insured delivery confirmation.
+                  Enter a valid 6-digit Indian PIN code to verify postal region.
                 </p>
               )}
             </div>
@@ -674,9 +692,11 @@ export function ProductDetailClient({ product }: ProductDetailClientProps) {
               <div className="flex flex-col items-center">
                 <Award className="w-5 h-5 text-[#430F22] mb-1" />
                 <span className="text-[11px] font-bold text-[#292522]">
-                  BIS Hallmarked
+                  {purityBadge.title}
                 </span>
-                <span className="text-[10px] text-neutral-500">925 Pure Silver</span>
+                <span className="text-[10px] text-neutral-500">
+                  {purityBadge.subtitle}
+                </span>
               </div>
               <div className="flex flex-col items-center">
                 <RotateCw className="w-5 h-5 text-[#430F22] mb-1" />

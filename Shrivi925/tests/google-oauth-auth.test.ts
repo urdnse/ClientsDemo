@@ -679,24 +679,33 @@ describe("SHRIVI Phase 7: Google OAuth Authentication & Guest Checkout Isolation
     assert.match(badPhoneRes.error || "", /valid mobile number/i);
 
     // Valid guest checkout works without OTP or account creation (userId stays null)
-    const guestOrder = await OrderService.createOrder({
-      customer: { name: "Guest Buyer", email: "guest@example.com", phone: "9876543210" },
-      items: [{ productId: "prod_guest_1", quantity: 1 }],
-      shippingAddress: {
-        name: "Guest Buyer",
-        phone: "9876543210",
-        street: "221B Residency Road",
-        city: "Bengaluru",
-        state: "Karnataka",
-        pincode: "560001",
-        country: "India",
-      },
-      paymentMethod: "Cash on Delivery",
-      isAuthenticatedCheckout: false,
-      idempotencyKey: "guest_no_otp_1",
-    });
-    assert.ok(guestOrder.order);
-    assert.equal((savedOrderData as { userId?: string | null } | null)?.userId, null);
+    const origIdemFind = prisma.orderIdempotencyKey.findUnique.bind(prisma.orderIdempotencyKey);
+    const origIdemDel = prisma.orderIdempotencyKey.deleteMany.bind(prisma.orderIdempotencyKey);
+    (prisma.orderIdempotencyKey as unknown as { findUnique: unknown }).findUnique = async () => null;
+    (prisma.orderIdempotencyKey as unknown as { deleteMany: unknown }).deleteMany = async () => ({ count: 0 });
+    try {
+      const guestOrder = await OrderService.createOrder({
+        customer: { name: "Guest Buyer", email: "guest@example.com", phone: "9876543210" },
+        items: [{ productId: "prod_guest_1", quantity: 1 }],
+        shippingAddress: {
+          name: "Guest Buyer",
+          phone: "9876543210",
+          street: "221B Residency Road",
+          city: "Bengaluru",
+          state: "Karnataka",
+          pincode: "560001",
+          country: "India",
+        },
+        paymentMethod: "Cash on Delivery",
+        isAuthenticatedCheckout: false,
+        idempotencyKey: "guest_no_otp_1",
+      });
+      assert.ok(guestOrder.order);
+      assert.equal((savedOrderData as { userId?: string | null } | null)?.userId, null);
+    } finally {
+      (prisma.orderIdempotencyKey as unknown as { findUnique: unknown }).findUnique = origIdemFind;
+      (prisma.orderIdempotencyKey as unknown as { deleteMany: unknown }).deleteMany = origIdemDel;
+    }
 
     // Password-based customer login & registration are retired cleanly (410)
     const loginRes = await customerLoginPost(
