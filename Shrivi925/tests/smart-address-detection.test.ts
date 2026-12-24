@@ -283,7 +283,7 @@ describe("SHRIVI Smart Address Detection: Policy Compliance, Privacy & Reliabili
 
     assert.equal(calls, 1, "Concurrent duplicate tile requests must coalesce to one upstream fetch");
     assert.match(capturedUa, /SHRIVI-Jewellery-Storefront/);
-    assert.match(capturedReferer, /shrivi\.bringx\.bond/);
+    assert.match(capturedReferer, /www\.shrivi\.shop/);
 
     // Must never leak house_number / building name across shared cache suggestions
     assert.equal(r1.streetSuggestion, "Linking Road, Bandra West");

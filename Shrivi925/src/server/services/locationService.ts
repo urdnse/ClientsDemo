@@ -694,9 +694,9 @@ async function fetchFromConfiguredProvider(params: {
 
     const contact = process.env.NOMINATIM_CONTACT_EMAIL?.trim();
     headers["user-agent"] = contact
-      ? `SHRIVI-Jewellery-Storefront/1.0 (+https://shrivi.bringx.bond; ${contact})`
-      : "SHRIVI-Jewellery-Storefront/1.0 (+https://shrivi.bringx.bond)";
-    headers["referer"] = "https://shrivi.bringx.bond/";
+      ? `SHRIVI-Jewellery-Storefront/1.0 (+https://www.shrivi.shop; ${contact})`
+      : "SHRIVI-Jewellery-Storefront/1.0 (+https://www.shrivi.shop)";
+    headers["referer"] = "https://www.shrivi.shop/";
   } else if (provider === "locationiq") {
     const u = new URL("https://us1.locationiq.com/v1/reverse");
     u.searchParams.set("key", apiKey);
