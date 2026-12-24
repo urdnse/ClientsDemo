@@ -85,7 +85,7 @@ export function GoogleSignInCard({ mode = "signin" }: GoogleSignInCardProps) {
       image={
         mode === "signup"
           ? STITCH_IMAGES.everydayElegance
-          : STITCH_IMAGES.heroPortrait
+          : STITCH_IMAGES.loginHero
       }
       imageAlt="SHRIVI 925 Sterling Silver"
       headline="Elegance That Speaks Without Words."

@@ -2,6 +2,7 @@
 // Sourced from royalty-free Unsplash & Pexels libraries for SHRIVI design approval.
 export const STITCH_IMAGES = {
   heroPortrait: "/images/demo/hero-portrait.jpg",
+  loginHero: "/images/campaigns/login-hero.jpg",
   floralStudEarrings: "/images/demo/earrings-floral-stud.jpg",
   floralStudStyled: "/images/demo/earrings-drops.jpg",
   solitaireRing: "/images/demo/ring-solitaire.jpg",

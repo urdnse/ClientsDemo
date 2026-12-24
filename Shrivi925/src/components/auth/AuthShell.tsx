@@ -25,7 +25,7 @@ export function AuthShell({ image, imageAlt, headline, children }: AuthShellProp
           <img
             src={image}
             alt={imageAlt ?? "SHRIVI 925 Sterling Silver"}
-            className="w-full h-full object-cover"
+            className="w-full h-full object-cover object-top"
           />
           {headline && (
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-charcoal/80 to-transparent p-lg md:p-2xl">
