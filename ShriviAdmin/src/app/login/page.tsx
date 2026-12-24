@@ -179,7 +179,7 @@ function AdminLoginForm() {
         {/* Footer Link */}
         <div className="mt-6 pt-4 border-t border-surface-container-high/60 w-full flex items-center justify-between text-xs text-outline">
           <Link
-            href="https://shrivi.bringx.bond"
+            href="https://www.shrivi.shop"
             className="hover:text-primary transition-colors flex items-center gap-1 font-semibold"
           >
             <span className="material-symbols-outlined text-[16px]">storefront</span>

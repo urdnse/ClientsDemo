@@ -8,7 +8,12 @@
 import { Prisma } from "@prisma/client";
 import { NextResponse } from "next/server";
 
-const PRODUCTION_STOREFRONT_ORIGIN = "https://shrivi.bringx.bond";
+const PRODUCTION_STOREFRONT_ORIGINS = [
+  "https://www.shrivi.shop",
+  "https://shrivi.shop",
+  // Temporary transition compatibility while cutting over from legacy domain
+  "https://shrivi.bringx.bond",
+];
 const DEV_ALLOWED_ORIGINS = [
   "http://localhost:3000",
   "http://127.0.0.1:3000",
@@ -34,7 +39,7 @@ function parseOrigin(raw?: string | null): string | null {
 }
 
 export function getAllowedOrigins(): string[] {
-  const allowed = new Set<string>([PRODUCTION_STOREFRONT_ORIGIN]);
+  const allowed = new Set<string>(PRODUCTION_STOREFRONT_ORIGINS);
 
   const configuredStorefrontOrigin = parseOrigin(process.env.STOREFRONT_ORIGIN);
   if (configuredStorefrontOrigin) {

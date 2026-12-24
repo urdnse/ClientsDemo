@@ -33,7 +33,7 @@ function getStorefrontUrl(): string {
     }
   }
   return process.env.NODE_ENV === "production"
-    ? "https://shrivi.bringx.bond"
+    ? "https://www.shrivi.shop"
     : "http://localhost:3000";
 }
 
